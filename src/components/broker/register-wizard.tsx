@@ -1,0 +1,535 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Upload } from "lucide-react";
+import { ErrorState } from "@/components/ui/error-state";
+import { SITE_CONFIG } from "@/config/site";
+import { brokerRegisterFieldsSchema } from "@/lib/validation/broker";
+import { cn } from "@/lib/utils";
+
+const DRAFT_STORAGE_KEY = "ajinkya_broker_register_draft_v1";
+
+interface RegisterDraft {
+  agencyName: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  gstNumber: string;
+  panNumber: string;
+  address: string;
+}
+
+const EMPTY_DRAFT: RegisterDraft = {
+  agencyName: "",
+  contactPerson: "",
+  phone: "",
+  email: "",
+  gstNumber: "",
+  panNumber: "",
+  address: "",
+};
+
+type KycSlotKey = "panCardFile" | "gstCertFile" | "addressProofFile";
+
+interface KycFileState {
+  file: File | null;
+  error: string | null;
+}
+
+function validateClientFile(file: File): string | null {
+  const allowed = SITE_CONFIG.kycUpload.allowedMimeTypes as readonly string[];
+  if (!allowed.includes(file.type)) {
+    return "Only PDF, JPEG, or PNG files are accepted.";
+  }
+  if (file.size <= 0 || file.size > SITE_CONFIG.kycUpload.maxSizeBytes) {
+    return "File size must be under 5 MB.";
+  }
+  return null;
+}
+
+export function RegisterWizard() {
+  const router = useRouter();
+  const [step, setStep] = React.useState<1 | 2 | 3>(1);
+  const [draft, setDraft] = React.useState<RegisterDraft>(EMPTY_DRAFT);
+  const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [files, setFiles] = React.useState<Record<KycSlotKey, KycFileState>>({
+    panCardFile: { file: null, error: null },
+    gstCertFile: { file: null, error: null },
+    addressProofFile: { file: null, error: null },
+  });
+  const [stepError, setStepError] = React.useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<RegisterDraft>;
+        setDraft((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      // ignore corrupted draft
+    }
+  }, []);
+
+  function updateField<K extends keyof RegisterDraft>(key: K, value: string) {
+    setDraft((prev) => {
+      const next = { ...prev, [key]: value };
+      try {
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }
+
+  function handleFilePick(slot: KycSlotKey, picked: File | null) {
+    if (!picked) return;
+    const err = validateClientFile(picked);
+    setFiles((prev) => ({
+      ...prev,
+      [slot]: { file: err ? null : picked, error: err },
+    }));
+  }
+
+  function goToStep2() {
+    setStepError(null);
+    const partial = brokerRegisterFieldsSchema
+      .pick({
+        agencyName: true,
+        contactPerson: true,
+        phone: true,
+        email: true,
+        password: true,
+      })
+      .safeParse({
+        agencyName: draft.agencyName,
+        contactPerson: draft.contactPerson,
+        phone: draft.phone,
+        email: draft.email,
+        password,
+      });
+
+    if (!partial.success) {
+      setStepError(partial.error.issues[0]?.message ?? "Check agency details.");
+      return;
+    }
+    setStep(2);
+  }
+
+  function goToStep3() {
+    setStepError(null);
+    const partial = brokerRegisterFieldsSchema
+      .pick({ gstNumber: true, panNumber: true, address: true })
+      .safeParse({
+        gstNumber: draft.gstNumber,
+        panNumber: draft.panNumber,
+        address: draft.address,
+      });
+
+    if (!partial.success) {
+      setStepError(
+        partial.error.issues[0]?.message ?? "Check GST, PAN, and address.",
+      );
+      return;
+    }
+    setStep(3);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setStepError(null);
+
+    const validatedFields = brokerRegisterFieldsSchema.safeParse({
+      ...draft,
+      password,
+    });
+    if (!validatedFields.success) {
+      setStepError(
+        validatedFields.error.issues[0]?.message ?? "Check registration fields.",
+      );
+      return;
+    }
+
+    if (
+      !files.panCardFile.file ||
+      !files.gstCertFile.file ||
+      !files.addressProofFile.file
+    ) {
+      setStepError("Upload all three required KYC documents before submitting.");
+      return;
+    }
+
+    const body = new FormData();
+    body.set("agencyName", validatedFields.data.agencyName);
+    body.set("contactPerson", validatedFields.data.contactPerson);
+    body.set("phone", validatedFields.data.phone);
+    body.set("email", validatedFields.data.email);
+    body.set("password", validatedFields.data.password);
+    body.set("gstNumber", validatedFields.data.gstNumber);
+    body.set("panNumber", validatedFields.data.panNumber);
+    body.set("address", validatedFields.data.address);
+    body.set("panCardFile", files.panCardFile.file);
+    body.set("gstCertFile", files.gstCertFile.file);
+    body.set("addressProofFile", files.addressProofFile.file);
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/broker/register", {
+        method: "POST",
+        body,
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setStepError(json.error ?? "Registration failed. Please try again.");
+        return;
+      }
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      router.push("/login?callbackUrl=%2Fbroker&registered=1");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const kycSlots: { key: KycSlotKey; label: string }[] = [
+    { key: "panCardFile", label: "PAN Card (PDF, JPEG, or PNG, max 5 MB)" },
+    {
+      key: "gstCertFile",
+      label: "GST Certificate (PDF, JPEG, or PNG, max 5 MB)",
+    },
+    {
+      key: "addressProofFile",
+      label: "Office Address Proof (PDF, JPEG, or PNG, max 5 MB)",
+    },
+  ];
+
+  const inputClass =
+    "h-11 w-full rounded-full border border-zinc-200 bg-white px-4 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900";
+
+  return (
+    <div className="mx-auto w-full max-w-[440px] space-y-6">
+      <div className="space-y-1.5 text-center">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-[26px]">
+          Apply as a Broker
+        </h1>
+        <p className="text-sm text-zinc-500">
+          Submit your agency KYC details for partner desk approval.
+        </p>
+      </div>
+
+      {/* Stepper pills */}
+      <ol className="grid grid-cols-3 gap-1.5 rounded-full border border-zinc-200 bg-zinc-100/80 p-1">
+        {[
+          { id: 1, title: "1. Agency" },
+          { id: 2, title: "2. Tax & Bay" },
+          { id: 3, title: "3. KYC Docs" },
+        ].map((item) => (
+          <li
+            key={item.id}
+            className={cn(
+              "rounded-full px-2.5 py-1.5 text-center text-xs font-medium transition-colors",
+              step === item.id
+                ? "bg-white font-semibold text-zinc-950 shadow-xs"
+                : step > item.id
+                  ? "text-zinc-700"
+                  : "text-zinc-400",
+            )}
+          >
+            {item.title}
+          </li>
+        ))}
+      </ol>
+
+      {stepError ? (
+        <ErrorState title="Registration Validation" description={stepError} />
+      ) : null}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {step === 1 ? (
+          <div className="space-y-3.5">
+            <div>
+              <label
+                htmlFor="reg-agency"
+                className="mb-1.5 block text-xs font-medium text-zinc-700"
+              >
+                Agency Name
+              </label>
+              <input
+                id="reg-agency"
+                value={draft.agencyName}
+                onChange={(e) => updateField("agencyName", e.target.value)}
+                placeholder="Sahyadri Yatra Services"
+                className={inputClass}
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="reg-person"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700"
+                >
+                  Contact Person
+                </label>
+                <input
+                  id="reg-person"
+                  value={draft.contactPerson}
+                  onChange={(e) => updateField("contactPerson", e.target.value)}
+                  placeholder="Rajesh Kulkarni"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="reg-phone"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700"
+                >
+                  Mobile Number
+                </label>
+                <input
+                  id="reg-phone"
+                  value={draft.phone}
+                  onChange={(e) => updateField("phone", e.target.value)}
+                  placeholder="9822045123"
+                  className={cn(inputClass, "tabular-nums")}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="reg-email"
+                className="mb-1.5 block text-xs font-medium text-zinc-700"
+              >
+                Business Email
+              </label>
+              <input
+                id="reg-email"
+                type="email"
+                value={draft.email}
+                onChange={(e) => updateField("email", e.target.value)}
+                placeholder="desk@sahyadriyatra.in"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="reg-password"
+                className="mb-1.5 block text-xs font-medium text-zinc-700"
+              >
+                Account Password (min 8 chars)
+              </label>
+              <div className="relative">
+                <input
+                  id="reg-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Create a strong password"
+                  className={cn(inputClass, "pr-11")}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-zinc-400 hover:text-zinc-800"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={goToStep2}
+              className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+            >
+              <span>Continue to Tax &amp; Address</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+
+        {step === 2 ? (
+          <div className="space-y-3.5">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="reg-gst"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700"
+                >
+                  GSTIN (15 characters)
+                </label>
+                <input
+                  id="reg-gst"
+                  value={draft.gstNumber}
+                  onChange={(e) =>
+                    updateField("gstNumber", e.target.value.toUpperCase())
+                  }
+                  placeholder="27AABCA4921K1Z5"
+                  className={cn(inputClass, "uppercase tabular-nums")}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="reg-pan"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700"
+                >
+                  PAN Number (10 chars)
+                </label>
+                <input
+                  id="reg-pan"
+                  value={draft.panNumber}
+                  onChange={(e) =>
+                    updateField("panNumber", e.target.value.toUpperCase())
+                  }
+                  placeholder="AABCA4921K"
+                  className={cn(inputClass, "uppercase tabular-nums")}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="reg-address"
+                className="mb-1.5 block text-xs font-medium text-zinc-700"
+              >
+                Registered Agency Address
+              </label>
+              <textarea
+                id="reg-address"
+                rows={3}
+                value={draft.address}
+                onChange={(e) => updateField("address", e.target.value)}
+                className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+                placeholder="Shop 12, Tilak Road, Sadashiv Peth, Pune 411030"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back</span>
+              </button>
+              <button
+                type="button"
+                onClick={goToStep3}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+              >
+                <span>Next: KYC Docs</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {step === 3 ? (
+          <div className="space-y-3">
+            {kycSlots.map((slot) => {
+              const state = files[slot.key];
+              return (
+                <div
+                  key={slot.key}
+                  className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50/70 p-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor={slot.key}
+                      className="text-xs font-semibold text-zinc-800"
+                    >
+                      {slot.label}
+                    </label>
+                    {state.file ? (
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        Ready ({Math.ceil(state.file.size / 1024)} KB)
+                      </span>
+                    ) : state.error ? (
+                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-800">
+                        Invalid
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
+                        Required
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <Upload
+                      className="h-4 w-4 shrink-0 text-zinc-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id={slot.key}
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                      onChange={(e) =>
+                        handleFilePick(slot.key, e.target.files?.[0] ?? null)
+                      }
+                      className="w-full cursor-pointer py-1 text-xs text-zinc-700 file:mr-2.5 file:cursor-pointer file:rounded-full file:border file:border-zinc-200 file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-zinc-900 hover:file:bg-zinc-50"
+                    />
+                  </div>
+
+                  {state.file ? (
+                    <p className="mt-1 truncate text-[11px] text-zinc-500">
+                      Selected: {state.file.name}
+                    </p>
+                  ) : null}
+                  {state.error ? (
+                    <p className="mt-1 text-xs font-medium text-red-600">
+                      {state.error}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back</span>
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:pointer-events-none disabled:opacity-50"
+              >
+                <span>
+                  {isSubmitting ? "Submitting..." : "Submit KYC"}
+                </span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </form>
+
+      <p className="text-center text-xs text-zinc-500">
+        Already have an agency account?{" "}
+        <Link
+          href="/login?callbackUrl=%2Fbroker"
+          className="font-medium text-zinc-950 underline underline-offset-4 hover:text-zinc-600"
+        >
+          Agent Sign In
+        </Link>
+      </p>
+    </div>
+  );
+}

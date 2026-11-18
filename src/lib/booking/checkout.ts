@@ -1,0 +1,899 @@
+import crypto from "node:crypto";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { SITE_CONFIG } from "@/config/site";
+import type { Database } from "@/db";
+import {
+  bookingSeats,
+  bookings,
+  brokerCommissionLedger,
+  brokers,
+  payments,
+  refunds,
+  routeStops,
+  routes,
+  seatHolds,
+  systemSettings,
+  tripSeats,
+  trips,
+  vehicles,
+} from "@/db/schema";
+import { dispatchOutboxBatch, enqueueNotification } from "@/lib/notifications/outbox";
+import type { PaymentGateway } from "@/lib/payments/gateway";
+import type {
+  CancelGuestBookingInput,
+  CheckoutFormInput,
+} from "@/lib/validation/booking";
+import { generatePnr } from "./pnr";
+import { processSingleRefund } from "./refunds";
+
+export async function validateReferralCode(
+  db: Database,
+  rawCode: string,
+): Promise<{
+  valid: boolean;
+  brokerId?: string;
+  agencyName?: string;
+}> {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return { valid: false };
+
+  const rows = await db
+    .select({
+      id: brokers.id,
+      agencyName: brokers.agencyName,
+      status: brokers.status,
+    })
+    .from(brokers)
+    .where(eq(brokers.referralCode, code))
+    .limit(1);
+
+  const broker = rows[0];
+  if (!broker || broker.status !== "APPROVED") {
+    return { valid: false };
+  }
+
+  return {
+    valid: true,
+    brokerId: broker.id,
+    agencyName: broker.agencyName,
+  };
+}
+
+export type CreateBookingOutcome =
+  | {
+      ok: true;
+      bookingId: string;
+      pnr: string;
+      orderId: string;
+      amountPaise: number;
+      publicKeyId: string;
+      gatewayName: string;
+    }
+  | {
+      ok: false;
+      code:
+        | "HOLD_EXPIRED"
+        | "LADIES_ONLY_VIOLATION"
+        | "INVALID_STOPS"
+        | "INVALID_REFERRAL"
+        | "GATEWAY_ERROR";
+      message: string;
+    };
+
+export async function createPendingBookingAndOrder(
+  db: Database,
+  gateway: PaymentGateway,
+  input: CheckoutFormInput,
+  actorContext?: {
+    channel: "GUEST_WEB" | "BROKER_PORTAL";
+    brokerId?: string | null;
+    bookedByUserId?: string | null;
+  },
+): Promise<CreateBookingOutcome> {
+  const existing = await db
+    .select({
+      booking: bookings,
+      payment: payments,
+    })
+    .from(bookings)
+    .innerJoin(payments, eq(payments.bookingId, bookings.id))
+    .where(eq(bookings.idempotencyKey, input.idempotencyKey))
+    .limit(1);
+
+  const prior = existing[0];
+  if (prior) {
+    if (prior.payment.gatewayOrderId) {
+      return {
+        ok: true,
+        bookingId: prior.booking.id,
+        pnr: prior.booking.pnr,
+        orderId: prior.payment.gatewayOrderId,
+        amountPaise: prior.booking.totalAmountPaise,
+        publicKeyId: process.env.RAZORPAY_KEY_ID ?? "",
+        gatewayName: prior.payment.gatewayName,
+      };
+    }
+
+    const order = await gateway.createOrder({
+      amountPaise: prior.booking.totalAmountPaise,
+      receipt: prior.booking.pnr,
+      notes: { bookingId: prior.booking.id, pnr: prior.booking.pnr },
+    });
+    await db
+      .update(payments)
+      .set({ gatewayOrderId: order.orderId, updatedAt: new Date() })
+      .where(eq(payments.id, prior.payment.id));
+
+    return {
+      ok: true,
+      bookingId: prior.booking.id,
+      pnr: prior.booking.pnr,
+      orderId: order.orderId,
+      amountPaise: prior.booking.totalAmountPaise,
+      publicKeyId: order.publicKeyId,
+      gatewayName: order.gatewayName,
+    };
+  }
+
+  const now = new Date();
+  const txResult = await db.transaction(async (tx) => {
+    const holdRows = await tx
+      .select()
+      .from(seatHolds)
+      .where(eq(seatHolds.holdToken, input.holdToken))
+      .for("update");
+
+    const hold = holdRows[0];
+    if (!hold || hold.releasedAt !== null || hold.expiresAt <= now) {
+      return {
+        ok: false as const,
+        code: "HOLD_EXPIRED" as const,
+        message:
+          "Your 7-minute seat hold has expired. Select seats again to continue.",
+      };
+    }
+
+    const tripRows = await tx
+      .select({ trip: trips, vehicle: vehicles })
+      .from(trips)
+      .innerJoin(vehicles, eq(trips.vehicleId, vehicles.id))
+      .where(eq(trips.id, hold.tripId))
+      .limit(1);
+
+    const tripRow = tripRows[0];
+    if (!tripRow || tripRow.trip.status !== "SCHEDULED") {
+      return {
+        ok: false as const,
+        code: "HOLD_EXPIRED" as const,
+        message: "This departure is no longer active.",
+      };
+    }
+
+    const stops = await tx
+      .select()
+      .from(routeStops)
+      .where(
+        and(
+          eq(routeStops.routeId, tripRow.trip.routeId),
+          inArray(routeStops.id, [input.boardingStopId, input.droppingStopId]),
+        ),
+      );
+    const hasBoarding = stops.some(
+      (s) => s.id === input.boardingStopId && s.isBoardingPoint,
+    );
+    const hasDropping = stops.some(
+      (s) => s.id === input.droppingStopId && s.isDroppingPoint,
+    );
+    if (!hasBoarding || !hasDropping) {
+      return {
+        ok: false as const,
+        code: "INVALID_STOPS" as const,
+        message: "Selected boarding or dropping stop is not valid for this trip.",
+      };
+    }
+
+    const heldSeats = await tx
+      .select()
+      .from(tripSeats)
+      .where(
+        and(
+          eq(tripSeats.tripId, hold.tripId),
+          eq(tripSeats.heldByToken, hold.holdToken),
+          eq(tripSeats.status, "HELD"),
+        ),
+      )
+      .orderBy(asc(tripSeats.id))
+      .for("update");
+
+    if (
+      heldSeats.length === 0 ||
+      heldSeats.length !== input.passengers.length
+    ) {
+      return {
+        ok: false as const,
+        code: "HOLD_EXPIRED" as const,
+        message:
+          "Your held seats do not match this checkout session. Please re-select seats.",
+      };
+    }
+
+    const seatById = new Map(heldSeats.map((s) => [s.id, s]));
+    for (const pax of input.passengers) {
+      const seat = seatById.get(pax.tripSeatId);
+      if (!seat) {
+        return {
+          ok: false as const,
+          code: "HOLD_EXPIRED" as const,
+          message: "One or more seats in this form are no longer held by you.",
+        };
+      }
+      if (seat.isLadiesOnly && pax.passengerGender !== "FEMALE") {
+        return {
+          ok: false as const,
+          code: "LADIES_ONLY_VIOLATION" as const,
+          message: `Seat ${seat.seatNumber} is reserved for female passengers only.`,
+        };
+      }
+    }
+
+    let resolvedBrokerId: string | null = actorContext?.brokerId ?? null;
+    let brokerRateBps: number | null = null;
+    let brokerCommissionPaise: number | null = null;
+
+    if (!resolvedBrokerId && input.referralCode) {
+      const refRows = await tx
+        .select()
+        .from(brokers)
+        .where(eq(brokers.referralCode, input.referralCode))
+        .limit(1);
+      const refBroker = refRows[0];
+      if (!refBroker || refBroker.status !== "APPROVED") {
+        return {
+          ok: false as const,
+          code: "INVALID_REFERRAL" as const,
+          message: "Referral code is invalid or inactive.",
+        };
+      }
+      resolvedBrokerId = refBroker.id;
+    }
+
+    if (resolvedBrokerId) {
+      const brokerRows = await tx
+        .select()
+        .from(brokers)
+        .where(eq(brokers.id, resolvedBrokerId))
+        .limit(1);
+      const broker = brokerRows[0];
+      if (!broker || broker.status !== "APPROVED") {
+        return {
+          ok: false as const,
+          code: "INVALID_REFERRAL" as const,
+          message: "Broker account is not approved.",
+        };
+      }
+      const defaultRateRows = await tx
+        .select()
+        .from(systemSettings)
+        .where(eq(systemSettings.key, "default_broker_commission_bps"))
+        .limit(1);
+      const defaultRateBps =
+        defaultRateRows[0]?.valueInt ??
+        SITE_CONFIG.bookingRules.defaultBrokerCommissionBps;
+
+      brokerRateBps = broker.commissionRateBps ?? defaultRateBps;
+      brokerCommissionPaise = Math.round(
+        (hold.quotedSubtotalPaise * brokerRateBps) / 10000,
+      );
+    }
+
+    const pnr = generatePnr(now);
+    const baseFareTotalPaise =
+      tripRow.vehicle.bookingMode === "FULL_VEHICLE"
+        ? tripRow.trip.baseFarePaise
+        : heldSeats.reduce((sum, s) => sum + s.seatFarePaise, 0);
+
+    const insertedBookings = await tx
+      .insert(bookings)
+      .values({
+        pnr,
+        idempotencyKey: input.idempotencyKey,
+        holdId: hold.id,
+        tripId: hold.tripId,
+        boardingStopId: input.boardingStopId,
+        droppingStopId: input.droppingStopId,
+        channel: actorContext?.channel ?? "GUEST_WEB",
+        customerName: input.customerName,
+        customerPhone: input.customerPhone,
+        customerEmail: input.customerEmail,
+        brokerId: resolvedBrokerId,
+        bookedByUserId: actorContext?.bookedByUserId ?? null,
+        baseFareTotalPaise,
+        pricingAdjustmentPaise:
+          hold.quotedSubtotalPaise - baseFareTotalPaise,
+        gstPaise: hold.quotedGstPaise,
+        totalAmountPaise: hold.quotedTotalPaise,
+        appliedPricingRules: hold.appliedPricingRules,
+        brokerCommissionRateBps: brokerRateBps,
+        brokerCommissionPaise,
+        status: "PENDING_PAYMENT",
+      })
+      .returning();
+
+    const booking = insertedBookings[0];
+    if (!booking) {
+      throw new Error("Failed to insert booking");
+    }
+
+    const perSeatBase = Math.floor(
+      hold.quotedTotalPaise / input.passengers.length,
+    );
+    const remainder = hold.quotedTotalPaise % input.passengers.length;
+
+    await tx.insert(bookingSeats).values(
+      input.passengers.map((pax, index) => ({
+        bookingId: booking.id,
+        tripId: hold.tripId,
+        tripSeatId: pax.tripSeatId,
+        seatNumber: seatById.get(pax.tripSeatId)?.seatNumber ?? pax.seatNumber,
+        passengerName: pax.passengerName,
+        passengerAge: pax.passengerAge,
+        passengerGender: pax.passengerGender,
+        farePaise: perSeatBase + (index === 0 ? remainder : 0),
+        isActive: true,
+      })),
+    );
+
+    const insertedPayments = await tx
+      .insert(payments)
+      .values({
+        bookingId: booking.id,
+        idempotencyKey: `pay_${input.idempotencyKey}`,
+        gatewayName: gateway.name,
+        amountPaise: hold.quotedTotalPaise,
+        currency: SITE_CONFIG.currency,
+        status: "CREATED",
+      })
+      .returning();
+
+    const payment = insertedPayments[0];
+    if (!payment) {
+      throw new Error("Failed to insert payment");
+    }
+
+    return {
+      ok: true as const,
+      booking,
+      payment,
+    };
+  });
+
+  if (!txResult.ok) {
+    return txResult;
+  }
+
+  try {
+    const order = await gateway.createOrder({
+      amountPaise: txResult.booking.totalAmountPaise,
+      receipt: txResult.booking.pnr,
+      notes: {
+        bookingId: txResult.booking.id,
+        pnr: txResult.booking.pnr,
+      },
+    });
+
+    await db
+      .update(payments)
+      .set({ gatewayOrderId: order.orderId, updatedAt: new Date() })
+      .where(eq(payments.id, txResult.payment.id));
+
+    return {
+      ok: true,
+      bookingId: txResult.booking.id,
+      pnr: txResult.booking.pnr,
+      orderId: order.orderId,
+      amountPaise: txResult.booking.totalAmountPaise,
+      publicKeyId: order.publicKeyId,
+      gatewayName: order.gatewayName,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      code: "GATEWAY_ERROR",
+      message:
+        err instanceof Error
+          ? err.message
+          : "Payment gateway order creation failed.",
+    };
+  }
+}
+
+export interface FinalizePaymentParams {
+  gatewayOrderId: string;
+  gatewayPaymentId: string;
+  gatewaySignature?: string;
+  webhookEventId?: string;
+  rawWebhookPayload?: Record<string, unknown>;
+}
+
+export type FinalizePaymentOutcome =
+  | {
+      ok: true;
+      status: "CONFIRMED" | "AUTO_REFUNDED";
+      pnr: string;
+      phone: string;
+      alreadyProcessed: boolean;
+    }
+  | {
+      ok: false;
+      message: string;
+    };
+
+export async function finalizeCapturedPayment(
+  db: Database,
+  gateway: PaymentGateway,
+  params: FinalizePaymentParams,
+): Promise<FinalizePaymentOutcome> {
+  const now = new Date();
+  let createdAutoRefundId: string | null = null;
+
+  const outcome = await db.transaction(async (tx) => {
+    const paymentRows = await tx
+      .select()
+      .from(payments)
+      .where(eq(payments.gatewayOrderId, params.gatewayOrderId))
+      .for("update");
+
+    const payment = paymentRows[0];
+    if (!payment) {
+      return {
+        ok: false as const,
+        message: `No payment found for order ${params.gatewayOrderId}`,
+      };
+    }
+
+    const bookingRows = await tx
+      .select()
+      .from(bookings)
+      .where(eq(bookings.id, payment.bookingId))
+      .for("update");
+    const booking = bookingRows[0];
+    if (!booking) {
+      return { ok: false as const, message: "Booking not found for payment" };
+    }
+
+    if (booking.status === "CONFIRMED" && payment.status === "CAPTURED") {
+      return {
+        ok: true as const,
+        status: "CONFIRMED" as const,
+        pnr: booking.pnr,
+        phone: booking.customerPhone,
+        alreadyProcessed: true,
+      };
+    }
+
+    if (booking.status === "FAILED_EXPIRED_AUTO_REFUND") {
+      return {
+        ok: true as const,
+        status: "AUTO_REFUNDED" as const,
+        pnr: booking.pnr,
+        phone: booking.customerPhone,
+        alreadyProcessed: true,
+      };
+    }
+
+    const tripRows = await tx
+      .select({ trip: trips, route: routes })
+      .from(trips)
+      .innerJoin(routes, eq(trips.routeId, routes.id))
+      .where(eq(trips.id, booking.tripId))
+      .limit(1);
+    const tripRow = tripRows[0];
+
+    const holdRows = booking.holdId
+      ? await tx
+          .select()
+          .from(seatHolds)
+          .where(eq(seatHolds.id, booking.holdId))
+          .for("update")
+      : [];
+    const hold = holdRows[0];
+
+    const bSeats = await tx
+      .select()
+      .from(bookingSeats)
+      .where(eq(bookingSeats.bookingId, booking.id))
+      .orderBy(asc(bookingSeats.tripSeatId));
+
+    const seatIds = bSeats.map((bs) => bs.tripSeatId);
+    const lockedTripSeats = await tx
+      .select()
+      .from(tripSeats)
+      .where(inArray(tripSeats.id, seatIds))
+      .orderBy(asc(tripSeats.id))
+      .for("update");
+
+    const tripOpen =
+      tripRow !== undefined &&
+      tripRow.trip.status === "SCHEDULED" &&
+      tripRow.trip.departureTime > now;
+
+    const seatsStillClaimable =
+      tripOpen &&
+      lockedTripSeats.length === seatIds.length &&
+      lockedTripSeats.every((seat) => {
+        if (seat.status === "HELD" && hold && seat.heldByToken === hold.holdToken) {
+          return true;
+        }
+        return seat.status === "AVAILABLE";
+      });
+
+    if (!seatsStillClaimable) {
+      await tx
+        .update(payments)
+        .set({
+          status: "REFUND_PENDING",
+          gatewayPaymentId: params.gatewayPaymentId,
+          gatewaySignature: params.gatewaySignature ?? payment.gatewaySignature,
+          webhookEventId: params.webhookEventId ?? payment.webhookEventId,
+          rawWebhookPayload: params.rawWebhookPayload ?? payment.rawWebhookPayload,
+          capturedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(payments.id, payment.id));
+
+      await tx
+        .update(bookings)
+        .set({
+          status: "FAILED_EXPIRED_AUTO_REFUND",
+          cancelledAt: now,
+          cancellationReason:
+            "Hold expired and seat became unavailable before payment capture.",
+          updatedAt: now,
+        })
+        .where(eq(bookings.id, booking.id));
+
+      await tx
+        .update(bookingSeats)
+        .set({ isActive: false })
+        .where(eq(bookingSeats.bookingId, booking.id));
+
+      const insertedRefunds = await tx
+        .insert(refunds)
+        .values({
+          bookingId: booking.id,
+          paymentId: payment.id,
+          idempotencyKey: `ref_expired_${booking.id}`,
+          amountPaise: payment.amountPaise,
+          reason: "HOLD_EXPIRED_AFTER_PAYMENT",
+          status: "FLAGGED",
+        })
+        .onConflictDoNothing()
+        .returning({ id: refunds.id });
+
+      createdAutoRefundId = insertedRefunds[0]?.id ?? null;
+
+      await enqueueNotification(tx, {
+        eventType: "HOLD_EXPIRED_AUTO_REFUND",
+        channel: "EMAIL",
+        recipient: booking.customerEmail,
+        subject: `Auto-Refund Initiated — PNR ${booking.pnr}`,
+        payload: {
+          pnr: booking.pnr,
+          customerName: booking.customerName,
+          refundAmountPaise: payment.amountPaise,
+          reason:
+            "Your 7-minute seat hold expired before payment completion, so an automatic refund has been initiated.",
+        },
+      });
+
+      return {
+        ok: true as const,
+        status: "AUTO_REFUNDED" as const,
+        pnr: booking.pnr,
+        phone: booking.customerPhone,
+        alreadyProcessed: false,
+      };
+    }
+
+    await tx
+      .update(tripSeats)
+      .set({
+        status: "BOOKED",
+        heldByToken: null,
+        heldUntil: null,
+        version: sql`${tripSeats.version} + 1`,
+      })
+      .where(inArray(tripSeats.id, seatIds));
+
+    if (hold && hold.releasedAt === null) {
+      await tx
+        .update(seatHolds)
+        .set({ releasedAt: now })
+        .where(eq(seatHolds.id, hold.id));
+    }
+
+    await tx
+      .update(payments)
+      .set({
+        status: "CAPTURED",
+        gatewayPaymentId: params.gatewayPaymentId,
+        gatewaySignature: params.gatewaySignature ?? payment.gatewaySignature,
+        webhookEventId: params.webhookEventId ?? payment.webhookEventId,
+        rawWebhookPayload: params.rawWebhookPayload ?? payment.rawWebhookPayload,
+        capturedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(payments.id, payment.id));
+
+    await tx
+      .update(bookings)
+      .set({
+        status: "CONFIRMED",
+        updatedAt: now,
+      })
+      .where(eq(bookings.id, booking.id));
+
+    if (
+      booking.brokerId &&
+      booking.brokerCommissionPaise !== null &&
+      booking.brokerCommissionPaise > 0
+    ) {
+      await tx
+        .insert(brokerCommissionLedger)
+        .values({
+          brokerId: booking.brokerId,
+          bookingId: booking.id,
+          entryType: "EARNED",
+          amountPaise: booking.brokerCommissionPaise,
+          rateBpsSnapshot: booking.brokerCommissionRateBps,
+          note: `Commission earned on PNR ${booking.pnr}`,
+        })
+        .onConflictDoNothing();
+    }
+
+    const stopRows = await tx
+      .select()
+      .from(routeStops)
+      .where(eq(routeStops.id, booking.boardingStopId))
+      .limit(1);
+
+    await enqueueNotification(tx, {
+      eventType: "BOOKING_CONFIRMED",
+      channel: "EMAIL",
+      recipient: booking.customerEmail,
+      subject: `Booking Confirmed — PNR ${booking.pnr} (${SITE_CONFIG.brandName})`,
+      payload: {
+        pnr: booking.pnr,
+        customerName: booking.customerName,
+        routeName: tripRow?.route.nameEn,
+        departureTimeIso: tripRow?.trip.departureTime.toISOString(),
+        boardingPoint: stopRows[0]?.stopNameEn,
+        seats: bSeats.map((s) => s.seatNumber),
+        totalAmountPaise: booking.totalAmountPaise,
+      },
+    });
+
+    await enqueueNotification(tx, {
+      eventType: "BOOKING_CONFIRMED",
+      channel: "SMS",
+      recipient: booking.customerPhone,
+      payload: {
+        pnr: booking.pnr,
+        customerName: booking.customerName,
+        seats: bSeats.map((s) => s.seatNumber),
+        totalAmountPaise: booking.totalAmountPaise,
+      },
+    });
+
+    return {
+      ok: true as const,
+      status: "CONFIRMED" as const,
+      pnr: booking.pnr,
+      phone: booking.customerPhone,
+      alreadyProcessed: false,
+    };
+  });
+
+  if (createdAutoRefundId) {
+    await processSingleRefund(db, gateway, createdAutoRefundId);
+  }
+  await dispatchOutboxBatch(db).catch(() => undefined);
+
+  return outcome;
+}
+
+export type CancelBookingOutcome =
+  | {
+      ok: true;
+      pnr: string;
+      refundAmountPaise: number;
+    }
+  | {
+      ok: false;
+      code: "NOT_FOUND" | "NOT_CANCELLABLE" | "PAST_CUTOFF";
+      message: string;
+    };
+
+export async function cancelGuestBooking(
+  db: Database,
+  gateway: PaymentGateway,
+  input: CancelGuestBookingInput,
+): Promise<CancelBookingOutcome> {
+  const now = new Date();
+  let createdRefundId: string | null = null;
+
+  const result = await db.transaction(async (tx) => {
+    const bookingRows = await tx
+      .select()
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.pnr, input.pnr),
+          eq(bookings.customerPhone, input.phone),
+        ),
+      )
+      .for("update");
+
+    const booking = bookingRows[0];
+    if (!booking) {
+      return {
+        ok: false as const,
+        code: "NOT_FOUND" as const,
+        message: "No booking found for that PNR and phone number.",
+      };
+    }
+
+    if (booking.status !== "CONFIRMED") {
+      return {
+        ok: false as const,
+        code: "NOT_CANCELLABLE" as const,
+        message: `Booking ${booking.pnr} is ${booking.status.toLowerCase()} and cannot be cancelled.`,
+      };
+    }
+
+    const tripRows = await tx
+      .select()
+      .from(trips)
+      .where(eq(trips.id, booking.tripId))
+      .limit(1);
+    const trip = tripRows[0];
+    if (!trip) {
+      return {
+        ok: false as const,
+        code: "NOT_CANCELLABLE" as const,
+        message: "Associated trip record was not found.",
+      };
+    }
+
+    const cutoffMs =
+      SITE_CONFIG.bookingRules.cancellationCutoffHours * 3600 * 1000;
+    if (trip.departureTime.getTime() - now.getTime() < cutoffMs) {
+      return {
+        ok: false as const,
+        code: "PAST_CUTOFF" as const,
+        message: `Self-service cancellation closes ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours before departure. Contact ${SITE_CONFIG.supportPhone} for assistance.`,
+      };
+    }
+
+    const bSeats = await tx
+      .select()
+      .from(bookingSeats)
+      .where(
+        and(
+          eq(bookingSeats.bookingId, booking.id),
+          eq(bookingSeats.isActive, true),
+        ),
+      );
+    const seatIds = bSeats.map((s) => s.tripSeatId);
+
+    const paymentRows = await tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.bookingId, booking.id),
+          eq(payments.status, "CAPTURED"),
+        ),
+      )
+      .limit(1);
+    const payment = paymentRows[0];
+    if (!payment) {
+      return {
+        ok: false as const,
+        code: "NOT_CANCELLABLE" as const,
+        message: "Captured payment record not found for refund.",
+      };
+    }
+
+    const refundAmountPaise = Math.round(
+      (booking.totalAmountPaise *
+        SITE_CONFIG.bookingRules.cancellationRefundPctBps) /
+        10000,
+    );
+
+    await tx
+      .update(bookings)
+      .set({
+        status: "CANCELLED_BY_USER",
+        cancelledAt: now,
+        cancellationReason: input.reason || "Cancelled by customer",
+        updatedAt: now,
+      })
+      .where(eq(bookings.id, booking.id));
+
+    await tx
+      .update(bookingSeats)
+      .set({ isActive: false })
+      .where(eq(bookingSeats.bookingId, booking.id));
+
+    if (seatIds.length > 0) {
+      await tx
+        .update(tripSeats)
+        .set({
+          status: "AVAILABLE",
+          heldByToken: null,
+          heldUntil: null,
+          version: sql`${tripSeats.version} + 1`,
+        })
+        .where(inArray(tripSeats.id, seatIds));
+    }
+
+    if (
+      booking.brokerId &&
+      booking.brokerCommissionPaise !== null &&
+      booking.brokerCommissionPaise > 0
+    ) {
+      await tx
+        .insert(brokerCommissionLedger)
+        .values({
+          brokerId: booking.brokerId,
+          bookingId: booking.id,
+          entryType: "REVERSED",
+          amountPaise: booking.brokerCommissionPaise,
+          rateBpsSnapshot: booking.brokerCommissionRateBps,
+          note: `Commission reversed on customer cancellation of PNR ${booking.pnr}`,
+        })
+        .onConflictDoNothing();
+    }
+
+    const insertedRefunds = await tx
+      .insert(refunds)
+      .values({
+        bookingId: booking.id,
+        paymentId: payment.id,
+        idempotencyKey: `ref_user_${booking.id}_${crypto.randomBytes(4).toString("hex")}`,
+        amountPaise: refundAmountPaise,
+        reason: "CUSTOMER_CANCELLATION",
+        status: "FLAGGED",
+      })
+      .onConflictDoNothing()
+      .returning({ id: refunds.id });
+
+    createdRefundId = insertedRefunds[0]?.id ?? null;
+
+    await enqueueNotification(tx, {
+      eventType: "BOOKING_CANCELLED_BY_USER",
+      channel: "EMAIL",
+      recipient: booking.customerEmail,
+      subject: `Booking Cancelled — PNR ${booking.pnr}`,
+      payload: {
+        pnr: booking.pnr,
+        customerName: booking.customerName,
+        refundAmountPaise,
+      },
+    });
+
+    return {
+      ok: true as const,
+      pnr: booking.pnr,
+      refundAmountPaise,
+    };
+  });
+
+  if (result.ok && createdRefundId) {
+    await processSingleRefund(db, gateway, createdRefundId);
+    await dispatchOutboxBatch(db).catch(() => undefined);
+  }
+
+  return result;
+}

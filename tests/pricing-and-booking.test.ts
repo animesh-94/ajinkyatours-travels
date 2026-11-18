@@ -1,0 +1,194 @@
+import crypto from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { generatePdfBytesCheck } from "./pdf-helper";
+import { generatePnr } from "@/lib/booking/pnr";
+import { RazorpayGateway } from "@/lib/payments/razorpay";
+import { calculateTripFare, type PricingRuleInput } from "@/lib/pricing/engine";
+import {
+  checkoutFormSchema,
+  holdSeatsInputSchema,
+  trackBookingInputSchema,
+} from "@/lib/validation/booking";
+
+describe("Phase 2 pricing engine", () => {
+  const baseDate = new Date("2026-11-22T00:00:00.000Z"); // Sunday 05:30 IST
+
+  const rules: PricingRuleInput[] = [
+    {
+      id: "11111111-1111-4111-8111-111111111111",
+      name: "Weekend Yatra Surcharge",
+      ruleType: "WEEKEND_SURCHARGE",
+      isEnabled: true,
+      priority: 10,
+      validFrom: null,
+      validUntil: null,
+      thresholdPct: null,
+      multiplierBps: 1000,
+      flatAdjustmentPaise: 0,
+      appliesToRouteId: null,
+      appliesToVehicleType: null,
+    },
+    {
+      id: "22222222-2222-4222-8222-222222222222",
+      name: "Low Inventory Surge",
+      ruleType: "LOW_INVENTORY_SURGE",
+      isEnabled: true,
+      priority: 20,
+      validFrom: null,
+      validUntil: null,
+      thresholdPct: 10,
+      multiplierBps: 2000,
+      flatAdjustmentPaise: 0,
+      appliesToRouteId: null,
+      appliesToVehicleType: null,
+    },
+    {
+      id: "33333333-3333-4333-8333-333333333333",
+      name: "Festive Surge",
+      ruleType: "FESTIVE_MULTIPLIER",
+      isEnabled: true,
+      priority: 30,
+      validFrom: new Date("2026-11-20T00:00:00.000Z"),
+      validUntil: new Date("2026-11-25T00:00:00.000Z"),
+      thresholdPct: null,
+      multiplierBps: 3000,
+      flatAdjustmentPaise: 0,
+      appliesToRouteId: null,
+      appliesToVehicleType: null,
+    },
+  ];
+
+  it("applies rules in priority order, clamps to max cap, and adds 5% GST", () => {
+    // Base = 200000 paise (Rs 2,000)
+    // +10% weekend -> 220000
+    // +20% low inventory (3/36 = 8% <= 10%) -> 264000
+    // +30% festive -> 343200
+    // Clamped to 15000 bps (150% of 200000 = 300000)
+    // GST 5% on 300000 = 15000 -> total 315000
+    const res = calculateTripFare({
+      baseFarePaise: 200000,
+      routeId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      vehicleType: "LUXURY_BUS",
+      totalSeats: 36,
+      availableSeats: 3,
+      departureTime: baseDate,
+      evaluatedAt: baseDate,
+      maxMultiplierBps: 15000,
+      gstRateBps: 500,
+      rules,
+    });
+
+    expect(res.subtotalBeforeGstPaise).toBe(300000);
+    expect(res.gstPaise).toBe(15000);
+    expect(res.finalInclusivePaise).toBe(315000);
+    expect(res.appliedRules.at(-1)?.ruleType).toBe("CAP_CLAMP");
+  });
+
+  it("skips low-inventory rule when more than 10% seats remain", () => {
+    const res = calculateTripFare({
+      baseFarePaise: 200000,
+      routeId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      vehicleType: "LUXURY_BUS",
+      totalSeats: 36,
+      availableSeats: 10,
+      departureTime: baseDate,
+      evaluatedAt: baseDate,
+      maxMultiplierBps: 15000,
+      gstRateBps: 500,
+      rules: rules.slice(0, 2),
+    });
+
+    expect(res.subtotalBeforeGstPaise).toBe(220000);
+    expect(res.appliedRules).toHaveLength(1);
+    expect(res.appliedRules[0]?.ruleType).toBe("WEEKEND_SURCHARGE");
+  });
+});
+
+describe("Phase 2 validation, PNR, Razorpay signatures & PDF", () => {
+  it("validates hold and checkout inputs with Zod", () => {
+    const tooManySeats = holdSeatsInputSchema.safeParse({
+      tripId: "11111111-1111-4111-8111-111111111111",
+      seatIds: Array.from({ length: 7 }, () => "22222222-2222-4222-8222-222222222222"),
+      boardingStopId: "33333333-3333-4333-8333-333333333333",
+      droppingStopId: "44444444-4444-4444-8444-444444444444",
+    });
+    expect(tooManySeats.success).toBe(false);
+
+    const badPhone = trackBookingInputSchema.safeParse({
+      pnr: "at261116abc123",
+      phone: "12345",
+    });
+    expect(badPhone.success).toBe(false);
+
+    const validCheckout = checkoutFormSchema.safeParse({
+      holdToken: "a".repeat(32),
+      idempotencyKey: "11111111-1111-4111-8111-111111111111",
+      boardingStopId: "33333333-3333-4333-8333-333333333333",
+      droppingStopId: "44444444-4444-4444-8444-444444444444",
+      customerName: "Rajesh Kulkarni",
+      customerPhone: "9822045123",
+      customerEmail: "rajesh@example.com",
+      referralCode: "ajk-sharma01",
+      passengers: [
+        {
+          tripSeatId: "22222222-2222-4222-8222-222222222222",
+          seatNumber: "L1",
+          passengerName: "Sunita Kulkarni",
+          passengerAge: "48",
+          passengerGender: "FEMALE",
+        },
+      ],
+    });
+    expect(validCheckout.success).toBe(true);
+    if (validCheckout.success) {
+      expect(validCheckout.data.referralCode).toBe("AJK-SHARMA01");
+      expect(validCheckout.data.passengers[0]?.passengerAge).toBe(48);
+    }
+  });
+
+  it("generates AT-prefixed IST PNRs", () => {
+    const pnr = generatePnr(new Date("2026-11-22T00:00:00.000Z"));
+    expect(pnr).toMatch(/^AT261122[0-9A-F]{6}$/);
+  });
+
+  it("verifies Razorpay checkout and webhook HMAC-SHA256 signatures", () => {
+    process.env.RAZORPAY_KEY_ID = "rzp_test_unit";
+    process.env.RAZORPAY_KEY_SECRET = "secret_unit";
+    process.env.RAZORPAY_WEBHOOK_SECRET = "whsec_unit";
+
+    const gw = new RazorpayGateway();
+    const sig = crypto
+      .createHmac("sha256", "secret_unit")
+      .update("order_123|pay_456")
+      .digest("hex");
+
+    expect(
+      gw.verifyCheckoutSignature({
+        orderId: "order_123",
+        paymentId: "pay_456",
+        signature: sig,
+      }),
+    ).toBe(true);
+    expect(
+      gw.verifyCheckoutSignature({
+        orderId: "order_123",
+        paymentId: "pay_456",
+        signature: "0".repeat(64),
+      }),
+    ).toBe(false);
+
+    const body = JSON.stringify({ event: "payment.captured" });
+    const whSig = crypto
+      .createHmac("sha256", "whsec_unit")
+      .update(body)
+      .digest("hex");
+    expect(gw.verifyWebhookSignature(body, whSig)).toBe(true);
+  });
+
+  it("generates a valid PDF document for a confirmed ticket", async () => {
+    const bytes = await generatePdfBytesCheck();
+    const header = new TextDecoder().decode(bytes.slice(0, 5));
+    expect(header).toBe("%PDF-");
+  });
+});
+
