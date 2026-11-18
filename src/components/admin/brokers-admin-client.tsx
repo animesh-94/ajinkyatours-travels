@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  adjustBrokerWalletAction,
   recordBrokerPayoutAction,
+  reviewBrokerWalletTopupAction,
   updateBrokerCommissionAction,
   updateBrokerStatusAction,
   updateGlobalCommissionRateAction,
@@ -33,6 +35,7 @@ export interface AdminBrokerRow {
   rejectionReason: string | null;
   commissionRateBps: number | null;
   effectiveCommissionBps: number;
+  walletBalancePaise?: number;
   createdAtIso: string;
   approvedAtIso: string | null;
   earnedPaise: number;
@@ -47,6 +50,15 @@ export interface AdminBrokerRow {
     sizeBytes: number;
     uploadedAtIso: string;
   }>;
+  walletTransactions?: Array<{
+    id: string;
+    txType: string;
+    deltaPaise: number;
+    balanceAfterPaise: number;
+    reference: string | null;
+    note: string;
+    createdAtIso: string;
+  }>;
   auditHistory: Array<{
     id: string;
     action: string;
@@ -58,9 +70,22 @@ export interface AdminBrokerRow {
   }>;
 }
 
+export interface AdminPendingTopupRow {
+  id: string;
+  brokerId: string;
+  agencyName: string;
+  referralCode: string;
+  amountPaise: number;
+  paymentMethod: string;
+  utrReference: string;
+  note: string | null;
+  createdAtIso: string;
+}
+
 interface BrokersAdminClientProps {
   initialDefaultBps: number;
   brokers: AdminBrokerRow[];
+  pendingWalletTopups?: AdminPendingTopupRow[];
 }
 
 function statusTone(status: AdminBrokerRow["status"]) {
@@ -78,6 +103,7 @@ function statusTone(status: AdminBrokerRow["status"]) {
 export function BrokersAdminClient({
   initialDefaultBps,
   brokers,
+  pendingWalletTopups = [],
 }: BrokersAdminClientProps) {
   const router = useRouter();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
@@ -90,6 +116,12 @@ export function BrokersAdminClient({
   const [overrideReason, setOverrideReason] = React.useState("");
   const [payoutRupees, setPayoutRupees] = React.useState("");
   const [payoutNote, setPayoutNote] = React.useState("");
+  const [walletDirection, setWalletDirection] = React.useState<
+    "CREDIT" | "DEBIT"
+  >("CREDIT");
+  const [walletRupees, setWalletRupees] = React.useState("");
+  const [walletRef, setWalletRef] = React.useState("");
+  const [walletNote, setWalletNote] = React.useState("");
   const [feedback, setFeedback] = React.useState<{
     type: "ok" | "err";
     text: string;
@@ -166,6 +198,17 @@ export function BrokersAdminClient({
             {row.commissionRateBps !== null ? "Override" : "Global"}
           </div>
         </div>
+      ),
+    },
+    {
+      key: "wallet",
+      header: "Wallet",
+      align: "right",
+      sortValue: (row) => row.walletBalancePaise ?? 0,
+      render: (row) => (
+        <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+          {formatInrFromPaise(row.walletBalancePaise ?? 0)}
+        </span>
       ),
     },
     {
@@ -303,8 +346,127 @@ export function BrokersAdminClient({
     });
   }
 
+  function handleReviewTopup(
+    requestId: string,
+    action: "APPROVE" | "REJECT",
+  ) {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await reviewBrokerWalletTopupAction({
+        requestId,
+        action,
+        reason:
+          action === "REJECT" ? "UTR not matched in bank statement" : undefined,
+      });
+      if (!res.ok) {
+        setFeedback({ type: "err", text: res.error });
+      } else {
+        setFeedback({
+          type: "ok",
+          text:
+            action === "APPROVE"
+              ? `Top-up approved. New wallet balance: ${formatInrFromPaise(res.newBalancePaise)}.`
+              : "Top-up request rejected.",
+        });
+        router.refresh();
+      }
+    });
+  }
+
+  function handleAdjustWallet(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected) return;
+    setFeedback(null);
+    const rupees = Number.parseFloat(walletRupees);
+    if (Number.isNaN(rupees) || rupees < 1) {
+      setFeedback({ type: "err", text: "Enter amount of at least Rs. 1." });
+      return;
+    }
+
+    startTransition(async () => {
+      const res = await adjustBrokerWalletAction({
+        brokerId: selected.id,
+        direction: walletDirection,
+        amountPaise: Math.round(rupees * 100),
+        reference: walletRef,
+        note: walletNote,
+      });
+      if (!res.ok) {
+        setFeedback({ type: "err", text: res.error });
+      } else {
+        setFeedback({
+          type: "ok",
+          text: `Wallet updated. New balance: ${formatInrFromPaise(res.newBalancePaise)}.`,
+        });
+        setWalletRupees("");
+        setWalletRef("");
+        setWalletNote("");
+        router.refresh();
+      }
+    });
+  }
+
   return (
     <div className="space-y-6">
+      {pendingWalletTopups.length > 0 ? (
+        <section className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wide text-amber-950">
+                Pending Wallet Top-Up Requests ({pendingWalletTopups.length})
+              </h2>
+              <p className="text-xs text-amber-900">
+                Verify UTR against bank/UPI statement before crediting the agency wallet.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {pendingWalletTopups.map((req) => (
+              <div
+                key={req.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-amber-200 bg-white px-3 py-2.5 text-xs"
+              >
+                <div>
+                  <p className="font-semibold text-foreground">
+                    {req.agencyName}{" "}
+                    <span className="font-mono text-muted-foreground">
+                      ({req.referralCode})
+                    </span>{" "}
+                    — {formatInrFromPaise(req.amountPaise)}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {req.paymentMethod} · UTR:{" "}
+                    <span className="font-mono font-semibold text-foreground">
+                      {req.utrReference}
+                    </span>
+                    {req.note ? ` · ${req.note}` : ""} ·{" "}
+                    {formatIstDateTime(req.createdAtIso)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isPending}
+                    onClick={() => handleReviewTopup(req.id, "APPROVE")}
+                  >
+                    Approve & Credit
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={isPending}
+                    onClick={() => handleReviewTopup(req.id, "REJECT")}
+                  >
+                    Reject
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <section className="rounded-md border border-border bg-surface p-4">
         <form
           onSubmit={handleSaveGlobalRate}
@@ -581,6 +743,81 @@ export function BrokersAdminClient({
                   Save commission tier
                 </Button>
               </form>
+            </section>
+
+            <section className="space-y-3 border-t border-border pt-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold uppercase tracking-wide text-muted-foreground">
+                  Prepaid Wallet
+                </span>
+                <span className="font-mono font-bold tabular-nums text-foreground">
+                  Balance: {formatInrFromPaise(selected.walletBalancePaise ?? 0)}
+                </span>
+              </div>
+              <form onSubmit={handleAdjustWallet} className="space-y-2">
+                <div className="grid grid-cols-3 gap-2">
+                  <select
+                    aria-label="Wallet adjustment direction"
+                    value={walletDirection}
+                    onChange={(e) =>
+                      setWalletDirection(e.target.value as "CREDIT" | "DEBIT")
+                    }
+                    className="h-9 rounded-sm border border-border bg-surface px-2 text-xs text-foreground"
+                  >
+                    <option value="CREDIT">Credit (+)</option>
+                    <option value="DEBIT">Debit (-)</option>
+                  </select>
+                  <Input
+                    type="number"
+                    min={1}
+                    step="1"
+                    value={walletRupees}
+                    onChange={(e) => setWalletRupees(e.target.value)}
+                    placeholder="Amount (Rs.)"
+                  />
+                  <Input
+                    value={walletRef}
+                    onChange={(e) => setWalletRef(e.target.value)}
+                    placeholder="UTR / Ref (optional)"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    value={walletNote}
+                    onChange={(e) => setWalletNote(e.target.value)}
+                    placeholder="Reason / NEFT receipt note (required)"
+                  />
+                  <Button type="submit" size="sm" disabled={isPending}>
+                    Apply
+                  </Button>
+                </div>
+              </form>
+              {selected.walletTransactions &&
+              selected.walletTransactions.length > 0 ? (
+                <ul className="space-y-1.5 text-xs">
+                  {selected.walletTransactions.slice(0, 6).map((wtx) => (
+                    <li
+                      key={wtx.id}
+                      className="flex items-center justify-between rounded-sm border border-border bg-surface-raised px-2.5 py-1.5"
+                    >
+                      <span className="truncate pr-2 text-text-secondary">
+                        <span className="font-mono font-semibold text-foreground">
+                          {wtx.txType}
+                        </span>{" "}
+                        · {wtx.note}
+                      </span>
+                      <span
+                        className={`shrink-0 font-mono font-semibold tabular-nums ${
+                          wtx.deltaPaise > 0 ? "text-success" : "text-danger"
+                        }`}
+                      >
+                        {wtx.deltaPaise > 0 ? "+" : "-"}
+                        {formatInrFromPaise(Math.abs(wtx.deltaPaise))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </section>
 
             <section className="space-y-3 border-t border-border pt-4">

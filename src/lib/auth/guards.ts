@@ -15,6 +15,7 @@ export interface BrokerContext {
   status: AppBrokerStatus;
   rejectionReason: string | null;
   commissionRateBps: number | null;
+  walletBalancePaise: number;
 }
 
 export async function getLiveBrokerContext(): Promise<BrokerContext | null> {
@@ -49,6 +50,7 @@ export async function getLiveBrokerContext(): Promise<BrokerContext | null> {
     status: row.broker.status,
     rejectionReason: row.broker.rejectionReason,
     commissionRateBps: row.broker.commissionRateBps,
+    walletBalancePaise: row.broker.walletBalancePaise,
   };
 }
 

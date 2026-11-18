@@ -3,11 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, PhoneCall, Ticket } from "lucide-react";
+import { ArrowRight, Compass, PhoneCall, Ticket } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import type { Locale } from "@/i18n";
 import { AboutCurvedCarousel } from "./about-curved-carousel";
-import { AshtavinayakCircuitInfo } from "./ashtavinayak-circuit-info";
 import { PilgrimReviewsSection } from "./pilgrim-reviews-section";
 
 const STATS_EN = [
@@ -106,10 +105,7 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
       {/* 2. About Section with 21st.dev Curved 3D Perspective Carousel */}
       <AboutCurvedCarousel locale={locale} />
 
-      {/* 3. Ashtavinayak Ganpati Information & Real OpenStreetMap Route */}
-      <AshtavinayakCircuitInfo locale={locale} />
-
-      {/* 4. Pilgrim Reviews Infinite Marquee Section */}
+      {/* 3. Pilgrim Reviews Infinite Marquee Section */}
       <PilgrimReviewsSection locale={locale} />
 
       {/* 5. Dark Obsidian + Vermilion Spotlight CTA Band */}
@@ -173,19 +169,32 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col lg:items-end xl:flex-row xl:items-center">
               <Link
                 href="/search?city=PUNE"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#E84C1C] px-6 text-sm font-bold text-white no-underline shadow-xs transition-colors hover:bg-[#CC3810]"
+                className="btn-shimmer group/cta inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#E84C1C] px-6 text-sm font-bold text-white no-underline shadow-xs hover:bg-[#CC3810] hover:shadow-[0_12px_28px_-8px_rgba(232,76,28,0.5)]"
               >
                 <span>
                   {locale === "mr"
                     ? "उपलब्ध बस व कार पहा"
                     : "Explore Buses & Cars"}
                 </span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <Link
+                href="/routes"
+                className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 text-sm font-semibold text-white no-underline hover:border-white/35 hover:bg-white/10"
+              >
+                <Compass className="h-4 w-4 text-[#FF9933]" aria-hidden="true" />
+                <span>
+                  {locale === "mr" ? "यात्रा मार्ग पहा" : "8-Temple Route"}
+                </span>
               </Link>
 
               <Link
                 href="/track"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 text-sm font-semibold text-white no-underline transition-colors hover:border-white/35 hover:bg-white/10"
+                className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 text-sm font-semibold text-white no-underline hover:border-white/35 hover:bg-white/10"
               >
                 <Ticket className="h-4 w-4 text-[#FFD23F]" aria-hidden="true" />
                 <span>
@@ -195,7 +204,7 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
 
               <a
                 href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-semibold tabular-nums text-zinc-200 no-underline transition-colors hover:border-white/30 hover:text-white"
+                className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-semibold tabular-nums text-zinc-200 no-underline hover:border-white/30 hover:text-white"
               >
                 <PhoneCall
                   className="h-4 w-4 text-[#FF9933]"

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/layout/locale-provider";
@@ -101,7 +101,13 @@ export function TripCard({ trip, onSelect }: TripCardProps) {
               onClick={() => onSelect(trip.id)}
               className="shrink-0"
             >
-              {messages.trip.selectSeats}
+              <span>{messages.trip.selectSeats}</span>
+              {!soldOut ? (
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1"
+                  aria-hidden="true"
+                />
+              ) : null}
             </Button>
             <button
               type="button"

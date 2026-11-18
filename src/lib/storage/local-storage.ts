@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { FileStorage, StoredFileMeta } from "./file-storage";
+import { SupabaseFileStorage } from "./supabase-storage";
 
 function resolveSafePath(rootDir: string, storageKey: string): string {
   const root = path.resolve(rootDir);
@@ -56,6 +57,15 @@ export class LocalFileStorage implements FileStorage {
 }
 
 export function getFileStorage(): FileStorage {
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (supabaseUrl && serviceRoleKey) {
+    return new SupabaseFileStorage(
+      supabaseUrl,
+      serviceRoleKey,
+      process.env.SUPABASE_KYC_BUCKET || "kyc-documents",
+    );
+  }
   return new LocalFileStorage();
 }
 

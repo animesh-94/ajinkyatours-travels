@@ -7,6 +7,8 @@ import {
   bookings,
   brokerCommissionLedger,
   brokerKycDocuments,
+  brokerWalletTopupRequests,
+  brokerWalletTransactions,
   brokers,
   notificationOutbox,
   payments,
@@ -45,6 +47,7 @@ export async function getAdminOverviewData() {
     tripCounts,
     bookingStats,
     refundCounts,
+    failedOutboxRows,
     recentAudits,
     recentBookings,
     upcomingTripRows,
@@ -87,6 +90,12 @@ export async function getAdminOverviewData() {
       })
       .from(refunds)
       .groupBy(refunds.status),
+    db
+      .select({
+        count: sql<number>`count(*)::int`,
+      })
+      .from(notificationOutbox)
+      .where(eq(notificationOutbox.status, "FAILED")),
     db
       .select({
         id: auditLogs.id,
@@ -269,6 +278,7 @@ export async function getAdminOverviewData() {
     attentionRefundsCount:
       (refundsByStatus["FLAGGED"] ?? 0) +
       (refundsByStatus["REFUND_FAILED"] ?? 0),
+    failedOutboxCount: failedOutboxRows[0]?.count ?? 0,
     periodStats: {
       todayBookings,
       weekBookings,
@@ -338,7 +348,15 @@ export async function getAdminOverviewData() {
 export async function getAdminBrokersData() {
   const db = getDb();
 
-  const [defaultCommissionBps, brokerRows, kycRows, ledgerTotals, auditRows] =
+  const [
+    defaultCommissionBps,
+    brokerRows,
+    kycRows,
+    ledgerTotals,
+    auditRows,
+    pendingTopupRows,
+    walletTxRows,
+  ] =
     await Promise.all([
       getSystemSettingInt(
         "default_broker_commission_bps",
@@ -376,6 +394,28 @@ export async function getAdminBrokersData() {
         .where(eq(auditLogs.entityType, "BROKER"))
         .orderBy(desc(auditLogs.createdAt))
         .limit(100),
+      db
+        .select({
+          id: brokerWalletTopupRequests.id,
+          brokerId: brokerWalletTopupRequests.brokerId,
+          amountPaise: brokerWalletTopupRequests.amountPaise,
+          paymentMethod: brokerWalletTopupRequests.paymentMethod,
+          utrReference: brokerWalletTopupRequests.utrReference,
+          note: brokerWalletTopupRequests.note,
+          status: brokerWalletTopupRequests.status,
+          createdAt: brokerWalletTopupRequests.createdAt,
+          agencyName: brokers.agencyName,
+          referralCode: brokers.referralCode,
+        })
+        .from(brokerWalletTopupRequests)
+        .innerJoin(brokers, eq(brokerWalletTopupRequests.brokerId, brokers.id))
+        .where(eq(brokerWalletTopupRequests.status, "PENDING"))
+        .orderBy(asc(brokerWalletTopupRequests.createdAt)),
+      db
+        .select()
+        .from(brokerWalletTransactions)
+        .orderBy(desc(brokerWalletTransactions.createdAt))
+        .limit(150),
     ]);
 
   const docsByBroker = new Map<string, typeof kycRows>();
@@ -427,8 +467,47 @@ export async function getAdminBrokersData() {
     auditsByBroker.set(audit.entityId, existing);
   }
 
+  const walletTxByBroker = new Map<
+    string,
+    Array<{
+      id: string;
+      txType: string;
+      deltaPaise: number;
+      balanceAfterPaise: number;
+      reference: string | null;
+      note: string;
+      createdAtIso: string;
+    }>
+  >();
+  for (const wtx of walletTxRows) {
+    const existing = walletTxByBroker.get(wtx.brokerId) ?? [];
+    if (existing.length < 15) {
+      existing.push({
+        id: wtx.id,
+        txType: wtx.txType,
+        deltaPaise: wtx.deltaPaise,
+        balanceAfterPaise: wtx.balanceAfterPaise,
+        reference: wtx.reference,
+        note: wtx.note,
+        createdAtIso: wtx.createdAt.toISOString(),
+      });
+      walletTxByBroker.set(wtx.brokerId, existing);
+    }
+  }
+
   return {
     defaultCommissionBps,
+    pendingWalletTopups: pendingTopupRows.map((t) => ({
+      id: t.id,
+      brokerId: t.brokerId,
+      agencyName: t.agencyName,
+      referralCode: t.referralCode,
+      amountPaise: t.amountPaise,
+      paymentMethod: t.paymentMethod,
+      utrReference: t.utrReference,
+      note: t.note,
+      createdAtIso: t.createdAt.toISOString(),
+    })),
     brokers: brokerRows.map((b) => {
       const ledger = ledgerByBroker.get(b.id) ?? {
         earnedPaise: 0,
@@ -449,6 +528,7 @@ export async function getAdminBrokersData() {
         rejectionReason: b.rejectionReason,
         commissionRateBps: b.commissionRateBps,
         effectiveCommissionBps: b.commissionRateBps ?? defaultCommissionBps,
+        walletBalancePaise: b.walletBalancePaise,
         createdAtIso: b.createdAt.toISOString(),
         approvedAtIso: b.approvedAt ? b.approvedAt.toISOString() : null,
         earnedPaise: ledger.earnedPaise,
@@ -466,6 +546,7 @@ export async function getAdminBrokersData() {
           sizeBytes: doc.sizeBytes,
           uploadedAtIso: doc.uploadedAt.toISOString(),
         })),
+        walletTransactions: walletTxByBroker.get(b.id) ?? [],
         auditHistory: auditsByBroker.get(b.id) ?? [],
       };
     }),

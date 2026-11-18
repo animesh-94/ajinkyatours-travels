@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
+  brokerBookWithWalletAction,
   brokerConfirmPaymentAction,
   brokerGetTripSeatsAction,
   brokerHoldSeatsAction,
@@ -73,6 +75,8 @@ interface HeldBrokerSummary {
   effectiveRateBps: number;
   commissionPaise: number;
   wholesaleNetPaise: number;
+  walletDebitPaise: number;
+  walletBalancePaise: number;
   boardingStopId: string;
   droppingStopId: string;
   seats: { id: string; seatNumber: string; isLadiesOnly: boolean }[];
@@ -81,9 +85,11 @@ interface HeldBrokerSummary {
 export function BrokerBookClient({
   initialTrips,
   effectiveRateBps,
+  walletBalancePaise,
 }: {
   initialTrips: TripCardItem[];
   effectiveRateBps: number;
+  walletBalancePaise: number;
 }) {
   const router = useRouter();
   const [trips, setTrips] = React.useState<TripCardItem[]>(initialTrips);
@@ -97,6 +103,7 @@ export function BrokerBookClient({
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [pendingValues, setPendingValues] =
     React.useState<CheckoutFormInput | null>(null);
+  const [walletBusy, setWalletBusy] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -203,6 +210,8 @@ export function BrokerBookClient({
         effectiveRateBps: res.effectiveRateBps,
         commissionPaise: res.commissionPaise,
         wholesaleNetPaise: res.wholesaleNetPaise,
+        walletDebitPaise: res.walletDebitPaise,
+        walletBalancePaise: res.walletBalancePaise,
         boardingStopId,
         droppingStopId,
         seats: heldSeatObjs,
@@ -214,6 +223,25 @@ export function BrokerBookClient({
     setErrorMsg(null);
     setPendingValues(values);
     setConfirmOpen(true);
+  }
+
+  async function handleConfirmWithWallet() {
+    if (!pendingValues || !activeTrip || walletBusy) return;
+    setErrorMsg(null);
+    setWalletBusy(true);
+    try {
+      const res = await brokerBookWithWalletAction(pendingValues);
+      if (!res.ok) {
+        setConfirmOpen(false);
+        setErrorMsg(res.message);
+        return;
+      }
+      router.push(
+        `/ticket/${res.pnr}?phone=${encodeURIComponent(res.phone)}`,
+      );
+    } finally {
+      setWalletBusy(false);
+    }
   }
 
   async function handleConfirmAndPay() {
@@ -514,17 +542,39 @@ export function BrokerBookClient({
         open={confirmOpen && heldSummary !== null}
         onClose={() => setConfirmOpen(false)}
         title="Commission & Booking Confirmation"
-        subtitle="Verify your server-calculated commission before payment"
+        subtitle="Deduct wholesale fare from your wallet or pay full total via Razorpay"
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={() => setConfirmOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleConfirmAndPay} className="tabular-nums">
-              Proceed to pay{" "}
+            <Button
+              variant="secondary"
+              onClick={handleConfirmAndPay}
+              disabled={walletBusy}
+              className="tabular-nums"
+            >
+              Pay Razorpay{" "}
               {heldSummary
                 ? formatInrFromPaise(heldSummary.quotedTotalPaise)
                 : ""}
+            </Button>
+            <Button
+              onClick={handleConfirmWithWallet}
+              disabled={
+                walletBusy ||
+                !heldSummary ||
+                heldSummary.walletBalancePaise < heldSummary.walletDebitPaise
+              }
+              className="tabular-nums"
+            >
+              {walletBusy
+                ? "Confirming..."
+                : `Pay via Wallet ${
+                    heldSummary
+                      ? formatInrFromPaise(heldSummary.walletDebitPaise)
+                      : ""
+                  }`}
             </Button>
           </div>
         }
@@ -560,18 +610,53 @@ export function BrokerBookClient({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Earned Commission</span>
+                <span className="text-text-secondary">Instant Margin (Commission)</span>
                 <span className="font-bold tabular-nums text-success">
                   {formatInrFromPaise(heldSummary.commissionPaise)}
                 </span>
               </div>
               <div className="flex justify-between border-t border-border pt-2">
-                <span className="text-text-secondary">Wholesale Net Equivalent</span>
-                <span className="font-semibold tabular-nums text-foreground">
-                  {formatInrFromPaise(heldSummary.wholesaleNetPaise)}
+                <span className="text-text-secondary">Net Wallet Deduction</span>
+                <span className="font-bold tabular-nums text-foreground">
+                  {formatInrFromPaise(heldSummary.walletDebitPaise)}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Your Available Wallet</span>
+                <span
+                  className={
+                    heldSummary.walletBalancePaise >=
+                    heldSummary.walletDebitPaise
+                      ? "font-mono font-semibold text-success"
+                      : "font-mono font-semibold text-danger"
+                  }
+                >
+                  {formatInrFromPaise(
+                    heldSummary.walletBalancePaise || walletBalancePaise,
+                  )}
                 </span>
               </div>
             </div>
+
+            {heldSummary.walletBalancePaise < heldSummary.walletDebitPaise ? (
+              <div className="rounded-sm border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                Wallet balance is short by{" "}
+                <strong>
+                  {formatInrFromPaise(
+                    heldSummary.walletDebitPaise -
+                      heldSummary.walletBalancePaise,
+                  )}
+                </strong>
+                .{" "}
+                <Link
+                  href="/broker/wallet"
+                  className="font-semibold underline"
+                >
+                  Top up wallet
+                </Link>{" "}
+                or complete this booking using Razorpay below.
+              </div>
+            ) : null}
           </div>
         ) : null}
       </Drawer>

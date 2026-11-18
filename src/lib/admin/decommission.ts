@@ -396,9 +396,14 @@ export async function executeVehicleDecommission(
         );
 
         for (const booking of confirmedBookings) {
-          totalRefundPaise += booking.totalAmountPaise;
+          const payment = paymentByBookingId.get(booking.id);
+          const bookingRefundPaise = payment
+            ? payment.amountPaise
+            : booking.totalAmountPaise;
+          totalRefundPaise += bookingRefundPaise;
 
           if (
+            payment?.gatewayName !== "BROKER_WALLET" &&
             booking.brokerId &&
             booking.brokerCommissionPaise &&
             booking.brokerCommissionPaise > 0
@@ -417,7 +422,6 @@ export async function executeVehicleDecommission(
               .onConflictDoNothing();
           }
 
-          const payment = paymentByBookingId.get(booking.id);
           if (payment) {
             const inserted = await tx
               .insert(refunds)
@@ -425,7 +429,7 @@ export async function executeVehicleDecommission(
                 bookingId: booking.id,
                 paymentId: payment.id,
                 idempotencyKey: `decomm-${booking.id}`,
-                amountPaise: booking.totalAmountPaise,
+                amountPaise: bookingRefundPaise,
                 reason: "VEHICLE_DECOMMISSION",
                 status: "FLAGGED",
                 initiatedByUserId: input.adminUserId,
@@ -447,7 +451,7 @@ export async function executeVehicleDecommission(
               pnr: booking.pnr,
               customerName: booking.customerName,
               reason: input.reason,
-              refundAmountPaise: booking.totalAmountPaise,
+              refundAmountPaise: bookingRefundPaise,
             },
           });
 
@@ -459,7 +463,7 @@ export async function executeVehicleDecommission(
               pnr: booking.pnr,
               customerName: booking.customerName,
               reason: input.reason,
-              refundAmountPaise: booking.totalAmountPaise,
+              refundAmountPaise: bookingRefundPaise,
             },
           });
         }

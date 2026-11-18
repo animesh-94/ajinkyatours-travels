@@ -10,6 +10,7 @@ import {
   vehicles,
 } from "@/db/schema";
 import type { AppliedPricingRuleSnapshot } from "@/db/types";
+import { logInfo } from "@/lib/logger";
 import { calculateTripFare } from "@/lib/pricing/engine";
 import { loadPricingConfig } from "@/lib/pricing/load-rules";
 
@@ -51,6 +52,13 @@ export async function sweepExpiredHolds(
     .update(seatHolds)
     .set({ releasedAt: now })
     .where(holdCondition);
+
+  if (released.length > 0) {
+    logInfo("holds_swept", {
+      tripId,
+      releasedSeats: released.length,
+    });
+  }
 
   return { releasedSeats: released.length };
 }

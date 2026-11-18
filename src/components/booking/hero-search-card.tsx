@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
+  ArrowRight,
   Calendar,
   ChevronDown,
   MapPin,
@@ -262,7 +263,7 @@ export function HeroSearchCard({
               <ul
                 role="listbox"
                 aria-label="Select boarding city"
-                className="absolute top-full left-0 z-50 mt-2 w-full min-w-[260px] rounded-lg border border-zinc-200 bg-white py-1.5 shadow-xl"
+                className="menu-pop absolute top-full left-0 z-50 mt-2 w-full min-w-[260px] rounded-lg border border-zinc-200 bg-white py-1.5 shadow-xl"
               >
                 {BOARDING_CITIES.map((item) => {
                   const isSelected = item.value === city;
@@ -383,7 +384,7 @@ export function HeroSearchCard({
           </div>
 
           {calendarOpen ? (
-            <div className="absolute top-full left-0 z-50 mt-2">
+            <div className="menu-pop absolute top-full left-0 z-50 mt-2">
               <YatraDateCalendar
                 value={date}
                 todayIso={quickDates[0]?.iso ?? "2026-11-18"}
@@ -410,7 +411,7 @@ export function HeroSearchCard({
                   }}
                   aria-pressed={active}
                   className={cn(
-                    "cursor-pointer px-2.5 py-1.5 text-center leading-tight transition-colors first:rounded-l-md last:rounded-r-md",
+                    "cursor-pointer px-2.5 py-1.5 text-center leading-tight transition-all duration-150 active:scale-95 first:rounded-l-md last:rounded-r-md",
                     active
                       ? "bg-[#FFF2E6] text-[#B83214]"
                       : "text-zinc-700 hover:bg-white",
@@ -431,9 +432,13 @@ export function HeroSearchCard({
         {/* Search CTA button */}
         <button
           type="submit"
-          className="inline-flex min-h-[54px] cursor-pointer items-center justify-center rounded-lg bg-[#E84C1C] px-6 text-sm font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#CC3810] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84C1C] focus-visible:ring-offset-2 lg:col-span-2"
+          className="btn-shimmer group/cta inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E84C1C] px-6 text-sm font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#CC3810] hover:shadow-[0_12px_26px_-8px_rgba(232,76,28,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84C1C] focus-visible:ring-offset-2 lg:col-span-2"
         >
-          {locale === "mr" ? "शोधा" : "SEARCH"}
+          <span>{locale === "mr" ? "शोधा" : "SEARCH"}</span>
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </form>

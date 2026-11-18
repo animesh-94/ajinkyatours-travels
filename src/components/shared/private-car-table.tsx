@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/layout/locale-provider";
@@ -79,7 +80,15 @@ export function PrivateCarTable({ packages, onBookCar }: PrivateCarTableProps) {
                       disabled={soldOut}
                       onClick={() => onBookCar(pkg.id)}
                     >
-                      {soldOut ? messages.trip.soldOut : messages.trip.bookCar}
+                      <span>
+                        {soldOut ? messages.trip.soldOut : messages.trip.bookCar}
+                      </span>
+                      {!soldOut ? (
+                        <ArrowRight
+                          className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      ) : null}
                     </Button>
                   </td>
                 </tr>
@@ -131,7 +140,15 @@ export function PrivateCarTable({ packages, onBookCar }: PrivateCarTableProps) {
                   </p>
                 </div>
                 <Button disabled={soldOut} onClick={() => onBookCar(pkg.id)}>
-                  {soldOut ? messages.trip.soldOut : messages.trip.bookCar}
+                  <span>
+                    {soldOut ? messages.trip.soldOut : messages.trip.bookCar}
+                  </span>
+                  {!soldOut ? (
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                 </Button>
               </div>
             </div>

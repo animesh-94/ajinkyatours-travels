@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking/checkout";
 import { acquireSeatHold, releaseHoldByToken } from "@/lib/booking/holds";
 import { getBookingTicket, type BookingTicketView } from "@/lib/booking/queries";
+import { logError, logInfo, logWarn } from "@/lib/logger";
 import { getPaymentGateway } from "@/lib/payments/razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
@@ -39,23 +40,50 @@ export async function holdSeatsAction(rawInput: unknown) {
     };
   }
 
-  const db = getDb();
-  const ip = await getClientIp();
-  const rl = await checkRateLimit(db, {
-    bucket: "hold",
-    identifier: ip,
-    limit: 20,
-    windowSeconds: 60,
-  });
-  if (!rl.allowed) {
-    return {
-      ok: false as const,
-      code: "RATE_LIMITED" as const,
-      message: "Too many seat hold attempts. Wait one minute and try again.",
-    };
-  }
+  try {
+    const db = getDb();
+    const ip = await getClientIp();
+    const rl = await checkRateLimit(db, {
+      bucket: "hold",
+      identifier: ip,
+      limit: 20,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      logWarn("hold_rate_limited", {
+        route: "action:holdSeatsAction",
+        tripId: parsed.data.tripId,
+      });
+      return {
+        ok: false as const,
+        code: "RATE_LIMITED" as const,
+        message: "Too many seat hold attempts. Wait one minute and try again.",
+      };
+    }
 
-  return acquireSeatHold(db, parsed.data);
+    const outcome = await acquireSeatHold(db, parsed.data);
+    if (outcome.ok) {
+      logInfo("hold_acquired", {
+        route: "action:holdSeatsAction",
+        tripId: parsed.data.tripId,
+        holdToken: outcome.holdToken,
+        seatCount: parsed.data.seatIds.length,
+      });
+    } else {
+      logWarn("hold_rejected", {
+        route: "action:holdSeatsAction",
+        tripId: parsed.data.tripId,
+        code: outcome.code,
+      });
+    }
+    return outcome;
+  } catch (err) {
+    logError("hold_seats_exception", err, {
+      route: "action:holdSeatsAction",
+      tripId: parsed.data.tripId,
+    });
+    throw err;
+  }
 }
 
 export async function releaseHoldAction(holdToken: string) {
@@ -107,26 +135,38 @@ export async function initiateCheckoutAction(rawInput: unknown) {
     };
   }
 
-  const db = getDb();
-  const ip = await getClientIp();
-  const rl = await checkRateLimit(db, {
-    bucket: "booking",
-    identifier: ip,
-    limit: 12,
-    windowSeconds: 60,
-  });
-  if (!rl.allowed) {
-    return {
-      ok: false as const,
-      code: "RATE_LIMITED" as const,
-      message: "Too many booking requests. Wait one minute before retrying.",
-    };
-  }
+  try {
+    const db = getDb();
+    const ip = await getClientIp();
+    const rl = await checkRateLimit(db, {
+      bucket: "booking",
+      identifier: ip,
+      limit: 12,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      logWarn("checkout_rate_limited", {
+        route: "action:initiateCheckoutAction",
+        holdToken: parsed.data.holdToken,
+      });
+      return {
+        ok: false as const,
+        code: "RATE_LIMITED" as const,
+        message: "Too many booking requests. Wait one minute before retrying.",
+      };
+    }
 
-  const gateway = getPaymentGateway();
-  return createPendingBookingAndOrder(db, gateway, parsed.data, {
-    channel: "GUEST_WEB",
-  });
+    const gateway = getPaymentGateway();
+    return await createPendingBookingAndOrder(db, gateway, parsed.data, {
+      channel: "GUEST_WEB",
+    });
+  } catch (err) {
+    logError("initiate_checkout_exception", err, {
+      route: "action:initiateCheckoutAction",
+      holdToken: parsed.data.holdToken,
+    });
+    throw err;
+  }
 }
 
 export async function confirmPaymentAction(rawInput: unknown) {
@@ -138,26 +178,40 @@ export async function confirmPaymentAction(rawInput: unknown) {
     };
   }
 
-  const gateway = getPaymentGateway();
-  const validSig = gateway.verifyCheckoutSignature({
-    orderId: parsed.data.gatewayOrderId,
-    paymentId: parsed.data.gatewayPaymentId,
-    signature: parsed.data.gatewaySignature,
-  });
+  try {
+    const gateway = getPaymentGateway();
+    const validSig = gateway.verifyCheckoutSignature({
+      orderId: parsed.data.gatewayOrderId,
+      paymentId: parsed.data.gatewayPaymentId,
+      signature: parsed.data.gatewaySignature,
+    });
 
-  if (!validSig) {
-    return {
-      ok: false as const,
-      message: "Payment signature verification failed.",
-    };
+    if (!validSig) {
+      logWarn("confirm_payment_invalid_signature", {
+        route: "action:confirmPaymentAction",
+        orderId: parsed.data.gatewayOrderId,
+        paymentId: parsed.data.gatewayPaymentId,
+      });
+      return {
+        ok: false as const,
+        message: "Payment signature verification failed.",
+      };
+    }
+
+    const db = getDb();
+    return await finalizeCapturedPayment(db, gateway, {
+      gatewayOrderId: parsed.data.gatewayOrderId,
+      gatewayPaymentId: parsed.data.gatewayPaymentId,
+      gatewaySignature: parsed.data.gatewaySignature,
+    });
+  } catch (err) {
+    logError("confirm_payment_exception", err, {
+      route: "action:confirmPaymentAction",
+      orderId: parsed.data.gatewayOrderId,
+      paymentId: parsed.data.gatewayPaymentId,
+    });
+    throw err;
   }
-
-  const db = getDb();
-  return finalizeCapturedPayment(db, gateway, {
-    gatewayOrderId: parsed.data.gatewayOrderId,
-    gatewayPaymentId: parsed.data.gatewayPaymentId,
-    gatewaySignature: parsed.data.gatewaySignature,
-  });
 }
 
 export async function trackBookingAction(rawInput: unknown): Promise<
@@ -208,23 +262,44 @@ export async function cancelGuestBookingAction(rawInput: unknown) {
     };
   }
 
-  const db = getDb();
-  const ip = await getClientIp();
-  const rl = await checkRateLimit(db, {
-    bucket: "cancel",
-    identifier: ip,
-    limit: 10,
-    windowSeconds: 60,
-  });
-  if (!rl.allowed) {
-    return {
-      ok: false as const,
-      code: "RATE_LIMITED" as const,
-      message: "Too many cancellation attempts. Wait one minute.",
-    };
-  }
+  try {
+    const db = getDb();
+    const ip = await getClientIp();
+    const rl = await checkRateLimit(db, {
+      bucket: "cancel",
+      identifier: ip,
+      limit: 10,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return {
+        ok: false as const,
+        code: "RATE_LIMITED" as const,
+        message: "Too many cancellation attempts. Wait one minute.",
+      };
+    }
 
-  const gateway = getPaymentGateway();
-  return cancelGuestBooking(db, gateway, parsed.data);
+    const gateway = getPaymentGateway();
+    const result = await cancelGuestBooking(db, gateway, parsed.data);
+    if (result.ok) {
+      logInfo("guest_booking_cancelled", {
+        route: "action:cancelGuestBookingAction",
+        pnr: parsed.data.pnr,
+      });
+    } else {
+      logWarn("guest_booking_cancel_rejected", {
+        route: "action:cancelGuestBookingAction",
+        pnr: parsed.data.pnr,
+        code: result.code,
+      });
+    }
+    return result;
+  } catch (err) {
+    logError("cancel_guest_booking_exception", err, {
+      route: "action:cancelGuestBookingAction",
+      pnr: parsed.data.pnr,
+    });
+    throw err;
+  }
 }
 

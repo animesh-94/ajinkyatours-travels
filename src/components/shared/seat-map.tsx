@@ -1,14 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Check, Clock, Shield } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, Clock } from "lucide-react";
 import { useLocale } from "@/components/layout/locale-provider";
+import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
 import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { SeatTile } from "./seat-tile";
+import { SeatchartDeck } from "./seatchart-deck";
 import type { SeatMapCell } from "./types";
 
 interface SeatMapProps {
@@ -26,9 +26,29 @@ interface SeatMapProps {
   hideBottomBar?: boolean;
 }
 
+function SteeringWheelIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="text-zinc-500"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      <path
+        d="M3.5 12H9.5M14.5 12H20.5M12 14.5V20.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+    </svg>
+  );
+}
+
 export function SeatMap({
   seats,
-  rows,
   cols,
   aisleAfterCol,
   hasUpperDeck,
@@ -41,19 +61,24 @@ export function SeatMap({
   hideBottomBar = false,
 }: SeatMapProps) {
   const { messages } = useLocale();
-  const [activeDeck, setActiveDeck] = React.useState<"LOWER" | "UPPER">("LOWER");
+  const [activeMobileDeck, setActiveMobileDeck] = React.useState<
+    "LOWER" | "UPPER"
+  >("LOWER");
+  const [priceFilterPaise, setPriceFilterPaise] = React.useState<
+    number | "ALL"
+  >("ALL");
+  const [limitNotice, setLimitNotice] = React.useState<string | null>(null);
 
-  const deckSeats = React.useMemo(
-    () => (hasUpperDeck ? seats.filter((s) => s.deck === activeDeck) : seats),
-    [seats, hasUpperDeck, activeDeck],
-  );
-
-  const rowNumbers = React.useMemo(() => {
-    const presentRows = new Set(deckSeats.map((s) => s.rowIndex));
-    return Array.from({ length: rows }, (_, idx) => idx).filter((idx) =>
-      presentRows.has(idx),
-    );
-  }, [deckSeats, rows]);
+  const distinctPrices = React.useMemo(() => {
+    if (bookingMode === "FULL_VEHICLE") return [];
+    return Array.from(
+      new Set(
+        seats
+          .filter((s) => s.status === "AVAILABLE")
+          .map((s) => s.fareInclusivePaise),
+      ),
+    ).sort((a, b) => a - b);
+  }, [seats, bookingMode]);
 
   const selectedSet = React.useMemo(
     () => new Set(selectedSeatIds),
@@ -74,67 +99,96 @@ export function SeatMap({
 
   const hasLadiesSelected = selectedSeats.some((s) => s.isLadiesOnly);
 
-  function handleToggle(seat: SeatMapCell) {
-    if (bookingMode === "FULL_VEHICLE") {
-      const allAvailable = seats.every((s) => s.status === "AVAILABLE");
-      if (!allAvailable) return;
-      onSelectionChange(
-        selectedSeatIds.length === seats.length ? [] : seats.map((s) => s.id),
-      );
-      return;
-    }
+  function renderDeckChassis(deck: "LOWER" | "UPPER", title: string) {
+    const deckSeats = hasUpperDeck
+      ? seats.filter((s) => s.deck === deck)
+      : seats;
+    const availableCount = deckSeats.filter(
+      (s) => s.status === "AVAILABLE",
+    ).length;
 
-    if (selectedSet.has(seat.id)) {
-      onSelectionChange(selectedSeatIds.filter((id) => id !== seat.id));
-      return;
-    }
-    if (selectedSeatIds.length >= SITE_CONFIG.bookingRules.maxSeatsPerBooking) {
-      return;
-    }
-    onSelectionChange([...selectedSeatIds, seat.id]);
+    return (
+      <div className="rounded-xl border border-[#E7E0D2] bg-[#FAF9F6] p-4 shadow-2xs">
+        <div className="mb-3 flex items-center justify-between border-b border-zinc-200 pb-2.5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-zinc-900">
+              {title}
+            </p>
+            <p className="text-[11px] tabular-nums text-zinc-500">
+              {availableCount} available
+            </p>
+          </div>
+          {deck === "LOWER" ? (
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <SteeringWheelIcon />
+              <span>Driver</span>
+            </span>
+          ) : (
+            <span className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              Upper Berth
+            </span>
+          )}
+        </div>
+
+        <SeatchartDeck
+          deckSeats={deckSeats}
+          cols={cols}
+          aisleAfterCol={aisleAfterCol}
+          bookingMode={bookingMode}
+          selectedSeatIds={selectedSeatIds}
+          priceFilterPaise={priceFilterPaise}
+          showPrice={bookingMode !== "FULL_VEHICLE"}
+          onSelectionChange={onSelectionChange}
+          onLimitNotice={setLimitNotice}
+        />
+      </div>
+    );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-border bg-surface p-3 text-xs font-medium text-text-secondary">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-4 w-4 rounded-sm border-[1.5px] border-[var(--seat-available-border)] bg-[var(--seat-available-bg)]" />
-          {messages.seatMap.available}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm border border-[var(--seat-selected-bg)] bg-[var(--seat-selected-bg)] text-[var(--seat-selected-fg)]">
-            <Check className="h-3 w-3" aria-hidden="true" />
+      {/* Seat Price Filter Bar */}
+      {distinctPrices.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E7E0D2] bg-white px-4 py-3 shadow-2xs">
+          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-zinc-500">
+            Seat Price:
           </span>
-          {messages.seatMap.selected}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm border border-dashed border-[var(--seat-held-border)] bg-[var(--seat-held-bg)] text-[var(--seat-held-fg)]">
-            <Clock className="h-3 w-3" aria-hidden="true" />
-          </span>
-          {messages.seatMap.held}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="relative h-4 w-4 overflow-hidden rounded-sm border border-border bg-[var(--seat-booked-bg)]">
-            <svg className="h-full w-full opacity-50" aria-hidden="true">
-              <line x1="0" y1="16" x2="16" y2="0" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          </span>
-          {messages.seatMap.booked}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm border border-[var(--seat-ladies-border)] bg-[var(--seat-ladies-bg)] text-[var(--seat-ladies-fg)]">
-            <Shield className="h-3 w-3" aria-hidden="true" />
-          </span>
-          {messages.seatMap.ladiesOnly}
-        </span>
-      </div>
+          <button
+            type="button"
+            onClick={() => setPriceFilterPaise("ALL")}
+            className={cn(
+              "btn-tactile cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold",
+              priceFilterPaise === "ALL"
+                ? "border-[#E84C1C] bg-[#FFF2E6] text-[#B83214]"
+                : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white",
+            )}
+          >
+            All ({seats.filter((s) => s.status === "AVAILABLE").length})
+          </button>
+          {distinctPrices.map((price) => (
+            <button
+              key={price}
+              type="button"
+              onClick={() =>
+                setPriceFilterPaise(priceFilterPaise === price ? "ALL" : price)
+              }
+              className={cn(
+                "btn-tactile cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold tabular-nums",
+                priceFilterPaise === price
+                  ? "border-[#E84C1C] bg-[#FFF2E6] text-[#B83214]"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white",
+              )}
+            >
+              {formatInrFromPaise(price)}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {bookingMode === "FULL_VEHICLE" ? (
-        <div className="rounded-md border border-border bg-surface-raised p-3 text-sm text-text-secondary">
-          <p className="font-semibold text-foreground">
-            {messages.seatMap.fullCarTitle}
-          </p>
-          <p className="mt-0.5">
+        <div className="rounded-xl border border-amber-200 bg-[#FFF8EC] p-4 text-sm text-amber-950">
+          <p className="font-bold">{messages.seatMap.fullCarTitle}</p>
+          <p className="mt-0.5 text-xs text-amber-900">
             {formatMessage(messages.seatMap.fullCarHint, {
               count: seats.length,
             })}
@@ -142,110 +196,122 @@ export function SeatMap({
         </div>
       ) : null}
 
+      {/* Mobile Deck Tabs when bus has Upper & Lower decks */}
       {hasUpperDeck ? (
-        <div
-          role="tablist"
-          aria-label="Deck selector"
-          className="inline-flex rounded-sm border border-border bg-surface p-1"
-        >
-          {(["LOWER", "UPPER"] as const).map((deck) => (
-            <button
-              key={deck}
-              type="button"
-              role="tab"
-              aria-selected={activeDeck === deck}
-              onClick={() => setActiveDeck(deck)}
-              className={cn(
-                "min-h-[44px] cursor-pointer rounded-sm px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                activeDeck === deck
-                  ? "bg-primary text-primary-foreground"
-                  : "text-text-secondary hover:text-foreground",
-              )}
-            >
-              {deck === "LOWER"
-                ? messages.seatMap.lowerDeck
-                : messages.seatMap.upperDeck}
-            </button>
-          ))}
+        <div className="flex md:hidden">
+          <div
+            role="tablist"
+            aria-label="Deck selector"
+            className="grid w-full grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-100 p-1"
+          >
+            {(["LOWER", "UPPER"] as const).map((deck) => (
+              <button
+                key={deck}
+                type="button"
+                role="tab"
+                aria-selected={activeMobileDeck === deck}
+                onClick={() => setActiveMobileDeck(deck)}
+                className={cn(
+                  "btn-tactile min-h-[40px] cursor-pointer rounded-lg px-4 text-xs font-bold uppercase tracking-wider",
+                  activeMobileDeck === deck
+                    ? "bg-white text-[#E84C1C] shadow-xs"
+                    : "text-zinc-600 hover:text-zinc-950",
+                )}
+              >
+                {deck === "LOWER"
+                  ? messages.seatMap.lowerDeck
+                  : messages.seatMap.upperDeck}
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
 
-      <div className="mx-auto max-w-md rounded-md border border-border bg-surface p-4">
-        <div className="mb-4 flex items-center justify-between border-b border-accent-gold/50 pb-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          <span>
-            {hasUpperDeck
-              ? activeDeck === "LOWER"
-                ? messages.seatMap.lowerDeck
-                : messages.seatMap.upperDeck
-              : bookingMode === "FULL_VEHICLE"
-                ? messages.seatMap.fullCarTitle
-                : messages.seatMap.lowerDeck}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
-              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-              <path d="M3.5 12H9.5M14.5 12H20.5M12 14.5V20.5" stroke="currentColor" strokeWidth="1.75" />
-            </svg>
-            <span>{messages.seatMap.driverFront}</span>
-          </span>
+      {/* Seatchart Bus Chassis Deck(s) */}
+      {hasUpperDeck ? (
+        <>
+          <div className="hidden gap-4 md:grid md:grid-cols-2">
+            {renderDeckChassis("LOWER", messages.seatMap.lowerDeck)}
+            {renderDeckChassis("UPPER", messages.seatMap.upperDeck)}
+          </div>
+          <div className="md:hidden">
+            {activeMobileDeck === "LOWER"
+              ? renderDeckChassis("LOWER", messages.seatMap.lowerDeck)
+              : renderDeckChassis("UPPER", messages.seatMap.upperDeck)}
+          </div>
+        </>
+      ) : (
+        <div className="mx-auto max-w-md">
+          {renderDeckChassis(
+            "LOWER",
+            bookingMode === "FULL_VEHICLE"
+              ? messages.seatMap.fullCarTitle
+              : messages.seatMap.lowerDeck,
+          )}
         </div>
+      )}
 
-        <div className="space-y-2.5">
-          {rowNumbers.map((rowIdx) => (
-            <div key={rowIdx} className="flex items-center justify-center gap-2">
-              {Array.from({ length: cols }, (_, colIdx) => {
-                const cell = deckSeats.find(
-                  (s) => s.rowIndex === rowIdx && s.colIndex === colIdx,
-                );
-                const addAisle = aisleAfterCol !== null && colIdx === aisleAfterCol;
-                const isWindow = colIdx === 0 || colIdx === cols - 1;
-                return (
-                  <React.Fragment key={colIdx}>
-                    {cell ? (
-                      <SeatTile
-                        seat={cell}
-                        selected={selectedSet.has(cell.id)}
-                        isWindow={isWindow}
-                        onToggle={handleToggle}
-                      />
-                    ) : (
-                      <div className="min-h-[44px] min-w-[44px]" aria-hidden="true" />
-                    )}
-                    {addAisle ? <div className="w-5 shrink-0" aria-hidden="true" /> : null}
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          ))}
+      {/* Know your seat status legend */}
+      <div className="rounded-xl border border-[#E7E0D2] bg-white p-3.5 shadow-2xs">
+        <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+          Know your seat status
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-zinc-700">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-4 w-4 rounded border-[1.5px] border-emerald-600 bg-white" />
+            {messages.seatMap.available}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#E84C1C] text-white">
+              <Check className="h-3 w-3" aria-hidden="true" />
+            </span>
+            {messages.seatMap.selected}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="h-4 w-4 rounded border-[1.5px] border-pink-500 bg-pink-50" />
+            {messages.seatMap.ladiesOnly}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-dashed border-amber-500 bg-amber-50 text-amber-800">
+              <Clock className="h-3 w-3" aria-hidden="true" />
+            </span>
+            {messages.seatMap.held}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="h-4 w-4 rounded border border-zinc-300 bg-zinc-200" />
+            {messages.seatMap.booked}
+          </span>
         </div>
       </div>
 
+      {limitNotice ? (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950"
+        >
+          {limitNotice}
+        </p>
+      ) : null}
+
       {hasLadiesSelected ? (
-        <p className="text-sm font-medium text-[var(--seat-ladies-fg)]">
+        <p className="rounded-lg border border-pink-200 bg-pink-50 px-3.5 py-2 text-xs font-semibold text-pink-900">
           {messages.seatMap.ladiesWarning}
         </p>
       ) : null}
 
       {!hideBottomBar ? (
-        <div className="sticky bottom-2 z-20 flex flex-col gap-3 rounded-md border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-2 z-20 flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 shadow-md sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
               {messages.seatMap.selectedSeatsLabel}
             </p>
-            <p className="text-base font-semibold tabular-nums text-foreground">
+            <p className="text-base font-bold tabular-nums text-zinc-950">
               {selectedSeats.length > 0
                 ? selectedSeats.map((s) => s.seatNumber).join(", ")
                 : messages.seatMap.noSeatsSelected}
             </p>
             {bookingMode === "PER_SEAT" ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-zinc-500">
                 {formatMessage(messages.seatMap.maxSeatsNote, {
                   max: SITE_CONFIG.bookingRules.maxSeatsPerBooking,
                 })}
@@ -256,14 +322,14 @@ export function SeatMap({
           <Button
             disabled={selectedSeats.length === 0 || isSubmitting}
             onClick={() => onHoldConfirm(selectedSeatIds)}
-            className="w-full tabular-nums sm:w-auto"
           >
-            {formatMessage(
-              bookingMode === "FULL_VEHICLE"
-                ? messages.seatMap.holdCarCta
-                : messages.seatMap.holdSeatsCta,
-              { total: formatInrFromPaise(totalPaise) },
-            )}
+            {bookingMode === "FULL_VEHICLE"
+              ? formatMessage(messages.seatMap.holdCarCta, {
+                  total: formatInrFromPaise(totalPaise),
+                })
+              : formatMessage(messages.seatMap.holdSeatsCta, {
+                  total: formatInrFromPaise(totalPaise),
+                })}
           </Button>
         </div>
       ) : null}

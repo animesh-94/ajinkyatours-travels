@@ -18,6 +18,7 @@ export default async function BrokerLayout({
     <BrokerShell
       agencyName={ctx.agencyName}
       referralCode={ctx.referralCode}
+      walletBalancePaise={ctx.walletBalancePaise}
     >
       {children}
     </BrokerShell>

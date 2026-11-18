@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ArrowRight, Bus, IndianRupee, ShieldAlert, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bus,
+  IndianRupee,
+  ShieldAlert,
+  Users,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -33,6 +40,7 @@ export interface AdminOverviewData {
   confirmedBookingsCount: number;
   confirmedRevenuePaise: number;
   attentionRefundsCount: number;
+  failedOutboxCount?: number;
   periodStats: {
     todayBookings: number;
     weekBookings: number;
@@ -169,8 +177,68 @@ export function AdminOverviewClient({
     0,
   );
 
+  const failedOutboxCount = data.failedOutboxCount ?? 0;
+  const hasOperationalAlerts =
+    data.attentionRefundsCount > 0 || failedOutboxCount > 0;
+
   return (
     <div className="flex flex-col gap-6">
+      {hasOperationalAlerts ? (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle
+              aria-hidden="true"
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+            />
+            <div>
+              <p className="font-semibold">Operational attention required</p>
+              <p className="text-xs text-amber-900">
+                {data.attentionRefundsCount > 0
+                  ? `${data.attentionRefundsCount} refund${data.attentionRefundsCount === 1 ? "" : "s"} need retry or manual review`
+                  : ""}
+                {data.attentionRefundsCount > 0 && failedOutboxCount > 0
+                  ? " · "
+                  : ""}
+                {failedOutboxCount > 0
+                  ? `${failedOutboxCount} outbox notification${failedOutboxCount === 1 ? "" : "s"} exhausted retries`
+                  : ""}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {data.attentionRefundsCount > 0 ? (
+              <Link
+                href={
+                  isPreview
+                    ? "/dev/admin-preview?section=decommission"
+                    : "/admin/decommission"
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-amber-400 bg-white px-2.5 py-1 text-xs font-medium text-amber-950 no-underline transition-colors hover:bg-amber-100"
+              >
+                Review refunds
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            ) : null}
+            {failedOutboxCount > 0 ? (
+              <Link
+                href={
+                  isPreview
+                    ? "/dev/admin-preview?section=notifications"
+                    : "/admin/notifications"
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-amber-400 bg-white px-2.5 py-1 text-xs font-medium text-amber-950 no-underline transition-colors hover:bg-amber-100"
+              >
+                View failed outbox
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {/* Row 1: Primary KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {

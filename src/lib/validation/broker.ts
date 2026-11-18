@@ -54,8 +54,26 @@ export const brokerRegisterFieldsSchema = z.object({
     .max(300),
 });
 
+export const brokerWalletTopupRequestSchema = z.object({
+  amountPaise: z
+    .number()
+    .int()
+    .min(10000, "Minimum top-up is Rs. 100")
+    .max(50000000, "Maximum single top-up request is Rs. 5,00,000"),
+  paymentMethod: z.enum(["UPI", "NEFT", "IMPS", "RTGS"]),
+  utrReference: z
+    .string()
+    .trim()
+    .min(6, "Enter a valid UTR / transaction reference (min 6 characters)")
+    .max(64),
+  note: z.string().trim().max(240).optional(),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type BrokerRegisterFieldsInput = z.infer<
   typeof brokerRegisterFieldsSchema
+>;
+export type BrokerWalletTopupRequestInput = z.infer<
+  typeof brokerWalletTopupRequestSchema
 >;
 

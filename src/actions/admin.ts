@@ -35,11 +35,16 @@ import {
   type ProcessRefundResult,
 } from "@/lib/booking/refunds";
 import {
+  adjustBrokerWallet,
+  reviewWalletTopupRequest,
+} from "@/lib/broker/wallet";
+import {
   dispatchOutboxBatch,
   enqueueNotification,
 } from "@/lib/notifications/outbox";
 import { getPaymentGateway } from "@/lib/payments/razorpay";
 import {
+  adjustBrokerWalletSchema,
   adminCancelBookingSchema,
   brokerCommissionOverrideSchema,
   brokerPayoutSchema,
@@ -54,6 +59,7 @@ import {
   maxSurgeCapSchema,
   reorderPricingRuleSchema,
   retryRefundSchema,
+  reviewBrokerWalletTopupSchema,
   sendTripAlertSchema,
   togglePricingRuleSchema,
   toggleTripSeatBlockSchema,
@@ -1525,11 +1531,27 @@ export async function adminCancelBookingAction(
           `Only CONFIRMED bookings can be cancelled cleanly (current: ${booking.status}).`,
         );
       }
-      if (cancellationFeePaise > booking.totalAmountPaise) {
+      const capPayments = await tx
+        .select()
+        .from(payments)
+        .where(
+          and(
+            eq(payments.bookingId, booking.id),
+            eq(payments.status, "CAPTURED"),
+          ),
+        )
+        .limit(1);
+      const capPay = capPayments[0];
+      const refundBasePaise =
+        capPay?.gatewayName === "BROKER_WALLET"
+          ? capPay.amountPaise
+          : booking.totalAmountPaise;
+
+      if (cancellationFeePaise > refundBasePaise) {
         throw new Error("Cancellation fee cannot exceed the total paid amount.");
       }
 
-      const refundAmountPaise = booking.totalAmountPaise - cancellationFeePaise;
+      const refundAmountPaise = refundBasePaise - cancellationFeePaise;
 
       await tx
         .update(bookings)
@@ -1574,6 +1596,7 @@ export async function adminCancelBookingAction(
       }
 
       if (
+        capPay?.gatewayName !== "BROKER_WALLET" &&
         booking.brokerId &&
         booking.brokerCommissionPaise &&
         booking.brokerCommissionPaise > 0
@@ -1593,34 +1616,21 @@ export async function adminCancelBookingAction(
       }
 
       let createdRefundId: string | null = null;
-      if (refundAmountPaise > 0) {
-        const capPayments = await tx
-          .select()
-          .from(payments)
-          .where(
-            and(
-              eq(payments.bookingId, booking.id),
-              eq(payments.status, "CAPTURED"),
-            ),
-          )
-          .limit(1);
-        const capPay = capPayments[0];
-        if (capPay) {
-          const [refInserted] = await tx
-            .insert(refunds)
-            .values({
-              bookingId: booking.id,
-              paymentId: capPay.id,
-              idempotencyKey: `admin-cancel-${booking.id}`,
-              amountPaise: refundAmountPaise,
-              reason: "CUSTOMER_CANCELLATION",
-              status: "FLAGGED",
-              initiatedByUserId: admin.userId,
-            })
-            .onConflictDoNothing()
-            .returning({ id: refunds.id });
-          createdRefundId = refInserted?.id ?? null;
-        }
+      if (refundAmountPaise > 0 && capPay) {
+        const [refInserted] = await tx
+          .insert(refunds)
+          .values({
+            bookingId: booking.id,
+            paymentId: capPay.id,
+            idempotencyKey: `admin-cancel-${booking.id}`,
+            amountPaise: refundAmountPaise,
+            reason: "CUSTOMER_CANCELLATION",
+            status: "FLAGGED",
+            initiatedByUserId: admin.userId,
+          })
+          .onConflictDoNothing()
+          .returning({ id: refunds.id });
+        createdRefundId = refInserted?.id ?? null;
       }
 
       await enqueueNotification(tx, {
@@ -1968,6 +1978,88 @@ export async function updateAnnouncementAction(
         error instanceof Error
           ? error.message
           : "Failed to save announcement.",
+    };
+  }
+}
+
+export async function reviewBrokerWalletTopupAction(
+  input: unknown,
+): Promise<ActionResult<{ status: string; newBalancePaise: number }>> {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = reviewBrokerWalletTopupSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Invalid top-up review input.",
+      };
+    }
+
+    const db = getDb();
+    const res = await reviewWalletTopupRequest(db, {
+      requestId: parsed.data.requestId,
+      action: parsed.data.action,
+      reason: parsed.data.reason,
+      adminUserId: admin.userId,
+    });
+
+    revalidatePath("/admin/brokers");
+    revalidatePath("/broker");
+    revalidatePath("/broker/wallet");
+    return {
+      ok: true,
+      status: res.status,
+      newBalancePaise: res.newBalancePaise,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to review top-up request.",
+    };
+  }
+}
+
+export async function adjustBrokerWalletAction(
+  input: unknown,
+): Promise<ActionResult<{ newBalancePaise: number }>> {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = adjustBrokerWalletSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Invalid wallet adjustment input.",
+      };
+    }
+
+    const deltaPaise =
+      parsed.data.direction === "CREDIT"
+        ? parsed.data.amountPaise
+        : -parsed.data.amountPaise;
+
+    const db = getDb();
+    const res = await adjustBrokerWallet(db, {
+      brokerId: parsed.data.brokerId,
+      deltaPaise,
+      reference: parsed.data.reference,
+      note: parsed.data.note,
+      adminUserId: admin.userId,
+    });
+
+    revalidatePath("/admin/brokers");
+    revalidatePath("/broker");
+    revalidatePath("/broker/wallet");
+    return { ok: true, newBalancePaise: res.newBalancePaise };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to adjust broker wallet.",
     };
   }
 }

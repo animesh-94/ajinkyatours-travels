@@ -12,6 +12,8 @@ import {
   bookingSeats,
   bookings,
   brokerCommissionLedger,
+  brokerWalletTopupRequests,
+  brokerWalletTransactions,
   payments,
   refunds,
   seatHolds,
@@ -34,6 +36,8 @@ export const brokersRelations = relations(brokers, ({ one, many }) => ({
   kycDocuments: many(brokerKycDocuments),
   bookings: many(bookings),
   ledgerEntries: many(brokerCommissionLedger),
+  walletTransactions: many(brokerWalletTransactions),
+  walletTopupRequests: many(brokerWalletTopupRequests),
 }));
 
 export const brokerKycDocumentsRelations = relations(
@@ -170,6 +174,34 @@ export const brokerCommissionLedgerRelations = relations(
     booking: one(bookings, {
       fields: [brokerCommissionLedger.bookingId],
       references: [bookings.id],
+    }),
+  }),
+);
+
+export const brokerWalletTransactionsRelations = relations(
+  brokerWalletTransactions,
+  ({ one }) => ({
+    broker: one(brokers, {
+      fields: [brokerWalletTransactions.brokerId],
+      references: [brokers.id],
+    }),
+    booking: one(bookings, {
+      fields: [brokerWalletTransactions.bookingId],
+      references: [bookings.id],
+    }),
+    refund: one(refunds, {
+      fields: [brokerWalletTransactions.refundId],
+      references: [refunds.id],
+    }),
+  }),
+);
+
+export const brokerWalletTopupRequestsRelations = relations(
+  brokerWalletTopupRequests,
+  ({ one }) => ({
+    broker: one(brokers, {
+      fields: [brokerWalletTopupRequests.brokerId],
+      references: [brokers.id],
     }),
   }),
 );

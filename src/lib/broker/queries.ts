@@ -3,6 +3,8 @@ import type { Database } from "@/db";
 import {
   brokerCommissionLedger,
   brokerKycDocuments,
+  brokerWalletTopupRequests,
+  brokerWalletTransactions,
   brokers,
   bookings,
   routes,
@@ -103,6 +105,90 @@ export async function getBrokerDashboardData(
       rateBpsSnapshot: r.rateBpsSnapshot,
       note: r.note,
       createdAtIso: r.createdAt.toISOString(),
+    })),
+  };
+}
+
+export interface BrokerWalletTxRow {
+  id: string;
+  txType:
+    | "TOPUP_ADMIN"
+    | "TOPUP_RAZORPAY"
+    | "DEBIT_BOOKING"
+    | "CREDIT_REFUND"
+    | "ADMIN_ADJUSTMENT";
+  deltaPaise: number;
+  balanceBeforePaise: number;
+  balanceAfterPaise: number;
+  reference: string | null;
+  note: string;
+  createdAtIso: string;
+}
+
+export interface BrokerWalletTopupRow {
+  id: string;
+  amountPaise: number;
+  paymentMethod: string;
+  utrReference: string;
+  note: string | null;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  rejectionReason: string | null;
+  createdAtIso: string;
+  reviewedAtIso: string | null;
+}
+
+export interface BrokerWalletData {
+  walletBalancePaise: number;
+  transactions: BrokerWalletTxRow[];
+  topupRequests: BrokerWalletTopupRow[];
+}
+
+export async function getBrokerWalletData(
+  db: Database,
+  brokerId: string,
+): Promise<BrokerWalletData> {
+  const [brokerRows, txRows, reqRows] = await Promise.all([
+    db
+      .select({ walletBalancePaise: brokers.walletBalancePaise })
+      .from(brokers)
+      .where(eq(brokers.id, brokerId))
+      .limit(1),
+    db
+      .select()
+      .from(brokerWalletTransactions)
+      .where(eq(brokerWalletTransactions.brokerId, brokerId))
+      .orderBy(desc(brokerWalletTransactions.createdAt))
+      .limit(50),
+    db
+      .select()
+      .from(brokerWalletTopupRequests)
+      .where(eq(brokerWalletTopupRequests.brokerId, brokerId))
+      .orderBy(desc(brokerWalletTopupRequests.createdAt))
+      .limit(25),
+  ]);
+
+  return {
+    walletBalancePaise: brokerRows[0]?.walletBalancePaise ?? 0,
+    transactions: txRows.map((tx) => ({
+      id: tx.id,
+      txType: tx.txType,
+      deltaPaise: tx.deltaPaise,
+      balanceBeforePaise: tx.balanceBeforePaise,
+      balanceAfterPaise: tx.balanceAfterPaise,
+      reference: tx.reference,
+      note: tx.note,
+      createdAtIso: tx.createdAt.toISOString(),
+    })),
+    topupRequests: reqRows.map((req) => ({
+      id: req.id,
+      amountPaise: req.amountPaise,
+      paymentMethod: req.paymentMethod,
+      utrReference: req.utrReference,
+      note: req.note,
+      status: req.status,
+      rejectionReason: req.rejectionReason,
+      createdAtIso: req.createdAt.toISOString(),
+      reviewedAtIso: req.reviewedAt ? req.reviewedAt.toISOString() : null,
     })),
   };
 }

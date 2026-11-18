@@ -3,8 +3,10 @@ import type { Database } from "@/db";
 import { notificationOutbox } from "@/db/schema";
 import type { OutboxPayload } from "@/db/types";
 import type { Notifier } from "./notifier";
+import { notifyOperatorAlert } from "./operator-alerts";
 import { ResendEmailNotifier } from "./resend-notifier";
 import { StubSmsWhatsappNotifier } from "./stub-notifier";
+import { logWarn } from "@/lib/logger";
 
 type DbOrTx = Pick<Database, "insert" | "select" | "update">;
 
@@ -96,16 +98,48 @@ export async function dispatchOutboxBatch(
       failed += 1;
       const exhausted = nextAttempts >= 5;
       const backoffSeconds = Math.min(3600, 30 * 2 ** nextAttempts);
+      const errorMessage = result.error ?? "Delivery failed";
+
       await db
         .update(notificationOutbox)
         .set({
           status: exhausted ? "FAILED" : "PENDING",
           attemptCount: nextAttempts,
-          lastError: result.error ?? "Delivery failed",
+          lastError: errorMessage,
           nextAttemptAt: new Date(Date.now() + backoffSeconds * 1000),
           updatedAt: new Date(),
         })
         .where(eq(notificationOutbox.id, row.id));
+
+      const pnr =
+        typeof row.payload?.pnr === "string" ? row.payload.pnr : undefined;
+
+      if (exhausted) {
+        await notifyOperatorAlert({
+          event: "outbox_retries_exhausted",
+          subject: `Notification Outbox Failed (${row.eventType})`,
+          message: `Outbox item ${row.id} (${row.channel} to ${row.recipient}) exhausted all ${nextAttempts} retry attempts: ${errorMessage}`,
+          context: {
+            outboxId: row.id,
+            eventType: row.eventType,
+            channel: row.channel,
+            recipient: row.recipient,
+            attemptCount: nextAttempts,
+            pnr,
+            lastError: errorMessage,
+          },
+        });
+      } else {
+        logWarn("outbox_delivery_retry_scheduled", {
+          outboxId: row.id,
+          eventType: row.eventType,
+          channel: row.channel,
+          attemptCount: nextAttempts,
+          backoffSeconds,
+          pnr,
+          lastError: errorMessage,
+        });
+      }
     }
   }
 

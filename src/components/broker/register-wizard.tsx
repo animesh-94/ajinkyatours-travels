@@ -351,10 +351,13 @@ export function RegisterWizard() {
             <button
               type="button"
               onClick={goToStep2}
-              className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+              className="btn-shimmer group/cta mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-medium text-white shadow-xs hover:bg-zinc-800 hover:shadow-[0_10px_22px_-8px_rgba(24,20,18,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
             >
               <span>Continue to Tax &amp; Address</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                aria-hidden="true"
+              />
             </button>
           </div>
         ) : null}
@@ -419,18 +422,24 @@ export function RegisterWizard() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                className="btn-tactile group/back inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft
+                  className="h-4 w-4 transition-transform duration-200 ease-out group-hover/back:-translate-x-1"
+                  aria-hidden="true"
+                />
                 <span>Back</span>
               </button>
               <button
                 type="button"
                 onClick={goToStep3}
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+                className="btn-shimmer group/cta inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white shadow-xs hover:bg-zinc-800 hover:shadow-[0_10px_22px_-8px_rgba(24,20,18,0.38)]"
               >
                 <span>Next: KYC Docs</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                  aria-hidden="true"
+                />
               </button>
             </div>
           </div>
@@ -501,20 +510,26 @@ export function RegisterWizard() {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                className="btn-tactile group/back inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft
+                  className="h-4 w-4 transition-transform duration-200 ease-out group-hover/back:-translate-x-1"
+                  aria-hidden="true"
+                />
                 <span>Back</span>
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:pointer-events-none disabled:opacity-50"
+                className="btn-shimmer group/cta inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white shadow-xs hover:bg-zinc-800 hover:shadow-[0_10px_22px_-8px_rgba(24,20,18,0.38)] disabled:pointer-events-none disabled:opacity-50"
               >
                 <span>
                   {isSubmitting ? "Submitting..." : "Submit KYC"}
                 </span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                  aria-hidden="true"
+                />
               </button>
             </div>
           </div>

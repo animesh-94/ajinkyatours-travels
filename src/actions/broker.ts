@@ -1,8 +1,9 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
-import { seatHolds } from "@/db/schema";
+import { brokerWalletTopupRequests, seatHolds } from "@/db/schema";
 import { requireApprovedBrokerAction } from "@/lib/auth/guards";
 import {
   createPendingBookingAndOrder,
@@ -10,8 +11,12 @@ import {
 } from "@/lib/booking/checkout";
 import { acquireSeatHold } from "@/lib/booking/holds";
 import { getTripDetailWithSeats, searchPublicTrips } from "@/lib/booking/queries";
-import { computeBrokerCommission } from "@/lib/broker/commission";
+import {
+  computeBrokerCommission,
+  computeBrokerWalletPayable,
+} from "@/lib/broker/commission";
 import { getBrokerEffectiveRateBps } from "@/lib/broker/queries";
+import { bookWithBrokerWallet } from "@/lib/broker/wallet";
 import { getPaymentGateway } from "@/lib/payments/razorpay";
 import {
   checkoutFormSchema,
@@ -19,6 +24,7 @@ import {
   holdSeatsInputSchema,
   tripSearchSchema,
 } from "@/lib/validation/booking";
+import { brokerWalletTopupRequestSchema } from "@/lib/validation/broker";
 
 export async function brokerSearchTripsAction(rawInput: unknown) {
   const ctx = await requireApprovedBrokerAction();
@@ -96,6 +102,10 @@ export async function brokerHoldSeatsAction(rawInput: unknown) {
     hold.quotedSubtotalPaise,
     effectiveRateBps,
   );
+  const walletDebitPaise = computeBrokerWalletPayable(
+    holdRes.quotedTotalPaise,
+    commission.commissionPaise,
+  );
 
   return {
     ok: true as const,
@@ -107,6 +117,8 @@ export async function brokerHoldSeatsAction(rawInput: unknown) {
     effectiveRateBps: commission.effectiveRateBps,
     commissionPaise: commission.commissionPaise,
     wholesaleNetPaise: commission.wholesaleNetPaise,
+    walletDebitPaise,
+    walletBalancePaise: ctx.walletBalancePaise,
   };
 }
 
@@ -159,5 +171,59 @@ export async function brokerConfirmPaymentAction(rawInput: unknown) {
     gatewayPaymentId: parsed.data.gatewayPaymentId,
     gatewaySignature: parsed.data.gatewaySignature,
   });
+}
+
+export async function brokerBookWithWalletAction(rawInput: unknown) {
+  const ctx = await requireApprovedBrokerAction();
+  const parsed = checkoutFormSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      message:
+        parsed.error.issues[0]?.message ?? "Check passenger and contact fields.",
+    };
+  }
+
+  const db = getDb();
+  const res = await bookWithBrokerWallet(db, parsed.data, {
+    brokerId: ctx.brokerId,
+    bookedByUserId: ctx.userId,
+  });
+
+  if (res.ok) {
+    revalidatePath("/broker");
+    revalidatePath("/broker/wallet");
+    revalidatePath("/broker/bookings");
+    revalidatePath("/broker/book");
+  }
+
+  return res;
+}
+
+export async function brokerRequestWalletTopupAction(rawInput: unknown) {
+  const ctx = await requireApprovedBrokerAction();
+  const parsed = brokerWalletTopupRequestSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      message:
+        parsed.error.issues[0]?.message ?? "Check top-up amount and UTR details.",
+    };
+  }
+
+  const db = getDb();
+  await db.insert(brokerWalletTopupRequests).values({
+    brokerId: ctx.brokerId,
+    amountPaise: parsed.data.amountPaise,
+    paymentMethod: parsed.data.paymentMethod,
+    utrReference: parsed.data.utrReference,
+    note: parsed.data.note?.trim() || null,
+    status: "PENDING",
+  });
+
+  revalidatePath("/broker/wallet");
+  revalidatePath("/admin/brokers");
+
+  return { ok: true as const };
 }
 

@@ -26,16 +26,16 @@ export default async function BrokerDashboardPage() {
 
   const kpis = [
     {
+      label: "Prepaid Wallet",
+      value: formatInrFromPaise(broker.walletBalancePaise),
+    },
+    {
       label: "Commission This Month",
       value: formatInrFromPaise(data.earnedThisMonthPaise),
     },
     {
       label: "Confirmed Bookings",
       value: String(data.confirmedBookingsCount),
-    },
-    {
-      label: "Unpaid Commission",
-      value: formatInrFromPaise(data.unpaidBalancePaise),
     },
     {
       label: "Assigned Rate",

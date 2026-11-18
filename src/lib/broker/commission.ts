@@ -31,3 +31,10 @@ export function computeBrokerCommission(
   };
 }
 
+export function computeBrokerWalletPayable(
+  quotedTotalPaise: number,
+  commissionPaise: number,
+): number {
+  return Math.max(1, quotedTotalPaise - commissionPaise);
+}
+

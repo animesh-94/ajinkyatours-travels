@@ -48,6 +48,7 @@ const PREVIEW_OVERVIEW_DATA: AdminOverviewData = {
   confirmedBookingsCount: 246,
   confirmedRevenuePaise: 78450000,
   attentionRefundsCount: 2,
+  failedOutboxCount: 1,
   periodStats: {
     todayBookings: 14,
     weekBookings: 68,
@@ -225,6 +226,7 @@ const PREVIEW_BROKERS: AdminBrokerRow[] = [
     rejectionReason: null,
     commissionRateBps: 800,
     effectiveCommissionBps: 800,
+    walletBalancePaise: 1250000,
     createdAtIso: "2026-10-12T06:00:00.000Z",
     approvedAtIso: "2026-10-13T09:30:00.000Z",
     earnedPaise: 425000,
@@ -275,6 +277,7 @@ const PREVIEW_BROKERS: AdminBrokerRow[] = [
     rejectionReason: null,
     commissionRateBps: null,
     effectiveCommissionBps: 800,
+    walletBalancePaise: 0,
     createdAtIso: "2026-11-16T08:15:00.000Z",
     approvedAtIso: null,
     earnedPaise: 0,

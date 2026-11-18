@@ -135,3 +135,17 @@ export const auditEntityEnum = pgEnum("audit_entity", [
   "SYSTEM_CONFIG",
 ]);
 
+export const walletTxTypeEnum = pgEnum("wallet_tx_type", [
+  "TOPUP_ADMIN",
+  "TOPUP_RAZORPAY",
+  "DEBIT_BOOKING",
+  "CREDIT_REFUND",
+  "ADMIN_ADJUSTMENT",
+]);
+
+export const walletTopupStatusEnum = pgEnum("wallet_topup_status", [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+]);
+

@@ -292,17 +292,23 @@ export function AboutCurvedCarousel({ locale = "en" }: { locale?: Locale }) {
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous slide"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#DFD4C4] bg-white text-[#1C1917] shadow-xs transition-colors hover:border-[#E84C1C] hover:text-[#E84C1C]"
+                className="btn-tactile group/nav inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#DFD4C4] bg-white text-[#1C1917] shadow-xs hover:border-[#E84C1C] hover:text-[#E84C1C]"
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-4 w-4 transition-transform duration-200 group-hover/nav:-translate-x-0.5"
+                  aria-hidden="true"
+                />
               </button>
               <button
                 type="button"
                 onClick={goNext}
                 aria-label="Next slide"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#DFD4C1] bg-white text-[#1C1917] shadow-xs transition-colors hover:border-[#E84C1C] hover:text-[#E84C1C]"
+                className="btn-tactile group/nav inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#DFD4C1] bg-white text-[#1C1917] shadow-xs hover:border-[#E84C1C] hover:text-[#E84C1C]"
               >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                <ChevronRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover/nav:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </button>
             </div>
           </div>

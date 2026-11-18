@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import {
   confirmPaymentAction,
@@ -485,13 +486,29 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                 router.push(`/trips/${hold.tripId}`);
               }}
             >
-              {messages.checkout.releaseHold}
+              <ArrowLeft
+                className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:-translate-x-1"
+                aria-hidden="true"
+              />
+              <span>{messages.checkout.releaseHold}</span>
             </Button>
 
-            <Button type="submit" disabled={isSubmitting} className="tabular-nums">
-              {formatMessage(messages.checkout.payButton, {
-                total: formatInrFromPaise(hold.quotedTotalPaise),
-              })}
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isSubmitting}
+              className="tabular-nums shadow-sm"
+            >
+              <ShieldCheck className="h-4 w-4 opacity-90" aria-hidden="true" />
+              <span>
+                {formatMessage(messages.checkout.payButton, {
+                  total: formatInrFromPaise(hold.quotedTotalPaise),
+                })}
+              </span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1"
+                aria-hidden="true"
+              />
             </Button>
           </div>
         </form>

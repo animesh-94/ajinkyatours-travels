@@ -3,10 +3,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   computeBrokerCommission,
+  computeBrokerWalletPayable,
   resolveEffectiveCommissionBps,
 } from "@/lib/broker/commission";
 import { validateKycFile } from "@/lib/storage/file-storage";
 import { LocalFileStorage } from "@/lib/storage/local-storage";
+import { sanitizeStorageKey } from "@/lib/storage/supabase-storage";
 import { brokerRegisterFieldsSchema } from "@/lib/validation/broker";
 
 describe("Phase 3 broker commission & KYC storage", () => {
@@ -17,6 +19,9 @@ describe("Phase 3 broker commission & KYC storage", () => {
     const calc = computeBrokerCommission(300000, 800); // Rs 3,000 * 8% = Rs 240
     expect(calc.commissionPaise).toBe(24000);
     expect(calc.wholesaleNetPaise).toBe(276000);
+
+    // Retail total Rs 3,150 (3000 + 5% GST 150) - commission Rs 240 = Rs 2,910 wallet debit
+    expect(computeBrokerWalletPayable(315000, calc.commissionPaise)).toBe(291000);
   });
 
   it("validates GSTIN, PAN, and agency details with Zod", () => {
@@ -70,12 +75,19 @@ describe("Phase 3 broker commission & KYC storage", () => {
     expect(tooBig.ok).toBe(false);
   });
 
-  it("blocks path traversal in LocalFileStorage", async () => {
+  it("blocks path traversal in LocalFileStorage and SupabaseFileStorage keys", async () => {
     const dir = path.join(os.tmpdir(), "ajinkya-kyc-test");
     const storage = new LocalFileStorage(dir);
     await expect(
       storage.putObject("../escape.pdf", new Uint8Array([1, 2, 3, 4]), "application/pdf"),
     ).rejects.toThrow(/Invalid storage key/);
+
+    expect(() => sanitizeStorageKey("../escape.pdf")).toThrow(
+      /Invalid storage key/,
+    );
+    expect(sanitizeStorageKey("broker-1/pan card.pdf")).toBe(
+      "broker-1/pan%20card.pdf",
+    );
   });
 });
 

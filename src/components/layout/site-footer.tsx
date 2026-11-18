@@ -74,8 +74,12 @@ export function SiteFooter() {
           href: `tel:${SITE_CONFIG.emergencyPhone.replace(/\s+/g, "")}`,
         },
         {
+          label: isMr ? "अष्टविनायक यात्रा मार्ग" : "8-Temple Route & Map",
+          href: "/routes",
+        },
+        {
           label: isMr ? "पिकअप व मंदिर थांबे" : "Boarding Points",
-          href: "/about",
+          href: "/routes#boarding-points",
         },
       ],
     },

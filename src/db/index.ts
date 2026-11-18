@@ -1,10 +1,44 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { Pool, type PoolConfig } from "pg";
 import * as schema from "./schema";
 
 const globalForDb = globalThis as unknown as {
   pgPool: Pool | undefined;
 };
+
+function resolveSslConfig(connectionString: string): PoolConfig["ssl"] {
+  const caCert = process.env.DATABASE_CA_CERT?.trim();
+  if (caCert) {
+    return {
+      rejectUnauthorized: true,
+      ca: caCert.replace(/\\n/g, "\n"),
+    };
+  }
+
+  try {
+    const parsed = new URL(connectionString);
+    const host = parsed.hostname.toLowerCase();
+    const sslMode = parsed.searchParams.get("sslmode")?.toLowerCase();
+
+    if (
+      sslMode === "disable" ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1"
+    ) {
+      return undefined;
+    }
+
+    if (sslMode === "verify-full" || sslMode === "verify-ca") {
+      return true;
+    }
+
+    // Remote managed Postgres (e.g. Supabase Supavisor / Neon) uses TLS with a proxy cert chain.
+    return { rejectUnauthorized: false };
+  } catch {
+    return undefined;
+  }
+}
 
 function createPool(): Pool {
   const connectionString = process.env.DATABASE_URL;
@@ -13,8 +47,9 @@ function createPool(): Pool {
   }
   return new Pool({
     connectionString,
+    ssl: resolveSslConfig(connectionString),
     max: 10,
-    idleTimeoutMillis: 30_000,
+    idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 5_000,
   });
 }
@@ -31,4 +66,3 @@ export function getDb() {
 }
 
 export type Database = ReturnType<typeof getDb>;
-

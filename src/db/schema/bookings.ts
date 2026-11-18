@@ -21,6 +21,8 @@ import {
   paymentStatusEnum,
   refundReasonEnum,
   refundStatusEnum,
+  walletTopupStatusEnum,
+  walletTxTypeEnum,
 } from "./enums";
 import { routeStops, tripSeats, trips } from "./fleet";
 
@@ -267,6 +269,75 @@ export const brokerCommissionLedger = pgTable(
       .where(sql`${t.bookingId} IS NOT NULL`),
     index("broker_ledger_broker_created_idx").on(t.brokerId, t.createdAt),
     check("broker_ledger_amount_paise_chk", sql`${t.amountPaise} > 0`),
+  ],
+);
+
+export const brokerWalletTransactions = pgTable(
+  "broker_wallet_transactions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brokerId: uuid("broker_id")
+      .notNull()
+      .references(() => brokers.id, { onDelete: "restrict" }),
+    bookingId: uuid("booking_id").references(() => bookings.id, {
+      onDelete: "restrict",
+    }),
+    refundId: uuid("refund_id").references(() => refunds.id, {
+      onDelete: "restrict",
+    }),
+    txType: walletTxTypeEnum("tx_type").notNull(),
+    deltaPaise: integer("delta_paise").notNull(),
+    balanceBeforePaise: integer("balance_before_paise").notNull(),
+    balanceAfterPaise: integer("balance_after_paise").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    reference: text("reference"),
+    note: text("note").notNull(),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("broker_wallet_tx_idempotency_uidx").on(t.idempotencyKey),
+    index("broker_wallet_tx_broker_created_idx").on(t.brokerId, t.createdAt),
+    check("broker_wallet_tx_nonzero_chk", sql`${t.deltaPaise} <> 0`),
+    check(
+      "broker_wallet_tx_balances_nonneg_chk",
+      sql`${t.balanceBeforePaise} >= 0 AND ${t.balanceAfterPaise} >= 0 AND ${t.balanceAfterPaise} = ${t.balanceBeforePaise} + ${t.deltaPaise}`,
+    ),
+  ],
+);
+
+export const brokerWalletTopupRequests = pgTable(
+  "broker_wallet_topup_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brokerId: uuid("broker_id")
+      .notNull()
+      .references(() => brokers.id, { onDelete: "restrict" }),
+    amountPaise: integer("amount_paise").notNull(),
+    paymentMethod: text("payment_method").notNull(),
+    utrReference: text("utr_reference").notNull(),
+    note: text("note"),
+    status: walletTopupStatusEnum("status").notNull().default("PENDING"),
+    rejectionReason: text("rejection_reason"),
+    reviewedByUserId: uuid("reviewed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("broker_wallet_topup_broker_created_idx").on(t.brokerId, t.createdAt),
+    index("broker_wallet_topup_status_created_idx").on(t.status, t.createdAt),
+    check("broker_wallet_topup_amount_chk", sql`${t.amountPaise} > 0`),
   ],
 );
 

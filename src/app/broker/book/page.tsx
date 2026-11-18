@@ -22,6 +22,7 @@ export default async function BrokerBookPage() {
     <BrokerBookClient
       initialTrips={trips}
       effectiveRateBps={effectiveRateBps}
+      walletBalancePaise={broker.walletBalancePaise}
     />
   );
 }

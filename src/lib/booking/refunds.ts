@@ -1,6 +1,14 @@
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "@/db";
-import { bookings, payments, refunds } from "@/db/schema";
+import {
+  bookings,
+  brokerWalletTransactions,
+  brokers,
+  payments,
+  refunds,
+} from "@/db/schema";
+import { logInfo } from "@/lib/logger";
+import { notifyOperatorAlert } from "@/lib/notifications/operator-alerts";
 import { enqueueNotification } from "@/lib/notifications/outbox";
 import type { PaymentGateway } from "@/lib/payments/gateway";
 
@@ -39,6 +47,96 @@ export async function processSingleRefund(
       return { skip: true as const, row };
     }
 
+    if (row.payment.gatewayName === "BROKER_WALLET") {
+      if (!row.booking.brokerId) {
+        await tx
+          .update(refunds)
+          .set({
+            status: "REFUND_FAILED",
+            attemptCount: sql`${refunds.attemptCount} + 1`,
+            lastError: "Missing brokerId for BROKER_WALLET refund",
+            updatedAt: new Date(),
+          })
+          .where(eq(refunds.id, refundId));
+        return { skip: true as const, missingBrokerId: true as const, row };
+      }
+
+      const brokerRows = await tx
+        .select()
+        .from(brokers)
+        .where(eq(brokers.id, row.booking.brokerId))
+        .for("update");
+      const broker = brokerRows[0];
+      if (!broker) {
+        throw new Error("Broker account not found for wallet refund");
+      }
+
+      const now = new Date();
+      const walletRefundId = `WALLET_${refundId}`;
+      const balanceBeforePaise = broker.walletBalancePaise;
+      const balanceAfterPaise = balanceBeforePaise + row.refund.amountPaise;
+
+      await tx
+        .update(brokers)
+        .set({
+          walletBalancePaise: balanceAfterPaise,
+          updatedAt: now,
+        })
+        .where(eq(brokers.id, broker.id));
+
+      await tx.insert(brokerWalletTransactions).values({
+        brokerId: broker.id,
+        bookingId: row.booking.id,
+        refundId,
+        txType: "CREDIT_REFUND",
+        deltaPaise: row.refund.amountPaise,
+        balanceBeforePaise,
+        balanceAfterPaise,
+        idempotencyKey: `wallet_refund_${refundId}`,
+        reference: row.booking.pnr,
+        note: `Wallet refund credited for PNR ${row.booking.pnr} (${row.refund.reason})`,
+        createdByUserId: initiatedByUserId ?? row.refund.initiatedByUserId,
+      });
+
+      await tx
+        .update(refunds)
+        .set({
+          status: "REFUNDED",
+          gatewayRefundId: walletRefundId,
+          attemptCount: sql`${refunds.attemptCount} + 1`,
+          initiatedByUserId: initiatedByUserId ?? row.refund.initiatedByUserId,
+          initiatedAt: row.refund.initiatedAt ?? now,
+          completedAt: now,
+          lastError: null,
+          updatedAt: now,
+        })
+        .where(eq(refunds.id, refundId));
+
+      await tx
+        .update(payments)
+        .set({ status: "REFUNDED", updatedAt: now })
+        .where(eq(payments.id, row.payment.id));
+
+      await enqueueNotification(tx, {
+        eventType: "REFUND_COMPLETED",
+        channel: "EMAIL",
+        recipient: broker.email,
+        subject: `Wallet Refund Credited — PNR ${row.booking.pnr}`,
+        payload: {
+          pnr: row.booking.pnr,
+          customerName: broker.contactPerson,
+          refundAmountPaise: row.refund.amountPaise,
+        },
+      });
+
+      return {
+        skip: true as const,
+        walletRefunded: true as const,
+        walletRefundId,
+        row,
+      };
+    }
+
     if (!row.payment.gatewayPaymentId) {
       await tx
         .update(refunds)
@@ -67,7 +165,40 @@ export async function processSingleRefund(
   });
 
   if (locked.skip) {
+    if ("walletRefunded" in locked && locked.walletRefunded) {
+      logInfo("wallet_refund_processed", {
+        refundId,
+        pnr: locked.row.booking.pnr,
+        brokerId: locked.row.booking.brokerId ?? undefined,
+        amountPaise: locked.row.refund.amountPaise,
+      });
+      return {
+        refundId,
+        status: "REFUNDED",
+        gatewayRefundId: locked.walletRefundId,
+        error: null,
+      };
+    }
+    if ("missingBrokerId" in locked && locked.missingBrokerId) {
+      return {
+        refundId,
+        status: "REFUND_FAILED",
+        gatewayRefundId: null,
+        error: "Missing brokerId for BROKER_WALLET refund",
+      };
+    }
     if ("missingPaymentId" in locked && locked.missingPaymentId) {
+      await notifyOperatorAlert({
+        event: "refund_failed_missing_payment_id",
+        subject: `Refund Failed — PNR ${locked.row.booking.pnr}`,
+        message: `Refund ${refundId} failed because payment ${locked.row.payment.id} has no gatewayPaymentId.`,
+        context: {
+          refundId,
+          pnr: locked.row.booking.pnr,
+          orderId: locked.row.payment.gatewayOrderId ?? undefined,
+          amountPaise: locked.row.refund.amountPaise,
+        },
+      });
       return {
         refundId,
         status: "REFUND_FAILED",
@@ -130,6 +261,29 @@ export async function processSingleRefund(
       }
     });
 
+    if (isProcessed) {
+      logInfo("refund_processed", {
+        refundId,
+        pnr: locked.row.booking.pnr,
+        paymentId: locked.row.payment.gatewayPaymentId ?? undefined,
+        gatewayRefundId: gatewayResult.refundId,
+        amountPaise: locked.row.refund.amountPaise,
+      });
+    } else {
+      await notifyOperatorAlert({
+        event: "refund_failed_gateway_status",
+        subject: `Refund Failed — PNR ${locked.row.booking.pnr}`,
+        message: `Razorpay refund ${refundId} for PNR ${locked.row.booking.pnr} returned failed status.`,
+        context: {
+          refundId,
+          pnr: locked.row.booking.pnr,
+          paymentId: locked.row.payment.gatewayPaymentId ?? undefined,
+          gatewayRefundId: gatewayResult.refundId,
+          amountPaise: locked.row.refund.amountPaise,
+        },
+      });
+    }
+
     return {
       refundId,
       status: nextStatus,
@@ -146,6 +300,19 @@ export async function processSingleRefund(
         updatedAt: new Date(),
       })
       .where(eq(refunds.id, refundId));
+
+    await notifyOperatorAlert({
+      event: "refund_failed_exception",
+      subject: `Refund Exception — PNR ${locked.row.booking.pnr}`,
+      message: `Razorpay refund ${refundId} for PNR ${locked.row.booking.pnr} threw an error: ${message}`,
+      err,
+      context: {
+        refundId,
+        pnr: locked.row.booking.pnr,
+        paymentId: locked.row.payment.gatewayPaymentId ?? undefined,
+        amountPaise: locked.row.refund.amountPaise,
+      },
+    });
 
     return {
       refundId,

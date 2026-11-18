@@ -53,6 +53,7 @@ export const brokers = pgTable(
     status: brokerStatusEnum("status").notNull().default("PENDING"),
     rejectionReason: text("rejection_reason"),
     commissionRateBps: integer("commission_rate_bps"),
+    walletBalancePaise: integer("wallet_balance_paise").notNull().default(0),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: uuid("approved_by").references(() => users.id, {
       onDelete: "set null",
@@ -72,6 +73,10 @@ export const brokers = pgTable(
     check(
       "brokers_commission_rate_bps_chk",
       sql`${t.commissionRateBps} IS NULL OR (${t.commissionRateBps} >= 0 AND ${t.commissionRateBps} <= 5000)`,
+    ),
+    check(
+      "brokers_wallet_balance_nonneg_chk",
+      sql`${t.walletBalancePaise} >= 0`,
     ),
   ],
 );

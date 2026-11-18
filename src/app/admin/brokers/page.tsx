@@ -21,6 +21,7 @@ export default async function AdminBrokersPage() {
       <BrokersAdminClient
         initialDefaultBps={data.defaultCommissionBps}
         brokers={data.brokers}
+        pendingWalletTopups={data.pendingWalletTopups}
       />
     </div>
   );

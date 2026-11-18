@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Armchair,
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   BedDouble,
   Bus,
@@ -23,7 +24,6 @@ import {
   Wind,
 } from "lucide-react";
 import { useLocale } from "@/components/layout/locale-provider";
-import { Drawer } from "@/components/shared/drawer";
 import type { SearchQueryValues } from "@/components/shared/search-bar";
 import type { TripCardItem } from "@/components/shared/types";
 import { Button } from "@/components/ui/button";
@@ -87,8 +87,6 @@ export function IxigoResultsClient({
   const [maxPricePaise, setMaxPricePaise] = React.useState<number>(
     maxFareInTripsPaise,
   );
-  const [previewDrawerTrip, setPreviewDrawerTrip] =
-    React.useState<TripCardItem | null>(null);
 
   React.useEffect(() => {
     setVehicleScope(initialFilters.vehicleType);
@@ -205,10 +203,6 @@ export function IxigoResultsClient({
   ).length;
 
   function handleSelectService(trip: TripCardItem) {
-    if (trip.id.startsWith("preview-")) {
-      setPreviewDrawerTrip(trip);
-      return;
-    }
     router.push(`/trips/${trip.id}`);
   }
 
@@ -274,7 +268,7 @@ export function IxigoResultsClient({
                     onClick={() => setVehicleScope(item.id)}
                     aria-pressed={active}
                     className={cn(
-                      "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-medium transition-colors",
+                      "btn-tactile flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-medium",
                       active
                         ? "border-[#E84C1C] bg-[#FFF2E6] font-semibold text-[#B83214]"
                         : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50",
@@ -374,7 +368,7 @@ export function IxigoResultsClient({
                     onClick={() => setTimeSlot(active ? "ALL" : slot.id)}
                     aria-pressed={active}
                     className={cn(
-                      "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-medium transition-colors",
+                      "btn-tactile flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-medium",
                       active
                         ? "border-[#E84C1C] bg-[#FFF2E6] font-semibold text-[#B83214]"
                         : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50",
@@ -788,13 +782,21 @@ export function IxigoResultsClient({
                           type="button"
                           disabled={soldOut}
                           onClick={() => handleSelectService(trip)}
-                          className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#E84C1C] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#CC3810] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="btn-shimmer group/cta inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#E84C1C] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#CC3810] hover:shadow-[0_10px_22px_-8px_rgba(232,76,28,0.45)] disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {soldOut
-                            ? "Sold Out"
-                            : isBus
-                              ? "View Seats"
-                              : "Book Car"}
+                          <span>
+                            {soldOut
+                              ? "Sold Out"
+                              : isBus
+                                ? "View Seats"
+                                : "Book Car"}
+                          </span>
+                          {!soldOut ? (
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          ) : null}
                         </button>
                       </div>
                     </div>
@@ -827,58 +829,6 @@ export function IxigoResultsClient({
         </div>
       </div>
 
-      {/* Preview Service Drawer when DATABASE_URL is not configured yet */}
-      <Drawer
-        open={Boolean(previewDrawerTrip)}
-        onClose={() => setPreviewDrawerTrip(null)}
-        title={previewDrawerTrip?.vehicleName ?? "Service Preview"}
-        footer={
-          <Button
-            className="w-full bg-[#E84C1C] text-white hover:bg-[#CC3810]"
-            onClick={() => setPreviewDrawerTrip(null)}
-          >
-            Close Preview
-          </Button>
-        }
-      >
-        {previewDrawerTrip ? (
-          <div className="space-y-4 text-sm text-zinc-700">
-            <div className="rounded-lg border border-amber-200 bg-[#FFF8EC] p-3 text-xs text-amber-900">
-              Live seat reservation and payment require connecting your
-              PostgreSQL <code className="font-mono">DATABASE_URL</code>.
-            </div>
-            <div className="space-y-1.5">
-              <p className="font-semibold text-zinc-950">
-                {locale === "mr"
-                  ? previewDrawerTrip.routeNameMr
-                  : previewDrawerTrip.routeNameEn}
-              </p>
-              <p className="text-xs text-zinc-500">
-                Boarding: {previewDrawerTrip.boardingPoint} · Dropping:{" "}
-                {previewDrawerTrip.droppingPoint}
-              </p>
-              <p className="text-xs font-medium text-zinc-700">
-                Departure: {formatIstTime(previewDrawerTrip.departureTimeIso)} →{" "}
-                {formatIstTime(previewDrawerTrip.arrivalTimeIso)} (
-                {formatDurationMinutes(previewDrawerTrip.durationMinutes)})
-              </p>
-            </div>
-            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3">
-              <p className="text-xs text-zinc-500">
-                GST-Inclusive Fare (5% GST Included)
-              </p>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-zinc-950">
-                {formatInrFromPaise(previewDrawerTrip.finalPriceInclusivePaise)}
-              </p>
-              <p className="mt-1 text-xs text-zinc-600">
-                {previewDrawerTrip.bookingMode === "FULL_VEHICLE"
-                  ? `Private package for up to ${previewDrawerTrip.packagePersonCount ?? 6} passengers with ${previewDrawerTrip.includedRooms} hotel room(s).`
-                  : `${previewDrawerTrip.seatsAvailable} of ${previewDrawerTrip.totalSeats} seats currently open.`}
-              </p>
-            </div>
-          </div>
-        ) : null}
-      </Drawer>
     </div>
   );
 }

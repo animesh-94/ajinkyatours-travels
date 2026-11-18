@@ -1,5 +1,6 @@
-import type { TripCardItem } from "@/components/shared/types";
+import type { SeatMapCell, TripCardItem } from "@/components/shared/types";
 import type { CityOption } from "@/components/shared/search-bar";
+import type { TripDetailData } from "./queries";
 
 interface PreviewSeed {
   id: string;
@@ -340,4 +341,341 @@ export function getPreviewTrips(filters: {
       finalPriceInclusivePaise: item.finalPriceInclusivePaise,
     };
   });
+}
+
+const CITY_STOPS: Record<
+  CityOption,
+  {
+    boarding: { id: string; labelEn: string; labelMr: string }[];
+    dropping: { id: string; labelEn: string; labelMr: string }[];
+  }
+> = {
+  PUNE: {
+    boarding: [
+      {
+        id: "stop-pune-swargate",
+        labelEn: "Swargate Gate 3 — 05:30 AM (Main Dispatch Bay)",
+        labelMr: "स्वारगेट गेट ३ — सकाळी ५:३०",
+      },
+      {
+        id: "stop-pune-shivajinagar",
+        labelEn: "Shivajinagar Wakdewadi — 05:50 AM",
+        labelMr: "शिवाजीनगर वाकडेवाडी — सकाळी ५:५०",
+      },
+      {
+        id: "stop-pune-chandni",
+        labelEn: "Chandni Chowk Express Bay — 06:10 AM",
+        labelMr: "चांदणी चौक — सकाळी ६:१०",
+      },
+    ],
+    dropping: [
+      {
+        id: "drop-pune-swargate",
+        labelEn: "Swargate Bus Bay (Return Drop)",
+        labelMr: "स्वारगेट बस स्थानक",
+      },
+      {
+        id: "drop-pune-shivajinagar",
+        labelEn: "Shivajinagar Wakdewadi",
+        labelMr: "शिवाजीनगर वाकडेवाडी",
+      },
+    ],
+  },
+  MUMBAI: {
+    boarding: [
+      {
+        id: "stop-mum-borivali",
+        labelEn: "Borivali National Park — 04:30 AM",
+        labelMr: "बोरिवली नॅशनल पार्क — पहाटे ४:३०",
+      },
+      {
+        id: "stop-mum-dadar",
+        labelEn: "Dadar TT Circle (Swaminarayan) — 05:00 AM",
+        labelMr: "दादर टीटी सर्कल — सकाळी ५:००",
+      },
+      {
+        id: "stop-mum-thane",
+        labelEn: "Thane Teen Hath Naka — 05:30 AM",
+        labelMr: "ठाणे तीन हात नाका — सकाळी ५:३०",
+      },
+    ],
+    dropping: [
+      {
+        id: "drop-mum-dadar",
+        labelEn: "Dadar TT Circle",
+        labelMr: "दादर टीटी सर्कल",
+      },
+      {
+        id: "drop-mum-thane",
+        labelEn: "Thane Teen Hath Naka",
+        labelMr: "ठाणे तीन हात नाका",
+      },
+    ],
+  },
+  NASHIK: {
+    boarding: [
+      {
+        id: "stop-nsk-cbs",
+        labelEn: "Nashik CBS Bay 4 — 05:30 AM",
+        labelMr: "नाशिक सीबीएस फलाट ४ — सकाळी ५:३०",
+      },
+      {
+        id: "stop-nsk-dwarka",
+        labelEn: "Dwarka Circle Highway Point — 05:45 AM",
+        labelMr: "द्वारका सर्कल — सकाळी ५:४५",
+      },
+      {
+        id: "stop-nsk-sinnar",
+        labelEn: "Sinnar Bypass Pickup — 06:15 AM",
+        labelMr: "सिन्नर बायपास — सकाळी ६:१५",
+      },
+    ],
+    dropping: [
+      {
+        id: "drop-nsk-cbs",
+        labelEn: "Nashik CBS Bay 4",
+        labelMr: "नाशिक सीबीएस",
+      },
+      {
+        id: "drop-nsk-dwarka",
+        labelEn: "Dwarka Circle",
+        labelMr: "द्वारका सर्कल",
+      },
+    ],
+  },
+};
+
+function buildPreviewSeats(seed: PreviewSeed): {
+  seats: SeatMapCell[];
+  rows: number;
+  cols: number;
+  aisleAfterCol: number | null;
+  hasUpperDeck: boolean;
+} {
+  if (seed.bookingMode === "FULL_VEHICLE") {
+    const pax = seed.packagePersonCount ?? 6;
+    const seats: SeatMapCell[] = [
+      {
+        id: `${seed.id}-c1`,
+        seatNumber: "D+1",
+        deck: "LOWER",
+        seatType: "SEATER",
+        rowIndex: 0,
+        colIndex: 1,
+        isLadiesOnly: false,
+        status: "AVAILABLE",
+        fareInclusivePaise: seed.finalPriceInclusivePaise,
+      },
+      {
+        id: `${seed.id}-c2`,
+        seatNumber: "M1",
+        deck: "LOWER",
+        seatType: "SEATER",
+        rowIndex: 1,
+        colIndex: 0,
+        isLadiesOnly: false,
+        status: "AVAILABLE",
+        fareInclusivePaise: seed.finalPriceInclusivePaise,
+      },
+      {
+        id: `${seed.id}-c3`,
+        seatNumber: "M2",
+        deck: "LOWER",
+        seatType: "SEATER",
+        rowIndex: 1,
+        colIndex: 1,
+        isLadiesOnly: false,
+        status: "AVAILABLE",
+        fareInclusivePaise: seed.finalPriceInclusivePaise,
+      },
+      ...(pax >= 5
+        ? [
+            {
+              id: `${seed.id}-c4`,
+              seatNumber: "R1",
+              deck: "LOWER" as const,
+              seatType: "SEATER" as const,
+              rowIndex: 2,
+              colIndex: 0,
+              isLadiesOnly: false,
+              status: "AVAILABLE" as const,
+              fareInclusivePaise: seed.finalPriceInclusivePaise,
+            },
+            {
+              id: `${seed.id}-c5`,
+              seatNumber: "R2",
+              deck: "LOWER" as const,
+              seatType: "SEATER" as const,
+              rowIndex: 2,
+              colIndex: 1,
+              isLadiesOnly: false,
+              status: "AVAILABLE" as const,
+              fareInclusivePaise: seed.finalPriceInclusivePaise,
+            },
+          ]
+        : []),
+    ];
+    return {
+      seats,
+      rows: pax >= 5 ? 3 : 2,
+      cols: 2,
+      aisleAfterCol: null,
+      hasUpperDeck: false,
+    };
+  }
+
+  const isSleeper = seed.amenities.some((a) =>
+    a.toLowerCase().includes("sleeper"),
+  );
+
+  if (isSleeper) {
+    // Authentic RedBus 2+1 Sleeper layout across Lower + Upper decks (5 rows x 3 cols)
+    const rows = 5;
+    const cols = 3;
+    const bookedLower = new Set(["L2", "L3", "L8", "L9", "L11"]);
+    const heldLower = new Set(["L5"]);
+    const ladiesLower = new Set(["L4", "L7"]);
+    const bookedUpper = new Set(["U1", "U4", "U6", "U12"]);
+    const ladiesUpper = new Set(["U7", "U10"]);
+
+    const seats: SeatMapCell[] = [];
+    for (const deck of ["LOWER", "UPPER"] as const) {
+      let num = 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const code = `${deck === "LOWER" ? "L" : "U"}${num}`;
+          num++;
+          const isSingle = c === 0;
+          const fare =
+            deck === "LOWER"
+              ? isSingle
+                ? seed.finalPriceInclusivePaise + 15000
+                : seed.finalPriceInclusivePaise
+              : seed.finalPriceInclusivePaise - 10000;
+
+          const status =
+            deck === "LOWER"
+              ? bookedLower.has(code)
+                ? "BOOKED"
+                : heldLower.has(code)
+                  ? "HELD"
+                  : "AVAILABLE"
+              : bookedUpper.has(code)
+                ? "BOOKED"
+                : "AVAILABLE";
+
+          const isLadiesOnly =
+            deck === "LOWER" ? ladiesLower.has(code) : ladiesUpper.has(code);
+
+          seats.push({
+            id: `${seed.id}-${code}`,
+            seatNumber: code,
+            deck,
+            seatType: "SLEEPER",
+            rowIndex: r,
+            colIndex: c,
+            isLadiesOnly,
+            status,
+            fareInclusivePaise: fare,
+          });
+        }
+      }
+    }
+
+    return {
+      seats,
+      rows,
+      cols,
+      aisleAfterCol: 0,
+      hasUpperDeck: true,
+    };
+  }
+
+  // 2x2 Seater Luxury Coach (10 rows x 4 cols)
+  const rows = 10;
+  const cols = 4;
+  const bookedSet = new Set([1, 2, 5, 6, 9, 12, 15, 19, 20, 25, 29, 34]);
+  const heldSet = new Set([13, 14]);
+  const ladiesSet = new Set([7, 8, 17, 18]);
+
+  const seats: SeatMapCell[] = [];
+  let seq = 1;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const n = seq++;
+      const isFrontOrWindow = r < 2 || c === 0 || c === 3;
+      const fare = isFrontOrWindow
+        ? seed.finalPriceInclusivePaise + 12000
+        : seed.finalPriceInclusivePaise;
+
+      seats.push({
+        id: `${seed.id}-S${n}`,
+        seatNumber: `${n}`,
+        deck: "LOWER",
+        seatType: "SEATER",
+        rowIndex: r,
+        colIndex: c,
+        isLadiesOnly: ladiesSet.has(n),
+        status: bookedSet.has(n)
+          ? "BOOKED"
+          : heldSet.has(n)
+            ? "HELD"
+            : "AVAILABLE",
+        fareInclusivePaise: fare,
+      });
+    }
+  }
+
+  return {
+    seats,
+    rows,
+    cols,
+    aisleAfterCol: 1,
+    hasUpperDeck: false,
+  };
+}
+
+export function getPreviewTripDetail(
+  tripId: string,
+  defaultDateIso: string,
+): TripDetailData | null {
+  const seed = PREVIEW_CATALOG.find((item) => item.id === tripId);
+  if (!seed) return null;
+
+  const departureTimeIso = buildIstIso(
+    defaultDateIso,
+    seed.depHourIst,
+    seed.depMinuteIst,
+  );
+  const arrivalTimeIso = buildIstIso(
+    defaultDateIso,
+    seed.depHourIst,
+    seed.depMinuteIst,
+    seed.durationMinutes,
+  );
+
+  const layout = buildPreviewSeats(seed);
+  const stops = CITY_STOPS[seed.city];
+
+  return {
+    tripId: seed.id,
+    routeNameEn: seed.routeNameEn,
+    routeNameMr: seed.routeNameMr,
+    departureTimeIso,
+    arrivalTimeIso,
+    vehicleName: seed.vehicleName,
+    vehicleType: seed.vehicleType,
+    acType: seed.acType,
+    bookingMode: seed.bookingMode,
+    includedRooms: seed.includedRooms,
+    packagePersonCount: seed.packagePersonCount,
+    rows: layout.rows,
+    cols: layout.cols,
+    aisleAfterCol: layout.aisleAfterCol,
+    hasUpperDeck: layout.hasUpperDeck,
+    fullVehiclePricePaise: seed.finalPriceInclusivePaise,
+    seats: layout.seats,
+    boardingStops: stops.boarding,
+    droppingStops: stops.dropping,
+  };
 }

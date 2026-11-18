@@ -58,6 +58,24 @@ describe("Phase 0 schema and configuration invariants", () => {
     expect(
       ledgerCfg.checks.some((c) => c.name === "broker_ledger_amount_paise_chk"),
     ).toBe(true);
+
+    const brokersCfg = getTableConfig(schema.brokers);
+    expect(
+      brokersCfg.checks.some((c) => c.name === "brokers_wallet_balance_nonneg_chk"),
+    ).toBe(true);
+
+    const walletTxCfg = getTableConfig(schema.brokerWalletTransactions);
+    expect(
+      walletTxCfg.checks.some((c) => c.name === "broker_wallet_tx_nonzero_chk"),
+    ).toBe(true);
+    expect(
+      walletTxCfg.checks.some((c) => c.name === "broker_wallet_tx_balances_nonneg_chk"),
+    ).toBe(true);
+
+    const topupCfg = getTableConfig(schema.brokerWalletTopupRequests);
+    expect(
+      topupCfg.checks.some((c) => c.name === "broker_wallet_topup_amount_chk"),
+    ).toBe(true);
   });
 
   it("validates vehicle seat layout JSON structure with Zod", () => {

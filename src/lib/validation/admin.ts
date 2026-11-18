@@ -287,3 +287,34 @@ export const updateAnnouncementSchema = z.object({
   announcementText: z.string().trim().max(300),
 });
 
+export const reviewBrokerWalletTopupSchema = z
+  .object({
+    requestId: z.string().uuid(),
+    action: z.enum(["APPROVE", "REJECT"]),
+    reason: z.string().trim().max(240).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.action === "REJECT" &&
+      (!data.reason || data.reason.trim().length < 4)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["reason"],
+        message: "Provide a brief reason when rejecting a top-up request.",
+      });
+    }
+  });
+
+export const adjustBrokerWalletSchema = z.object({
+  brokerId: z.string().uuid(),
+  direction: z.enum(["CREDIT", "DEBIT"]),
+  amountPaise: z
+    .number()
+    .int()
+    .min(100, "Minimum adjustment is Rs. 1 (100 paise)")
+    .max(50000000, "Maximum single adjustment is Rs. 5,00,000"),
+  reference: z.string().trim().max(80).optional(),
+  note: z.string().trim().min(3, "Reason/reference is required").max(240),
+});
+

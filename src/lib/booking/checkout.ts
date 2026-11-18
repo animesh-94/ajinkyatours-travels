@@ -17,6 +17,7 @@ import {
   trips,
   vehicles,
 } from "@/db/schema";
+import { logError, logInfo, logWarn } from "@/lib/logger";
 import { dispatchOutboxBatch, enqueueNotification } from "@/lib/notifications/outbox";
 import type { PaymentGateway } from "@/lib/payments/gateway";
 import type {
@@ -386,6 +387,14 @@ export async function createPendingBookingAndOrder(
       .set({ gatewayOrderId: order.orderId, updatedAt: new Date() })
       .where(eq(payments.id, txResult.payment.id));
 
+    logInfo("booking_order_created", {
+      pnr: txResult.booking.pnr,
+      tripId: txResult.booking.tripId,
+      orderId: order.orderId,
+      amountPaise: txResult.booking.totalAmountPaise,
+      channel: txResult.booking.channel,
+    });
+
     return {
       ok: true,
       bookingId: txResult.booking.id,
@@ -396,6 +405,12 @@ export async function createPendingBookingAndOrder(
       gatewayName: order.gatewayName,
     };
   } catch (err) {
+    logError("checkout_gateway_order_failed", err, {
+      pnr: txResult.booking.pnr,
+      tripId: txResult.booking.tripId,
+      amountPaise: txResult.booking.totalAmountPaise,
+      channel: txResult.booking.channel,
+    });
     return {
       ok: false,
       code: "GATEWAY_ERROR",
@@ -634,6 +649,7 @@ export async function finalizeCapturedPayment(
       .where(eq(bookings.id, booking.id));
 
     if (
+      payment.gatewayName !== "BROKER_WALLET" &&
       booking.brokerId &&
       booking.brokerCommissionPaise !== null &&
       booking.brokerCommissionPaise > 0
@@ -695,9 +711,35 @@ export async function finalizeCapturedPayment(
   });
 
   if (createdAutoRefundId) {
+    logWarn("hold_expired_auto_refund", {
+      pnr: outcome.ok ? outcome.pnr : undefined,
+      orderId: params.gatewayOrderId,
+      paymentId: params.gatewayPaymentId,
+      refundId: createdAutoRefundId,
+    });
     await processSingleRefund(db, gateway, createdAutoRefundId);
+  } else if (outcome.ok && !outcome.alreadyProcessed) {
+    logInfo("booking_confirmed", {
+      pnr: outcome.pnr,
+      orderId: params.gatewayOrderId,
+      paymentId: params.gatewayPaymentId,
+      status: outcome.status,
+    });
+  } else if (!outcome.ok) {
+    logWarn("payment_finalization_not_matched", {
+      orderId: params.gatewayOrderId,
+      paymentId: params.gatewayPaymentId,
+      reason: outcome.message,
+    });
   }
-  await dispatchOutboxBatch(db).catch(() => undefined);
+
+  await dispatchOutboxBatch(db).catch((err) => {
+    logWarn("outbox_inline_dispatch_failed", {
+      orderId: params.gatewayOrderId,
+      pnr: outcome.ok ? outcome.pnr : undefined,
+      errorMessage: err instanceof Error ? err.message : "Unknown error",
+    });
+  });
 
   return outcome;
 }
@@ -805,9 +847,12 @@ export async function cancelGuestBooking(
       };
     }
 
+    const refundBasePaise =
+      payment.gatewayName === "BROKER_WALLET"
+        ? payment.amountPaise
+        : booking.totalAmountPaise;
     const refundAmountPaise = Math.round(
-      (booking.totalAmountPaise *
-        SITE_CONFIG.bookingRules.cancellationRefundPctBps) /
+      (refundBasePaise * SITE_CONFIG.bookingRules.cancellationRefundPctBps) /
         10000,
     );
 
@@ -839,6 +884,7 @@ export async function cancelGuestBooking(
     }
 
     if (
+      payment.gatewayName !== "BROKER_WALLET" &&
       booking.brokerId &&
       booking.brokerCommissionPaise !== null &&
       booking.brokerCommissionPaise > 0

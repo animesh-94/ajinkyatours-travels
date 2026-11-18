@@ -177,7 +177,7 @@ export function SiteHeader() {
                   setQuickBookOpen(false);
                   setLoginMenuOpen((prev) => !prev);
                 }}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm bg-[#FFD23F] px-4 text-xs font-bold uppercase tracking-wider text-[#1C1917] shadow-xs transition-colors hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="btn-shimmer inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm bg-[#FFD23F] px-4 text-xs font-bold uppercase tracking-wider text-[#1C1917] shadow-xs hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <span>LOGIN</span>
                 <ChevronDown
@@ -193,7 +193,7 @@ export function SiteHeader() {
                 <div
                   role="menu"
                   aria-label="Portal sign-in options"
-                  className="absolute right-0 z-50 mt-2 w-64 rounded-md border border-zinc-200 bg-white py-1.5 text-zinc-900 shadow-lg"
+                  className="menu-pop absolute right-0 z-50 mt-2 w-64 rounded-md border border-zinc-200 bg-white py-1.5 text-zinc-900 shadow-lg"
                 >
                   {LOGIN_OPTIONS.map((item) => (
                     <Link
@@ -283,7 +283,7 @@ export function SiteHeader() {
               <div
                 role="menu"
                 aria-label="Quick booking coaches and cars"
-                className="absolute top-full left-1/2 z-50 mt-1.5 w-[340px] -translate-x-1/2 rounded-xl border border-zinc-200 bg-white p-2 text-zinc-900 shadow-xl"
+                className="menu-pop absolute top-full left-1/2 z-50 mt-1.5 w-[340px] -translate-x-1/2 rounded-xl border border-zinc-200 bg-white p-2 text-zinc-900 shadow-xl"
               >
                 <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                   Coaches &amp; Private Cars
@@ -337,6 +337,19 @@ export function SiteHeader() {
               </div>
             ) : null}
           </div>
+
+          <Link
+            href="/routes"
+            aria-current={isNavActive("/routes") ? "page" : undefined}
+            className={cn(
+              "inline-flex h-10 items-center border-b-2 px-1 text-xs font-semibold uppercase tracking-wider whitespace-nowrap no-underline transition-colors focus-visible:outline-none focus-visible:text-[#FFE899]",
+              isNavActive("/routes")
+                ? "border-[#FFE066] text-[#FFE899]"
+                : "border-transparent text-white/95 hover:border-white/60 hover:text-white",
+            )}
+          >
+            ROUTES
+          </Link>
 
           <Link
             href="/about"
@@ -432,6 +445,20 @@ export function SiteHeader() {
                 </div>
               ) : null}
             </div>
+
+            <Link
+              href="/routes"
+              onClick={() => setMobileOpen(false)}
+              aria-current={isNavActive("/routes") ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-[40px] items-center rounded-sm px-3 text-xs font-semibold uppercase tracking-wider no-underline transition-colors",
+                isNavActive("/routes")
+                  ? "bg-white/20 text-[#FFE899]"
+                  : "text-white hover:bg-white/15 hover:text-white",
+              )}
+            >
+              ROUTES
+            </Link>
 
             <Link
               href="/about"
