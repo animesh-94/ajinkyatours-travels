@@ -1,12 +1,10 @@
 import { CopyReferralButton } from "@/components/broker/copy-referral-button";
 import { Badge } from "@/components/ui/badge";
+import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import { requireApprovedBrokerPage } from "@/lib/auth/guards";
-import {
-  getBrokerEffectiveRateBps,
-  getBrokerProfileAndKyc,
-} from "@/lib/broker/queries";
-import { formatCommissionPctFromBps } from "@/lib/money";
+import { getBrokerProfileAndKyc } from "@/lib/broker/queries";
+import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -14,10 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function BrokerProfilePage() {
   const ctx = await requireApprovedBrokerPage();
   const db = getDb();
-  const [profile, effectiveRateBps] = await Promise.all([
-    getBrokerProfileAndKyc(db, ctx.brokerId),
-    getBrokerEffectiveRateBps(db, ctx.commissionRateBps),
-  ]);
+  const profile = await getBrokerProfileAndKyc(db, ctx.brokerId);
 
   if (!profile) {
     return null;
@@ -28,7 +23,8 @@ export default async function BrokerProfilePage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">Agency Profile</h1>
         <p className="text-sm text-muted-foreground">
-          Verified partner identity, referral code, and submitted KYC records.
+          Verified partner identity, 5-character broker code, Razorpay Route
+          linked account, and submitted KYC records.
         </p>
       </div>
 
@@ -36,7 +32,7 @@ export default async function BrokerProfilePage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-accent-gold/50 pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Referral Code
+              5-Char Broker Code
             </p>
             <p className="font-mono text-2xl font-bold tabular-nums text-foreground">
               {profile.broker.referralCode}
@@ -53,9 +49,36 @@ export default async function BrokerProfilePage() {
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Commission Tier</dt>
+            <dt className="text-muted-foreground">Commission Structure</dt>
             <dd className="mt-0.5 text-base font-semibold tabular-nums text-foreground">
-              {formatCommissionPctFromBps(effectiveRateBps)}
+              Fixed{" "}
+              {formatInrFromPaise(
+                SITE_CONFIG.bookingRules.fixedBrokerCommissionPaise,
+              )}{" "}
+              / Booking (Instant via Razorpay Route)
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">
+              Razorpay Route Linked Account
+            </dt>
+            <dd className="mt-0.5 flex items-center gap-2 font-mono text-base tabular-nums text-foreground">
+              {profile.broker.razorpayAccountId ? (
+                <>
+                  <span>{profile.broker.razorpayAccountId}</span>
+                  <Badge tone="emerald">Instant Split Active</Badge>
+                </>
+              ) : (
+                <Badge tone="amber">Not Linked Yet — Contact Admin</Badge>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Settlement Bank</dt>
+            <dd className="mt-0.5 text-base text-foreground">
+              {profile.broker.bankAccountHolder
+                ? `${profile.broker.bankAccountHolder} · IFSC ${profile.broker.bankIfsc ?? "—"}`
+                : "Provided via Razorpay Route onboarding"}
             </dd>
           </div>
           <div>
@@ -120,4 +143,3 @@ export default async function BrokerProfilePage() {
     </div>
   );
 }
-

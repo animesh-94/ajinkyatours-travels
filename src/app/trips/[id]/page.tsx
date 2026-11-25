@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Bus, Car } from "lucide-react";
 import { TripSeatPicker } from "@/components/booking/trip-seat-picker";
 import { Badge } from "@/components/ui/badge";
+import { getMumbaiPackageBySlug } from "@/config/mumbai-packages";
 import { getDb } from "@/db";
 import { getPreviewTripDetail } from "@/lib/booking/preview-trips";
 import { getTripDetailWithSeats, type TripDetailData } from "@/lib/booking/queries";
@@ -12,10 +13,17 @@ export const dynamic = "force-dynamic";
 
 export default async function TripDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  const rawQuery = await searchParams;
+  const pkgSlug = typeof rawQuery.pkg === "string" ? rawQuery.pkg : undefined;
+  const tierId = typeof rawQuery.tier === "string" ? rawQuery.tier : undefined;
+  const selectedPkg = pkgSlug ? getMumbaiPackageBySlug(pkgSlug) : undefined;
+  const selectedTier = selectedPkg?.tiers.find((t) => t.id === tierId);
 
   let trip: TripDetailData | null = null;
   let isPreview = false;
@@ -33,22 +41,28 @@ export default async function TripDetailPage({
   }
 
   const isBus = trip.vehicleType === "LUXURY_BUS";
+  const backHref = selectedPkg
+    ? `/packages/${selectedPkg.slug}`
+    : "/#mumbai-packages";
+  const backLabel = selectedPkg
+    ? `Back to ${selectedPkg.cardTitle}`
+    : "Back to Mumbai Packages";
 
   return (
     <div className="min-h-[calc(100vh-10rem)] bg-[#F7F6F3]">
-      {/* RedBus-style Header Bar + Progress Stepper */}
+      {/* Header Bar + Progress Stepper */}
       <div className="border-b border-[#EAD9C4] bg-white">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="space-y-1">
             <Link
-              href="/search?city=PUNE"
+              href={backHref}
               className="btn-tactile group/back inline-flex items-center gap-1.5 text-xs font-semibold text-[#B83214] no-underline hover:text-[#1C1917]"
             >
               <ArrowLeft
                 className="h-3.5 w-3.5 transition-transform duration-200 group-hover/back:-translate-x-0.5"
                 aria-hidden="true"
               />
-              <span>Back to coaches &amp; cars</span>
+              <span>{backLabel}</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
@@ -65,6 +79,9 @@ export default async function TripDetailPage({
               <Badge tone={trip.acType === "AC" ? "emerald" : "neutral"}>
                 {trip.acType === "AC" ? "AC" : "Non-AC"}
               </Badge>
+              {selectedTier ? (
+                <Badge tone="amber">{selectedTier.name}</Badge>
+              ) : null}
             </div>
 
             <p className="text-xs font-medium tabular-nums text-zinc-500 sm:text-sm">

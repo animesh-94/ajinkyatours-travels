@@ -318,3 +318,37 @@ export const adjustBrokerWalletSchema = z.object({
   note: z.string().trim().min(3, "Reason/reference is required").max(240),
 });
 
+export const updateBrokerRouteAccountSchema = z.object({
+  brokerId: z.string().uuid(),
+  razorpayAccountId: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || /^acc_[A-Za-z0-9]{10,24}$/.test(v),
+      "Enter a valid Razorpay Linked Account ID starting with acc_ (or leave empty to unlink).",
+    ),
+  bankAccountHolder: z.string().trim().max(120).optional(),
+  bankAccountNumber: z.string().trim().max(32).optional(),
+  bankIfsc: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(v),
+      "IFSC must be 11 characters (e.g. HDFC0001234).",
+    )
+    .optional(),
+});
+
+export const provisionBrokerRouteAccountSchema = z.object({
+  brokerId: z.string().uuid(),
+  bankAccountHolder: z.string().trim().min(2, "Account holder name is required").max(120),
+  bankAccountNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{9,18}$/, "Bank account number must be 9–18 digits."),
+  bankIfsc: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/, "Valid 11-character IFSC is required (e.g. HDFC0001234)."),
+});
+

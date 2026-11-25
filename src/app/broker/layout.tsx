@@ -18,10 +18,9 @@ export default async function BrokerLayout({
     <BrokerShell
       agencyName={ctx.agencyName}
       referralCode={ctx.referralCode}
-      walletBalancePaise={ctx.walletBalancePaise}
+      razorpayAccountId={ctx.razorpayAccountId}
     >
       {children}
     </BrokerShell>
   );
 }
-

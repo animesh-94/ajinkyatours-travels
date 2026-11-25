@@ -3,10 +3,10 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
-  adjustBrokerWalletAction,
+  provisionBrokerRouteAccountAction,
   recordBrokerPayoutAction,
-  reviewBrokerWalletTopupAction,
   updateBrokerCommissionAction,
+  updateBrokerRouteAccountAction,
   updateBrokerStatusAction,
   updateGlobalCommissionRateAction,
 } from "@/actions/admin";
@@ -36,6 +36,10 @@ export interface AdminBrokerRow {
   commissionRateBps: number | null;
   effectiveCommissionBps: number;
   walletBalancePaise?: number;
+  razorpayAccountId?: string | null;
+  bankAccountHolder?: string | null;
+  bankAccountNumber?: string | null;
+  bankIfsc?: string | null;
   createdAtIso: string;
   approvedAtIso: string | null;
   earnedPaise: number;
@@ -50,15 +54,6 @@ export interface AdminBrokerRow {
     sizeBytes: number;
     uploadedAtIso: string;
   }>;
-  walletTransactions?: Array<{
-    id: string;
-    txType: string;
-    deltaPaise: number;
-    balanceAfterPaise: number;
-    reference: string | null;
-    note: string;
-    createdAtIso: string;
-  }>;
   auditHistory: Array<{
     id: string;
     action: string;
@@ -70,22 +65,9 @@ export interface AdminBrokerRow {
   }>;
 }
 
-export interface AdminPendingTopupRow {
-  id: string;
-  brokerId: string;
-  agencyName: string;
-  referralCode: string;
-  amountPaise: number;
-  paymentMethod: string;
-  utrReference: string;
-  note: string | null;
-  createdAtIso: string;
-}
-
 interface BrokersAdminClientProps {
   initialDefaultBps: number;
   brokers: AdminBrokerRow[];
-  pendingWalletTopups?: AdminPendingTopupRow[];
 }
 
 function statusTone(status: AdminBrokerRow["status"]) {
@@ -103,7 +85,6 @@ function statusTone(status: AdminBrokerRow["status"]) {
 export function BrokersAdminClient({
   initialDefaultBps,
   brokers,
-  pendingWalletTopups = [],
 }: BrokersAdminClientProps) {
   const router = useRouter();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
@@ -116,12 +97,13 @@ export function BrokersAdminClient({
   const [overrideReason, setOverrideReason] = React.useState("");
   const [payoutRupees, setPayoutRupees] = React.useState("");
   const [payoutNote, setPayoutNote] = React.useState("");
-  const [walletDirection, setWalletDirection] = React.useState<
-    "CREDIT" | "DEBIT"
-  >("CREDIT");
-  const [walletRupees, setWalletRupees] = React.useState("");
-  const [walletRef, setWalletRef] = React.useState("");
-  const [walletNote, setWalletNote] = React.useState("");
+
+  // Razorpay Route Linked Account state
+  const [routeAccountId, setRouteAccountId] = React.useState("");
+  const [bankHolder, setBankHolder] = React.useState("");
+  const [bankNumber, setBankNumber] = React.useState("");
+  const [bankIfsc, setBankIfsc] = React.useState("");
+
   const [feedback, setFeedback] = React.useState<{
     type: "ok" | "err";
     text: string;
@@ -151,18 +133,22 @@ export function BrokersAdminClient({
         : "",
     );
     setPayoutNote("");
+    setRouteAccountId(selected.razorpayAccountId ?? "");
+    setBankHolder(selected.bankAccountHolder ?? selected.agencyName);
+    setBankNumber(selected.bankAccountNumber ?? "");
+    setBankIfsc(selected.bankIfsc ?? "");
     setFeedback(null);
   }, [selected]);
 
   const columns: DataTableColumn<AdminBrokerRow>[] = [
     {
       key: "agency",
-      header: "Agency & Code",
+      header: "Agency & 5-Char Code",
       sortValue: (row) => row.agencyName,
       render: (row) => (
         <div>
           <p className="font-semibold text-foreground">{row.agencyName}</p>
-          <p className="text-xs font-medium tabular-nums text-muted-foreground">
+          <p className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
             {row.referralCode}
           </p>
         </div>
@@ -185,35 +171,35 @@ export function BrokersAdminClient({
       render: (row) => <Badge tone={statusTone(row.status)}>{row.status}</Badge>,
     },
     {
-      key: "commission",
-      header: "Rate",
-      align: "right",
-      sortValue: (row) => row.effectiveCommissionBps,
-      render: (row) => (
-        <div className="text-right font-mono text-xs tabular-nums">
-          <span className="font-semibold text-foreground">
-            {formatCommissionPctFromBps(row.effectiveCommissionBps)}
-          </span>
-          <div className="text-[11px] text-muted-foreground">
-            {row.commissionRateBps !== null ? "Override" : "Global"}
+      key: "routeAccount",
+      header: "Razorpay Route",
+      sortValue: (row) => (row.razorpayAccountId ? 1 : 0),
+      render: (row) =>
+        row.razorpayAccountId ? (
+          <div className="text-xs">
+            <Badge tone="emerald">Instant ₹500</Badge>
+            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+              {row.razorpayAccountId}
+            </p>
           </div>
+        ) : (
+          <Badge tone="amber">Not Linked</Badge>
+        ),
+    },
+    {
+      key: "commission",
+      header: "Commission",
+      align: "right",
+      render: () => (
+        <div className="text-right font-mono text-xs tabular-nums">
+          <span className="font-semibold text-foreground">₹500</span>
+          <div className="text-[11px] text-muted-foreground">Fixed · No Hold</div>
         </div>
       ),
     },
     {
-      key: "wallet",
-      header: "Wallet",
-      align: "right",
-      sortValue: (row) => row.walletBalancePaise ?? 0,
-      render: (row) => (
-        <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-          {formatInrFromPaise(row.walletBalancePaise ?? 0)}
-        </span>
-      ),
-    },
-    {
       key: "payable",
-      header: "Payable",
+      header: "Manual Payable",
       align: "right",
       sortValue: (row) => row.payablePaise,
       render: (row) => (
@@ -239,7 +225,10 @@ export function BrokersAdminClient({
     setFeedback(null);
     const parsedBps = Number.parseInt(globalBpsInput, 10);
     if (Number.isNaN(parsedBps)) {
-      setFeedback({ type: "err", text: "Enter a valid basis points integer (e.g. 500 for 5%)." });
+      setFeedback({
+        type: "err",
+        text: "Enter a valid basis points integer (e.g. 500 for 5%).",
+      });
       return;
     }
     startTransition(async () => {
@@ -251,7 +240,7 @@ export function BrokersAdminClient({
       } else {
         setFeedback({
           type: "ok",
-          text: `Global default commission updated to ${formatCommissionPctFromBps(res.defaultCommissionBps)}.`,
+          text: `Global reference rate updated to ${formatCommissionPctFromBps(res.defaultCommissionBps)}.`,
         });
         router.refresh();
       }
@@ -273,6 +262,55 @@ export function BrokersAdminClient({
         setFeedback({
           type: "ok",
           text: `Broker marked ${res.status}. Audit log updated.`,
+        });
+        router.refresh();
+      }
+    });
+  }
+
+  function handleSaveRouteAccount(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected) return;
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await updateBrokerRouteAccountAction({
+        brokerId: selected.id,
+        razorpayAccountId: routeAccountId.trim(),
+        bankAccountHolder: bankHolder.trim(),
+        bankAccountNumber: bankNumber.trim(),
+        bankIfsc: bankIfsc.trim().toUpperCase(),
+      });
+      if (!res.ok) {
+        setFeedback({ type: "err", text: res.error });
+      } else {
+        setFeedback({
+          type: "ok",
+          text: res.razorpayAccountId
+            ? `Linked Razorpay Route account ${res.razorpayAccountId}. Fixed ₹500 splits will settle immediately with no hold.`
+            : "Unlinked Razorpay Route account for this broker.",
+        });
+        router.refresh();
+      }
+    });
+  }
+
+  function handleProvisionRouteAccount() {
+    if (!selected) return;
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await provisionBrokerRouteAccountAction({
+        brokerId: selected.id,
+        bankAccountHolder: bankHolder.trim(),
+        bankAccountNumber: bankNumber.trim(),
+        bankIfsc: bankIfsc.trim().toUpperCase(),
+      });
+      if (!res.ok) {
+        setFeedback({ type: "err", text: res.error });
+      } else {
+        setRouteAccountId(res.razorpayAccountId);
+        setFeedback({
+          type: "ok",
+          text: `Provisioned Razorpay Route Linked Account ${res.razorpayAccountId} (${res.status}).`,
         });
         router.refresh();
       }
@@ -308,8 +346,8 @@ export function BrokersAdminClient({
           type: "ok",
           text:
             res.commissionRateBps === null
-              ? "Reverted broker to global default commission rate."
-              : `Broker override set to ${formatCommissionPctFromBps(res.commissionRateBps)}.`,
+              ? "Reverted broker to global default reference rate."
+              : `Broker reference tier set to ${formatCommissionPctFromBps(res.commissionRateBps)}.`,
         });
         router.refresh();
       }
@@ -322,7 +360,10 @@ export function BrokersAdminClient({
     setFeedback(null);
     const rupees = Number.parseFloat(payoutRupees);
     if (Number.isNaN(rupees) || rupees < 1) {
-      setFeedback({ type: "err", text: "Enter payout amount of at least Rs. 1." });
+      setFeedback({
+        type: "err",
+        text: "Enter payout amount of at least Rs. 1.",
+      });
       return;
     }
     const amountPaise = Math.round(rupees * 100);
@@ -338,7 +379,7 @@ export function BrokersAdminClient({
       } else {
         setFeedback({
           type: "ok",
-          text: `Recorded payout of ${formatInrFromPaise(res.amountPaise)}.`,
+          text: `Recorded manual payout of ${formatInrFromPaise(res.amountPaise)}.`,
         });
         setPayoutNote("");
         router.refresh();
@@ -346,127 +387,26 @@ export function BrokersAdminClient({
     });
   }
 
-  function handleReviewTopup(
-    requestId: string,
-    action: "APPROVE" | "REJECT",
-  ) {
-    setFeedback(null);
-    startTransition(async () => {
-      const res = await reviewBrokerWalletTopupAction({
-        requestId,
-        action,
-        reason:
-          action === "REJECT" ? "UTR not matched in bank statement" : undefined,
-      });
-      if (!res.ok) {
-        setFeedback({ type: "err", text: res.error });
-      } else {
-        setFeedback({
-          type: "ok",
-          text:
-            action === "APPROVE"
-              ? `Top-up approved. New wallet balance: ${formatInrFromPaise(res.newBalancePaise)}.`
-              : "Top-up request rejected.",
-        });
-        router.refresh();
-      }
-    });
-  }
-
-  function handleAdjustWallet(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selected) return;
-    setFeedback(null);
-    const rupees = Number.parseFloat(walletRupees);
-    if (Number.isNaN(rupees) || rupees < 1) {
-      setFeedback({ type: "err", text: "Enter amount of at least Rs. 1." });
-      return;
-    }
-
-    startTransition(async () => {
-      const res = await adjustBrokerWalletAction({
-        brokerId: selected.id,
-        direction: walletDirection,
-        amountPaise: Math.round(rupees * 100),
-        reference: walletRef,
-        note: walletNote,
-      });
-      if (!res.ok) {
-        setFeedback({ type: "err", text: res.error });
-      } else {
-        setFeedback({
-          type: "ok",
-          text: `Wallet updated. New balance: ${formatInrFromPaise(res.newBalancePaise)}.`,
-        });
-        setWalletRupees("");
-        setWalletRef("");
-        setWalletNote("");
-        router.refresh();
-      }
-    });
-  }
-
   return (
     <div className="space-y-6">
-      {pendingWalletTopups.length > 0 ? (
-        <section className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-bold uppercase tracking-wide text-amber-950">
-                Pending Wallet Top-Up Requests ({pendingWalletTopups.length})
-              </h2>
-              <p className="text-xs text-amber-900">
-                Verify UTR against bank/UPI statement before crediting the agency wallet.
-              </p>
-            </div>
+      <section className="rounded-md border border-emerald-700/30 bg-emerald-50/70 p-4 text-sm text-emerald-950">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wide text-emerald-900">
+              Razorpay Route Active — Fixed ₹500 Instant Split (No Settlement
+              Hold)
+            </h2>
+            <p className="mt-0.5 text-xs text-emerald-900/90">
+              Whenever a customer applies a broker&apos;s 5-character code or a
+              broker books directly, ₹500 is automatically split to the
+              broker&apos;s Razorpay Linked Account (<code>acc_...</code>) on
+              payment capture with <code>on_hold: false</code>.
+            </p>
           </div>
-          <div className="space-y-2">
-            {pendingWalletTopups.map((req) => (
-              <div
-                key={req.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-amber-200 bg-white px-3 py-2.5 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-foreground">
-                    {req.agencyName}{" "}
-                    <span className="font-mono text-muted-foreground">
-                      ({req.referralCode})
-                    </span>{" "}
-                    — {formatInrFromPaise(req.amountPaise)}
-                  </p>
-                  <p className="text-muted-foreground">
-                    {req.paymentMethod} · UTR:{" "}
-                    <span className="font-mono font-semibold text-foreground">
-                      {req.utrReference}
-                    </span>
-                    {req.note ? ` · ${req.note}` : ""} ·{" "}
-                    {formatIstDateTime(req.createdAtIso)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={isPending}
-                    onClick={() => handleReviewTopup(req.id, "APPROVE")}
-                  >
-                    Approve & Credit
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    disabled={isPending}
-                    onClick={() => handleReviewTopup(req.id, "REJECT")}
-                  >
-                    Reject
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
+          <Badge tone="emerald">5% Universal Discount + ₹500 Split</Badge>
+        </div>
+      </section>
+
       <section className="rounded-md border border-border bg-surface p-4">
         <form
           onSubmit={handleSaveGlobalRate}
@@ -474,11 +414,11 @@ export function BrokersAdminClient({
         >
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wide text-foreground">
-              Global Default Broker Commission
+              Reference Discount / Tier Rate (bps)
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Applied to all brokers without a per-partner tier override (100 bps
-              = 1%, 500 bps = 5%).
+              Commission is fixed at ₹500 per broker-attributed booking via
+              Razorpay Route; this reference rate is logged on booking snapshots.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -487,7 +427,9 @@ export function BrokersAdminClient({
                 <Button
                   key={preset}
                   type="button"
-                  variant={globalBpsInput === String(preset) ? "primary" : "secondary"}
+                  variant={
+                    globalBpsInput === String(preset) ? "primary" : "secondary"
+                  }
                   size="sm"
                   onClick={() => setGlobalBpsInput(String(preset))}
                 >
@@ -496,7 +438,7 @@ export function BrokersAdminClient({
               ))}
             </div>
             <Input
-              aria-label="Global default commission in basis points"
+              aria-label="Global reference rate in basis points"
               type="number"
               min={0}
               max={5000}
@@ -526,7 +468,7 @@ export function BrokersAdminClient({
         rows={brokers}
         columns={columns}
         getRowId={(r) => r.id}
-        searchPlaceholder="Search agency, code, phone, or PAN..."
+        searchPlaceholder="Search agency, 5-char code, phone, PAN, or acc_ ID..."
         matchesSearch={(row, q) =>
           [
             row.agencyName,
@@ -535,6 +477,7 @@ export function BrokersAdminClient({
             row.phone,
             row.email,
             row.panNumber,
+            row.razorpayAccountId ?? "",
           ]
             .join(" ")
             .toLowerCase()
@@ -558,7 +501,7 @@ export function BrokersAdminClient({
         title={selected?.agencyName ?? "Broker Review"}
         subtitle={
           selected
-            ? `${selected.referralCode} • Applied ${formatIstDateTime(selected.createdAtIso)}`
+            ? `Code: ${selected.referralCode} • Applied ${formatIstDateTime(selected.createdAtIso)}`
             : undefined
         }
       >
@@ -617,6 +560,76 @@ export function BrokersAdminClient({
               </div>
             </section>
 
+            {/* Razorpay Route Linked Account Management */}
+            <section className="space-y-3 rounded-sm border border-emerald-700/30 bg-emerald-50/40 p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold uppercase tracking-wide text-emerald-950">
+                  Razorpay Route Linked Account (No Hold)
+                </span>
+                {selected.razorpayAccountId ? (
+                  <Badge tone="emerald">Active</Badge>
+                ) : (
+                  <Badge tone="amber">Pending Link</Badge>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Paste an existing Razorpay Linked Account ID (<code>acc_...</code>)
+                or auto-provision one via Razorpay Route v2 API using the
+                broker&apos;s bank details. ₹500 splits settle immediately on
+                capture.
+              </p>
+              <form onSubmit={handleSaveRouteAccount} className="space-y-2.5">
+                <div>
+                  <label
+                    htmlFor="broker-route-acc-id"
+                    className="mb-1 block text-xs font-medium text-foreground"
+                  >
+                    Razorpay Linked Account ID (acc_...)
+                  </label>
+                  <Input
+                    id="broker-route-acc-id"
+                    value={routeAccountId}
+                    onChange={(e) => setRouteAccountId(e.target.value)}
+                    placeholder="acc_N9x8K2pL4mQ1wR"
+                    className="font-mono"
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <Input
+                    value={bankHolder}
+                    onChange={(e) => setBankHolder(e.target.value)}
+                    placeholder="Account Holder Name"
+                  />
+                  <Input
+                    value={bankNumber}
+                    onChange={(e) => setBankNumber(e.target.value)}
+                    placeholder="Bank Account No."
+                    className="font-mono"
+                  />
+                  <Input
+                    value={bankIfsc}
+                    onChange={(e) => setBankIfsc(e.target.value.toUpperCase())}
+                    placeholder="IFSC (e.g. HDFC0001234)"
+                    className="font-mono uppercase"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" size="sm" disabled={isPending}>
+                    Save Linked Account
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={isPending}
+                    onClick={handleProvisionRouteAccount}
+                  >
+                    Auto-Provision via Razorpay API
+                  </Button>
+                </div>
+              </form>
+            </section>
+
             <section className="space-y-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 KYC Documents
@@ -637,7 +650,8 @@ export function BrokersAdminClient({
                           {doc.docType.replace(/_/g, " ")}
                         </p>
                         <p className="truncate text-muted-foreground">
-                          {doc.fileName} ({Math.max(1, Math.round(doc.sizeBytes / 1024))} KB)
+                          {doc.fileName} (
+                          {Math.max(1, Math.round(doc.sizeBytes / 1024))} KB)
                         </p>
                       </div>
                       <a
@@ -702,12 +716,15 @@ export function BrokersAdminClient({
 
             <section className="space-y-3 border-t border-border pt-4">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Commission Override Tier
+                Reference Tier Override (Optional)
               </h3>
               <form onSubmit={handleCommissionOverride} className="space-y-2.5">
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    { value: "DEFAULT", label: `Default (${formatCommissionPctFromBps(initialDefaultBps)})` },
+                    {
+                      value: "DEFAULT",
+                      label: `Default (${formatCommissionPctFromBps(initialDefaultBps)})`,
+                    },
                     { value: "500", label: "5%" },
                     { value: "800", label: "8%" },
                     { value: "1000", label: "10%" },
@@ -717,7 +734,9 @@ export function BrokersAdminClient({
                       key={opt.value}
                       type="button"
                       size="sm"
-                      variant={overrideMode === opt.value ? "primary" : "secondary"}
+                      variant={
+                        overrideMode === opt.value ? "primary" : "secondary"
+                      }
                       onClick={() => setOverrideMode(opt.value)}
                     >
                       {opt.label}
@@ -739,8 +758,13 @@ export function BrokersAdminClient({
                   onChange={(e) => setOverrideReason(e.target.value)}
                   placeholder="Audit note for tier change (min 3 chars)"
                 />
-                <Button type="submit" size="sm" variant="secondary" disabled={isPending}>
-                  Save commission tier
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="secondary"
+                  disabled={isPending}
+                >
+                  Save reference tier
                 </Button>
               </form>
             </section>
@@ -748,85 +772,10 @@ export function BrokersAdminClient({
             <section className="space-y-3 border-t border-border pt-4">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold uppercase tracking-wide text-muted-foreground">
-                  Prepaid Wallet
+                  Commission &amp; Route Settlement Ledger
                 </span>
                 <span className="font-mono font-bold tabular-nums text-foreground">
-                  Balance: {formatInrFromPaise(selected.walletBalancePaise ?? 0)}
-                </span>
-              </div>
-              <form onSubmit={handleAdjustWallet} className="space-y-2">
-                <div className="grid grid-cols-3 gap-2">
-                  <select
-                    aria-label="Wallet adjustment direction"
-                    value={walletDirection}
-                    onChange={(e) =>
-                      setWalletDirection(e.target.value as "CREDIT" | "DEBIT")
-                    }
-                    className="h-9 rounded-sm border border-border bg-surface px-2 text-xs text-foreground"
-                  >
-                    <option value="CREDIT">Credit (+)</option>
-                    <option value="DEBIT">Debit (-)</option>
-                  </select>
-                  <Input
-                    type="number"
-                    min={1}
-                    step="1"
-                    value={walletRupees}
-                    onChange={(e) => setWalletRupees(e.target.value)}
-                    placeholder="Amount (Rs.)"
-                  />
-                  <Input
-                    value={walletRef}
-                    onChange={(e) => setWalletRef(e.target.value)}
-                    placeholder="UTR / Ref (optional)"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <Input
-                    value={walletNote}
-                    onChange={(e) => setWalletNote(e.target.value)}
-                    placeholder="Reason / NEFT receipt note (required)"
-                  />
-                  <Button type="submit" size="sm" disabled={isPending}>
-                    Apply
-                  </Button>
-                </div>
-              </form>
-              {selected.walletTransactions &&
-              selected.walletTransactions.length > 0 ? (
-                <ul className="space-y-1.5 text-xs">
-                  {selected.walletTransactions.slice(0, 6).map((wtx) => (
-                    <li
-                      key={wtx.id}
-                      className="flex items-center justify-between rounded-sm border border-border bg-surface-raised px-2.5 py-1.5"
-                    >
-                      <span className="truncate pr-2 text-text-secondary">
-                        <span className="font-mono font-semibold text-foreground">
-                          {wtx.txType}
-                        </span>{" "}
-                        · {wtx.note}
-                      </span>
-                      <span
-                        className={`shrink-0 font-mono font-semibold tabular-nums ${
-                          wtx.deltaPaise > 0 ? "text-success" : "text-danger"
-                        }`}
-                      >
-                        {wtx.deltaPaise > 0 ? "+" : "-"}
-                        {formatInrFromPaise(Math.abs(wtx.deltaPaise))}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </section>
-
-            <section className="space-y-3 border-t border-border pt-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold uppercase tracking-wide text-muted-foreground">
-                  Commission Balance
-                </span>
-                <span className="font-mono font-bold tabular-nums text-foreground">
-                  Payable: {formatInrFromPaise(selected.payablePaise)}
+                  Unsettled: {formatInrFromPaise(selected.payablePaise)}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 rounded-sm border border-border bg-surface-raised p-2 text-center font-mono text-xs tabular-nums">
@@ -837,13 +786,17 @@ export function BrokersAdminClient({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-muted-foreground">Reversed</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Reversed
+                  </div>
                   <div className="font-semibold text-danger">
                     {formatInrFromPaise(selected.reversedPaise)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-muted-foreground">Paid</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Settled (Route/Manual)
+                  </div>
                   <div className="font-semibold text-success">
                     {formatInrFromPaise(selected.paidPaise)}
                   </div>
@@ -862,11 +815,16 @@ export function BrokersAdminClient({
                   <Input
                     value={payoutNote}
                     onChange={(e) => setPayoutNote(e.target.value)}
-                    placeholder="UTR / Payout reference"
+                    placeholder="Manual UTR / fallback payout note"
                   />
                 </div>
-                <Button type="submit" size="sm" variant="secondary" disabled={isPending}>
-                  Record payout entry
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="secondary"
+                  disabled={isPending}
+                >
+                  Record manual fallback payout
                 </Button>
               </form>
             </section>
@@ -919,4 +877,3 @@ export function BrokersAdminClient({
     </div>
   );
 }
-

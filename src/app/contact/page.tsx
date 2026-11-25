@@ -93,10 +93,10 @@ export default function ContactPage() {
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
-                href="/track"
+                href="/#mumbai-packages"
                 className="inline-flex min-h-[40px] items-center rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground no-underline hover:bg-saffron-hover"
               >
-                Track or Cancel Booking
+                Explore Mumbai Packages
               </Link>
               <Link
                 href="/broker/register"

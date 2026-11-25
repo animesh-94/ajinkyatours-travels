@@ -194,9 +194,11 @@ describe("admin pricing preview & surge clamp behavior", () => {
       ],
     });
 
-    expect(calc.subtotalBeforeGstPaise).toBe(260000);
-    expect(calc.gstPaise).toBe(13000);
-    expect(calc.finalInclusivePaise).toBe(273000);
+    // Capped at +30% (260,000p), then 5% universal discount (-13,000p) = 247,000p
+    expect(calc.discountPaise).toBe(13000);
+    expect(calc.subtotalBeforeGstPaise).toBe(247000);
+    expect(calc.gstPaise).toBe(12350);
+    expect(calc.finalInclusivePaise).toBe(259350);
     expect(calc.appliedRules.some((r) => r.ruleType === "CAP_CLAMP")).toBe(
       true,
     );

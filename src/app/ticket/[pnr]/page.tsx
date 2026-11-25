@@ -27,14 +27,18 @@ export default async function TicketPage({
             Verify Phone to View Ticket
           </h1>
           <p className="text-base text-text-secondary">
-            For passenger privacy, enter your PNR and 10-digit mobile number on
-            the Track Booking page to view or download your ticket.
+            For passenger privacy, open the ticket confirmation link sent to
+            your registered email or contact our Mumbai helpline on{" "}
+            <strong className="font-semibold text-foreground">
+              +91 20 2445 7890
+            </strong>
+            .
           </p>
           <Link
-            href="/track"
-            className="inline-flex min-h-[44px] items-center rounded-sm border border-saffron bg-saffron px-4 py-2 text-base font-semibold text-saffron-ink hover:bg-saffron-hover"
+            href="/"
+            className="inline-flex min-h-[44px] items-center rounded-sm border border-saffron bg-saffron px-4 py-2 text-base font-semibold text-saffron-ink no-underline hover:bg-saffron-hover"
           >
-            Go to Track Booking
+            Back to Home
           </Link>
         </div>
       </div>

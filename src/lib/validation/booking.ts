@@ -7,7 +7,7 @@ export const indianPhoneSchema = z
   .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
 
 export const tripSearchSchema = z.object({
-  city: z.enum(["MUMBAI", "PUNE", "NASHIK"]).default("PUNE"),
+  city: z.enum(["MUMBAI", "PUNE", "NASHIK"]).default("MUMBAI"),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid travel date")

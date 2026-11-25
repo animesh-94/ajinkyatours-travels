@@ -11,7 +11,7 @@ export default async function BrokerBookPage() {
   const db = getDb();
   const [trips, effectiveRateBps] = await Promise.all([
     searchPublicTrips(db, {
-      city: "PUNE",
+      city: "MUMBAI",
       vehicleType: "ALL",
       acType: "ALL",
     }),
@@ -22,8 +22,7 @@ export default async function BrokerBookPage() {
     <BrokerBookClient
       initialTrips={trips}
       effectiveRateBps={effectiveRateBps}
-      walletBalancePaise={broker.walletBalancePaise}
+      razorpayAccountId={broker.razorpayAccountId}
     />
   );
 }
-

@@ -58,13 +58,14 @@ describe("Phase 2 pricing engine", () => {
     },
   ];
 
-  it("applies rules in priority order, clamps to max cap, and adds 5% GST", () => {
+  it("applies rules in priority order, clamps to max cap, applies 5% discount, and adds 5% GST", () => {
     // Base = 200000 paise (Rs 2,000)
     // +10% weekend -> 220000
     // +20% low inventory (3/36 = 8% <= 10%) -> 264000
     // +30% festive -> 343200
     // Clamped to 15000 bps (150% of 200000 = 300000)
-    // GST 5% on 300000 = 15000 -> total 315000
+    // 5% universal discount on 300000 = 15000 -> discounted subtotal 285000
+    // GST 5% on 285000 = 14250 -> total 299250
     const res = calculateTripFare({
       baseFarePaise: 200000,
       routeId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -78,9 +79,10 @@ describe("Phase 2 pricing engine", () => {
       rules,
     });
 
-    expect(res.subtotalBeforeGstPaise).toBe(300000);
-    expect(res.gstPaise).toBe(15000);
-    expect(res.finalInclusivePaise).toBe(315000);
+    expect(res.discountPaise).toBe(15000);
+    expect(res.subtotalBeforeGstPaise).toBe(285000);
+    expect(res.gstPaise).toBe(14250);
+    expect(res.finalInclusivePaise).toBe(299250);
     expect(res.appliedRules.at(-1)?.ruleType).toBe("CAP_CLAMP");
   });
 
@@ -98,7 +100,9 @@ describe("Phase 2 pricing engine", () => {
       rules: rules.slice(0, 2),
     });
 
-    expect(res.subtotalBeforeGstPaise).toBe(220000);
+    // 220000 - 5% discount (11000) = 209000
+    expect(res.discountPaise).toBe(11000);
+    expect(res.subtotalBeforeGstPaise).toBe(209000);
     expect(res.appliedRules).toHaveLength(1);
     expect(res.appliedRules[0]?.ruleType).toBe("WEEKEND_SURCHARGE");
   });

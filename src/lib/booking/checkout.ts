@@ -17,6 +17,7 @@ import {
   trips,
   vehicles,
 } from "@/db/schema";
+import { computeBrokerCommission } from "@/lib/broker/commission";
 import { logError, logInfo, logWarn } from "@/lib/logger";
 import { dispatchOutboxBatch, enqueueNotification } from "@/lib/notifications/outbox";
 import type { PaymentGateway } from "@/lib/payments/gateway";
@@ -115,14 +116,38 @@ export async function createPendingBookingAndOrder(
       };
     }
 
+    const retryTransfers =
+      prior.payment.routeTransferAccountId &&
+      prior.payment.routeTransferAmountPaise &&
+      prior.payment.routeTransferAmountPaise > 0 &&
+      prior.payment.routeTransferAmountPaise < prior.booking.totalAmountPaise
+        ? [
+            {
+              account: prior.payment.routeTransferAccountId,
+              amountPaise: prior.payment.routeTransferAmountPaise,
+              currency: SITE_CONFIG.currency,
+              notes: {
+                bookingId: prior.booking.id,
+                pnr: prior.booking.pnr,
+                settlementMode: "INSTANT_NO_HOLD",
+              },
+            },
+          ]
+        : undefined;
+
     const order = await gateway.createOrder({
       amountPaise: prior.booking.totalAmountPaise,
       receipt: prior.booking.pnr,
       notes: { bookingId: prior.booking.id, pnr: prior.booking.pnr },
+      transfers: retryTransfers,
     });
     await db
       .update(payments)
-      .set({ gatewayOrderId: order.orderId, updatedAt: new Date() })
+      .set({
+        gatewayOrderId: order.orderId,
+        routeTransferId: order.routeTransferIds?.[0] ?? prior.payment.routeTransferId,
+        updatedAt: new Date(),
+      })
       .where(eq(payments.id, prior.payment.id));
 
     return {
@@ -240,6 +265,8 @@ export async function createPendingBookingAndOrder(
     let resolvedBrokerId: string | null = actorContext?.brokerId ?? null;
     let brokerRateBps: number | null = null;
     let brokerCommissionPaise: number | null = null;
+    let brokerRazorpayAccountId: string | null = null;
+    let brokerReferralCode: string | null = null;
 
     if (!resolvedBrokerId && input.referralCode) {
       const refRows = await tx
@@ -282,9 +309,12 @@ export async function createPendingBookingAndOrder(
         SITE_CONFIG.bookingRules.defaultBrokerCommissionBps;
 
       brokerRateBps = broker.commissionRateBps ?? defaultRateBps;
-      brokerCommissionPaise = Math.round(
-        (hold.quotedSubtotalPaise * brokerRateBps) / 10000,
-      );
+      brokerCommissionPaise = computeBrokerCommission(
+        hold.quotedSubtotalPaise,
+        brokerRateBps,
+      ).commissionPaise;
+      brokerRazorpayAccountId = broker.razorpayAccountId ?? null;
+      brokerReferralCode = broker.referralCode;
     }
 
     const pnr = generatePnr(now);
@@ -292,6 +322,12 @@ export async function createPendingBookingAndOrder(
       tripRow.vehicle.bookingMode === "FULL_VEHICLE"
         ? tripRow.trip.baseFarePaise
         : heldSeats.reduce((sum, s) => sum + s.seatFarePaise, 0);
+
+    // If a customer applies a broker's 5-char code OR a broker books directly,
+    // mark the transaction as broker-attributed ("BROKER_PORTAL") for commission split.
+    const resolvedChannel = resolvedBrokerId
+      ? "BROKER_PORTAL"
+      : (actorContext?.channel ?? "GUEST_WEB");
 
     const insertedBookings = await tx
       .insert(bookings)
@@ -302,7 +338,7 @@ export async function createPendingBookingAndOrder(
         tripId: hold.tripId,
         boardingStopId: input.boardingStopId,
         droppingStopId: input.droppingStopId,
-        channel: actorContext?.channel ?? "GUEST_WEB",
+        channel: resolvedChannel,
         customerName: input.customerName,
         customerPhone: input.customerPhone,
         customerEmail: input.customerEmail,
@@ -344,6 +380,12 @@ export async function createPendingBookingAndOrder(
       })),
     );
 
+    const canRouteSplit =
+      Boolean(brokerRazorpayAccountId) &&
+      brokerCommissionPaise !== null &&
+      brokerCommissionPaise > 0 &&
+      brokerCommissionPaise < hold.quotedTotalPaise;
+
     const insertedPayments = await tx
       .insert(payments)
       .values({
@@ -353,6 +395,13 @@ export async function createPendingBookingAndOrder(
         amountPaise: hold.quotedTotalPaise,
         currency: SITE_CONFIG.currency,
         status: "CREATED",
+        routeTransferAccountId: canRouteSplit ? brokerRazorpayAccountId : null,
+        routeTransferAmountPaise: canRouteSplit ? brokerCommissionPaise : null,
+        routeTransferStatus: canRouteSplit
+          ? "PENDING"
+          : resolvedBrokerId
+            ? "SKIPPED_NO_LINKED_ACCOUNT"
+            : null,
       })
       .returning();
 
@@ -365,6 +414,14 @@ export async function createPendingBookingAndOrder(
       ok: true as const,
       booking,
       payment,
+      routeTransfer:
+        canRouteSplit && brokerRazorpayAccountId && brokerCommissionPaise
+          ? {
+              account: brokerRazorpayAccountId,
+              amountPaise: brokerCommissionPaise,
+              referralCode: brokerReferralCode ?? "",
+            }
+          : null,
     };
   });
 
@@ -379,12 +436,34 @@ export async function createPendingBookingAndOrder(
       notes: {
         bookingId: txResult.booking.id,
         pnr: txResult.booking.pnr,
+        ...(txResult.booking.brokerId
+          ? { brokerId: txResult.booking.brokerId }
+          : {}),
       },
+      transfers: txResult.routeTransfer
+        ? [
+            {
+              account: txResult.routeTransfer.account,
+              amountPaise: txResult.routeTransfer.amountPaise,
+              currency: SITE_CONFIG.currency,
+              notes: {
+                bookingId: txResult.booking.id,
+                pnr: txResult.booking.pnr,
+                brokerCode: txResult.routeTransfer.referralCode,
+                settlementMode: "INSTANT_NO_HOLD",
+              },
+            },
+          ]
+        : undefined,
     });
 
     await db
       .update(payments)
-      .set({ gatewayOrderId: order.orderId, updatedAt: new Date() })
+      .set({
+        gatewayOrderId: order.orderId,
+        routeTransferId: order.routeTransferIds?.[0] ?? null,
+        updatedAt: new Date(),
+      })
       .where(eq(payments.id, txResult.payment.id));
 
     logInfo("booking_order_created", {
@@ -393,6 +472,8 @@ export async function createPendingBookingAndOrder(
       orderId: order.orderId,
       amountPaise: txResult.booking.totalAmountPaise,
       channel: txResult.booking.channel,
+      routeSplitAccount: txResult.routeTransfer?.account,
+      routeSplitPaise: txResult.routeTransfer?.amountPaise,
     });
 
     return {

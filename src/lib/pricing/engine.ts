@@ -30,11 +30,13 @@ export interface PriceCalculationContext {
   evaluatedAt: Date;
   maxMultiplierBps: number;
   gstRateBps: number;
+  discountBps?: number;
   rules: PricingRuleInput[];
 }
 
 export interface CalculatedFare {
   baseFarePaise: number;
+  discountPaise: number;
   subtotalBeforeGstPaise: number;
   pricingAdjustmentPaise: number;
   gstPaise: number;
@@ -131,13 +133,22 @@ export function calculateTripFare(ctx: PriceCalculationContext): CalculatedFare 
     });
   }
 
-  const gstPaise = Math.round((runningPaise * ctx.gstRateBps) / 10000);
-  const finalInclusivePaise = runningPaise + gstPaise;
+  const discountBps =
+    ctx.discountBps ?? SITE_CONFIG.bookingRules.universalDiscountBps;
+  const discountPaise =
+    discountBps > 0 ? Math.round((runningPaise * discountBps) / 10000) : 0;
+  const discountedSubtotalPaise = Math.max(100, runningPaise - discountPaise);
+
+  const gstPaise = Math.round(
+    (discountedSubtotalPaise * ctx.gstRateBps) / 10000,
+  );
+  const finalInclusivePaise = discountedSubtotalPaise + gstPaise;
 
   return {
     baseFarePaise: ctx.baseFarePaise,
-    subtotalBeforeGstPaise: runningPaise,
-    pricingAdjustmentPaise: runningPaise - ctx.baseFarePaise,
+    discountPaise,
+    subtotalBeforeGstPaise: discountedSubtotalPaise,
+    pricingAdjustmentPaise: discountedSubtotalPaise - ctx.baseFarePaise,
     gstPaise,
     finalInclusivePaise,
     appliedRules,

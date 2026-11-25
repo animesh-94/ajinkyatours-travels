@@ -42,7 +42,10 @@ import {
   dispatchOutboxBatch,
   enqueueNotification,
 } from "@/lib/notifications/outbox";
-import { getPaymentGateway } from "@/lib/payments/razorpay";
+import {
+  createRazorpayLinkedAccount,
+  getPaymentGateway,
+} from "@/lib/payments/razorpay";
 import {
   adjustBrokerWalletSchema,
   adminCancelBookingSchema,
@@ -57,6 +60,7 @@ import {
   deleteVehicleSchema,
   globalCommissionSchema,
   maxSurgeCapSchema,
+  provisionBrokerRouteAccountSchema,
   reorderPricingRuleSchema,
   retryRefundSchema,
   reviewBrokerWalletTopupSchema,
@@ -65,6 +69,7 @@ import {
   toggleTripSeatBlockSchema,
   toggleUserActiveSchema,
   updateAnnouncementSchema,
+  updateBrokerRouteAccountSchema,
   upsertPricingRuleSchema,
   upsertRouteSchema,
   upsertVehicleSchema,
@@ -2051,7 +2056,6 @@ export async function adjustBrokerWalletAction(
 
     revalidatePath("/admin/brokers");
     revalidatePath("/broker");
-    revalidatePath("/broker/wallet");
     return { ok: true, newBalancePaise: res.newBalancePaise };
   } catch (error) {
     return {
@@ -2060,6 +2064,174 @@ export async function adjustBrokerWalletAction(
         error instanceof Error
           ? error.message
           : "Failed to adjust broker wallet.",
+    };
+  }
+}
+
+export async function updateBrokerRouteAccountAction(
+  input: unknown,
+): Promise<ActionResult<{ razorpayAccountId: string | null }>> {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = updateBrokerRouteAccountSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error:
+          parsed.error.issues[0]?.message ??
+          "Invalid Razorpay Route account details.",
+      };
+    }
+
+    const db = getDb();
+    const nextAccountId = parsed.data.razorpayAccountId || null;
+    const nextHolder = parsed.data.bankAccountHolder?.trim() || null;
+    const nextNumber = parsed.data.bankAccountNumber?.trim() || null;
+    const nextIfsc = parsed.data.bankIfsc?.trim().toUpperCase() || null;
+
+    await db.transaction(async (tx) => {
+      const rows = await tx
+        .select()
+        .from(brokers)
+        .where(eq(brokers.id, parsed.data.brokerId))
+        .for("update");
+      const broker = rows[0];
+      if (!broker) {
+        throw new Error("Broker not found.");
+      }
+
+      const beforeState = {
+        razorpayAccountId: broker.razorpayAccountId,
+        bankIfsc: broker.bankIfsc,
+      };
+
+      await tx
+        .update(brokers)
+        .set({
+          razorpayAccountId: nextAccountId,
+          bankAccountHolder: nextHolder ?? broker.bankAccountHolder,
+          bankAccountNumber: nextNumber ?? broker.bankAccountNumber,
+          bankIfsc: nextIfsc ?? broker.bankIfsc,
+          updatedAt: new Date(),
+        })
+        .where(eq(brokers.id, broker.id));
+
+      await tx.insert(auditLogs).values({
+        actorUserId: admin.userId,
+        actorRole: "ADMIN",
+        entityType: "BROKER",
+        entityId: broker.id,
+        action: "BROKER_RAZORPAY_ROUTE_LINKED",
+        beforeState,
+        afterState: {
+          razorpayAccountId: nextAccountId,
+          bankIfsc: nextIfsc ?? broker.bankIfsc,
+        },
+        reason: nextAccountId
+          ? `Linked Razorpay Route account ${nextAccountId} (instant settlement, no hold)`
+          : "Unlinked Razorpay Route account",
+      });
+    });
+
+    revalidatePath("/admin/brokers");
+    revalidatePath("/broker");
+    revalidatePath("/broker/profile");
+    revalidatePath("/broker/book");
+    return { ok: true, razorpayAccountId: nextAccountId };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to save Razorpay Route account.",
+    };
+  }
+}
+
+export async function provisionBrokerRouteAccountAction(
+  input: unknown,
+): Promise<ActionResult<{ razorpayAccountId: string; status: string }>> {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = provisionBrokerRouteAccountSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error:
+          parsed.error.issues[0]?.message ??
+          "Check bank account holder, number, and IFSC.",
+      };
+    }
+
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(brokers)
+      .where(eq(brokers.id, parsed.data.brokerId))
+      .limit(1);
+    const broker = rows[0];
+    if (!broker) {
+      return { ok: false, error: "Broker not found." };
+    }
+
+    const created = await createRazorpayLinkedAccount({
+      agencyName: broker.agencyName,
+      contactName: broker.contactPerson,
+      email: broker.email,
+      phone: broker.phone,
+      panNumber: broker.panNumber,
+      gstNumber: broker.gstNumber,
+      referenceId: `BRK_${broker.referralCode}`,
+      bankAccountHolder: parsed.data.bankAccountHolder,
+      bankAccountNumber: parsed.data.bankAccountNumber,
+      bankIfsc: parsed.data.bankIfsc.toUpperCase(),
+    });
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(brokers)
+        .set({
+          razorpayAccountId: created.accountId,
+          bankAccountHolder: parsed.data.bankAccountHolder,
+          bankAccountNumber: parsed.data.bankAccountNumber,
+          bankIfsc: parsed.data.bankIfsc.toUpperCase(),
+          updatedAt: new Date(),
+        })
+        .where(eq(brokers.id, broker.id));
+
+      await tx.insert(auditLogs).values({
+        actorUserId: admin.userId,
+        actorRole: "ADMIN",
+        entityType: "BROKER",
+        entityId: broker.id,
+        action: "BROKER_RAZORPAY_ROUTE_PROVISIONED",
+        beforeState: { razorpayAccountId: broker.razorpayAccountId },
+        afterState: {
+          razorpayAccountId: created.accountId,
+          status: created.status,
+          bankIfsc: parsed.data.bankIfsc.toUpperCase(),
+        },
+        reason: `Provisioned Razorpay Route Linked Account ${created.accountId} via API`,
+      });
+    });
+
+    revalidatePath("/admin/brokers");
+    revalidatePath("/broker");
+    revalidatePath("/broker/profile");
+    revalidatePath("/broker/book");
+    return {
+      ok: true,
+      razorpayAccountId: created.accountId,
+      status: created.status,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to provision Razorpay Route linked account.",
     };
   }
 }

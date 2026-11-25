@@ -1,11 +1,12 @@
 import { EmptyState } from "@/components/ui/empty-state";
+import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import { requireApprovedBrokerPage } from "@/lib/auth/guards";
 import {
   getBrokerEffectiveRateBps,
   getBrokerWholesaleRates,
 } from "@/lib/broker/queries";
-import { formatCommissionPctFromBps, formatInrFromPaise } from "@/lib/money";
+import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -23,32 +24,42 @@ export default async function BrokerRatesPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-foreground">
-          Wholesale Rate Sheet
+          Partner Rate &amp; Commission Sheet
         </h1>
         <p className="text-sm text-muted-foreground">
-          Retail fare vs. your{" "}
-          <span className="font-semibold tabular-nums text-foreground">
-            {formatCommissionPctFromBps(effectiveRateBps)}
+          Every Mumbai Ashtavinayak booking includes a{" "}
+          <span className="font-semibold text-foreground">
+            5% instant discount
           </span>{" "}
-          commission and net wholesale equivalent on pre-GST fare.
+          for the customer plus a fixed{" "}
+          <span className="font-semibold tabular-nums text-foreground">
+            {formatInrFromPaise(
+              SITE_CONFIG.bookingRules.fixedBrokerCommissionPaise,
+            )}
+          </span>{" "}
+          broker commission settled immediately via Razorpay Route (no hold).
         </p>
       </div>
 
       {rows.length === 0 ? (
         <EmptyState
           title="No upcoming scheduled trips"
-          description="Upcoming departures published by operations appear here with wholesale pricing."
+          description="Upcoming departures published by operations appear here with fixed ₹500 Razorpay Route commission splits."
         />
       ) : (
         <div className="overflow-x-auto rounded-md border border-border bg-surface">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-accent-gold/50 bg-surface-raised text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-3">Departure & Route</th>
+                <th className="px-4 py-3">Departure &amp; Route</th>
                 <th className="px-4 py-3">Vehicle</th>
-                <th className="px-4 py-3 text-right">Retail (Incl. GST)</th>
-                <th className="px-4 py-3 text-right">Commission</th>
-                <th className="px-4 py-3 text-right">Wholesale Net</th>
+                <th className="px-4 py-3 text-right">
+                  Customer Fare (5% Off + GST)
+                </th>
+                <th className="px-4 py-3 text-right">
+                  Fixed Route Split (No Hold)
+                </th>
+                <th className="px-4 py-3 text-right">Net Operator Share</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-base">
@@ -83,4 +94,3 @@ export default async function BrokerRatesPage() {
     </div>
   );
 }
-

@@ -94,8 +94,8 @@ export function HeroYatraAnimation({
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-8 pb-3 text-center sm:pt-10">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B83214]">
             {locale === "mr"
-              ? "मुंबई · पुणे · नाशिक — अष्टविनायक यात्रा"
-              : "Mumbai · Pune · Nashik — Ashtavinayak Yatra"}
+              ? "मुंबई येथून — अष्टविनायक दर्शन यात्रा"
+              : "From Mumbai — Complete 8-Temple Ashtavinayak Yatra"}
           </p>
 
           <h1 className="mx-auto mt-2.5 max-w-3xl font-serif text-3xl font-bold leading-tight tracking-tight text-[#1C1917] sm:text-5xl">
@@ -436,13 +436,14 @@ export function HeroYatraAnimation({
         </div>
       </div>
 
-      {/* Floating unclipped search card overlapping bottom edge of hero banner */}
-      <div
-        id="quick-booking"
-        className="relative z-30 mx-auto -mt-8 max-w-[1160px] px-4 sm:-mt-10"
-      >
-        {children}
-      </div>
+      {children ? (
+        <div
+          id="quick-booking"
+          className="relative z-30 mx-auto -mt-8 max-w-[1160px] px-4 sm:-mt-10"
+        >
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -1,9 +1,10 @@
 import { BrokerPendingStatus } from "@/components/broker/broker-pending-status";
 import { LedgerTable } from "@/components/broker/ledger-table";
+import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import { requireBrokerPage } from "@/lib/auth/guards";
 import { getBrokerDashboardData } from "@/lib/broker/queries";
-import { formatCommissionPctFromBps, formatInrFromPaise } from "@/lib/money";
+import { formatInrFromPaise } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -26,8 +27,12 @@ export default async function BrokerDashboardPage() {
 
   const kpis = [
     {
-      label: "Prepaid Wallet",
-      value: formatInrFromPaise(broker.walletBalancePaise),
+      label: "Fixed Commission",
+      value: `${formatInrFromPaise(SITE_CONFIG.bookingRules.fixedBrokerCommissionPaise)} / booking`,
+    },
+    {
+      label: "Razorpay Route",
+      value: broker.razorpayAccountId ? "Instant Split" : "Setup Pending",
     },
     {
       label: "Commission This Month",
@@ -37,10 +42,6 @@ export default async function BrokerDashboardPage() {
       label: "Confirmed Bookings",
       value: String(data.confirmedBookingsCount),
     },
-    {
-      label: "Assigned Rate",
-      value: formatCommissionPctFromBps(data.effectiveRateBps),
-    },
   ];
 
   return (
@@ -48,7 +49,12 @@ export default async function BrokerDashboardPage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">Broker Dashboard</h1>
         <p className="text-sm text-muted-foreground">
-          Commission earned, net payable balance, and recent ledger entries.
+          Share your 5-character code{" "}
+          <span className="font-mono font-bold text-foreground">
+            {broker.referralCode}
+          </span>{" "}
+          or book directly for customers — fixed ₹500 commission settles
+          immediately via Razorpay Route with no settlement hold.
         </p>
       </div>
 
@@ -70,11 +76,10 @@ export default async function BrokerDashboardPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-foreground">
-          Recent Commission Ledger
+          Recent Commission & Route Settlements
         </h2>
         <LedgerTable rows={data.recentLedger} />
       </section>
     </div>
   );
 }
-

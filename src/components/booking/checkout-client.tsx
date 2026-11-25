@@ -452,7 +452,8 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                 <Input
                   id="referral-code-input"
                   {...form.register("referralCode")}
-                  placeholder="AJK-SHARMA01"
+                  placeholder="A7K2M (5-char Broker Code)"
+                  maxLength={12}
                   className="uppercase tabular-nums"
                 />
                 <Button

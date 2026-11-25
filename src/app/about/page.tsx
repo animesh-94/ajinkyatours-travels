@@ -49,16 +49,16 @@ export default function AboutPage() {
 
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
-              href="/"
+              href="/#mumbai-packages"
               className="inline-flex min-h-[44px] items-center rounded-sm bg-primary px-5 text-sm font-semibold text-primary-foreground no-underline hover:bg-saffron-hover"
             >
-              View Yatra Departures
+              View Mumbai Yatra Packages
             </Link>
             <Link
-              href="/track"
+              href="/contact"
               className="inline-flex min-h-[44px] items-center rounded-sm border border-border bg-surface px-5 text-sm font-semibold text-foreground no-underline hover:bg-surface-raised"
             >
-              Track or Cancel Booking
+              Contact Operations Desk
             </Link>
           </div>
         </div>

@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Compass, Lock, MapPin, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Lock, MapPin, Percent, ShieldCheck, X } from "lucide-react";
 import { holdSeatsAction } from "@/actions/booking";
 import { useLocale } from "@/components/layout/locale-provider";
 import { SeatMap } from "@/components/shared/seat-map";
@@ -156,17 +155,14 @@ export function TripSeatPicker({
               </span>
             </div>
 
-            <Link
-              href="/routes"
-              className="btn-tactile inline-flex items-center gap-1.5 rounded-md border border-[#EAD9C4] bg-[#FFF8F0] px-3 py-1.5 text-xs font-semibold text-[#B83214] no-underline hover:bg-[#FFF2E6]"
-            >
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
+              <Percent className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 {locale === "mr"
-                  ? "८ मंदिरांचा मार्ग पहा"
-                  : "8-Temple Route & Map"}
+                  ? "५% थेट सवलत लागू"
+                  : "5% Instant Discount Applied"}
               </span>
-            </Link>
+            </span>
           </div>
 
           <SeatMap

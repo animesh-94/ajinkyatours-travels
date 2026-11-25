@@ -23,36 +23,32 @@ export function SiteFooter() {
   const isMr = locale === "mr";
   const brand = isMr ? SITE_CONFIG.brandNameMr : SITE_CONFIG.brandName;
   const description = isMr
-    ? "मुंबई, पुणे आणि नाशिक येथून अष्टविनायक यात्रा बस व खाजगी कार सेवा. निश्चित वेळापत्रक व पारदर्शक दर."
-    : "Ashtavinayak Yatra luxury coaches and private car packages from Mumbai, Pune, and Nashik. Fixed timings, GST-inclusive fares.";
+    ? "मुंबई येथून अष्टविनायक यात्रा बस व खाजगी कार पॅकेज सेवा. निश्चित वेळापत्रक, ५% थेट सवलत व पारदर्शक दर."
+    : "Dedicated Ashtavinayak Yatra luxury coaches and private family car packages departing from Mumbai. Fixed timings, 5% instant discount, and GST-inclusive fares.";
 
   const columns: DuneHaulColumn[] = [
     {
-      title: isMr ? "प्रस्थान" : "Departures",
+      title: isMr ? "मुंबई पॅकेजेस" : "Mumbai Packages",
       links: [
         {
-          label: isMr ? "मुंबई प्रस्थान" : "Mumbai Departures",
-          href: "/search?city=MUMBAI",
+          label: isMr ? "अष्टविनायक बस (2N/3D)" : "Ashtavinayak Bus (2N/3D)",
+          href: "/packages/ashtavinayak-bus-2n3d",
         },
         {
-          label: isMr ? "पुणे प्रस्थान" : "Pune Departures",
-          href: "/search?city=PUNE",
+          label: isMr ? "शास्त्रोक्त बस यात्रा (2N/3D)" : "Shastrokta Bus (2N/3D)",
+          href: "/packages/shastrokta-bus-2n3d",
         },
         {
-          label: isMr ? "नाशिक प्रस्थान" : "Nashik Departures",
-          href: "/search?city=NASHIK",
+          label: isMr ? "अष्टविनायक बस (1N/2D)" : "Ashtavinayak Bus (1N/2D)",
+          href: "/packages/ashtavinayak-bus-1n2d",
         },
         {
-          label: isMr ? "लक्झरी बस सेवा" : "Luxury Coaches",
-          href: "/search?vehicleType=LUXURY_BUS",
+          label: isMr ? "खाजगी कार पॅकेज" : "Ashtavinayak By Car",
+          href: "/packages/ashtavinayak-car",
         },
         {
-          label: isMr ? "खाजगी कार पॅकेज" : "Private Cars",
-          href: "/search?vehicleType=PRIVATE_CAR",
-        },
-        {
-          label: isMr ? "सर्व वेळापत्रक" : "View all",
-          href: "/search?city=PUNE",
+          label: isMr ? "सर्व मुंबई पॅकेजेस" : "View all packages",
+          href: "/#mumbai-packages",
           arrow: true,
         },
       ],
@@ -60,11 +56,6 @@ export function SiteFooter() {
     {
       title: isMr ? "प्रवासी मदत" : "Support",
       links: [
-        { label: messages.nav.trackBooking, href: "/track" },
-        {
-          label: isMr ? "तिकीट रद्द व परतावा" : "Cancellations & Refunds",
-          href: "/track",
-        },
         {
           label: `${messages.footer.helpline}: ${SITE_CONFIG.supportPhone}`,
           href: `tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`,
@@ -74,12 +65,12 @@ export function SiteFooter() {
           href: `tel:${SITE_CONFIG.emergencyPhone.replace(/\s+/g, "")}`,
         },
         {
-          label: isMr ? "अष्टविनायक यात्रा मार्ग" : "8-Temple Route & Map",
-          href: "/routes",
+          label: isMr ? "आमच्याबद्दल" : "About Us",
+          href: "/about",
         },
         {
-          label: isMr ? "पिकअप व मंदिर थांबे" : "Boarding Points",
-          href: "/routes#boarding-points",
+          label: isMr ? "संपर्क साधा" : "Contact Us",
+          href: "/contact",
         },
       ],
     },
@@ -96,10 +87,6 @@ export function SiteFooter() {
           href: "/login",
         },
         {
-          label: isMr ? "स्वारगेट कार्यालय, पुणे" : "Swargate Office, Pune",
-          href: "/contact",
-        },
-        {
           label: `GSTIN: ${SITE_CONFIG.gstNumber}`,
           href: "/contact",
         },
@@ -108,9 +95,9 @@ export function SiteFooter() {
   ];
 
   const bottomLinks: DuneHaulLink[] = [
-    { label: isMr ? "तिकीट तपासा" : "Track PNR", href: "/track" },
+    { label: isMr ? "पॅकेजेस" : "Packages", href: "/#mumbai-packages" },
     { label: messages.nav.brokerPortal, href: "/broker" },
-    { label: `IST (${SITE_CONFIG.timezone})`, href: "/search?city=PUNE" },
+    { label: isMr ? "संपर्क" : "Contact", href: "/contact" },
   ];
 
   const year = new Date().getFullYear();
@@ -124,7 +111,7 @@ export function SiteFooter() {
       bottomLinks={bottomLinks}
       preset="auto"
       honk={isMr ? "शुभ यात्रा!" : "SHUBH YATRA!"}
-      copyright={`© ${year} ${SITE_CONFIG.legalEntityName} All rights reserved.`}
+      copyright={`© ${year} ${SITE_CONFIG.legalEntityName}`}
     />
   );
 }

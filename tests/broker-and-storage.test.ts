@@ -4,24 +4,32 @@ import { describe, expect, it } from "vitest";
 import {
   computeBrokerCommission,
   computeBrokerWalletPayable,
+  generateBrokerCode5Char,
   resolveEffectiveCommissionBps,
 } from "@/lib/broker/commission";
 import { validateKycFile } from "@/lib/storage/file-storage";
 import { LocalFileStorage } from "@/lib/storage/local-storage";
 import { sanitizeStorageKey } from "@/lib/storage/supabase-storage";
+import {
+  provisionBrokerRouteAccountSchema,
+  updateBrokerRouteAccountSchema,
+} from "@/lib/validation/admin";
 import { brokerRegisterFieldsSchema } from "@/lib/validation/broker";
 
 describe("Phase 3 broker commission & KYC storage", () => {
-  it("computes integer-paise commission and wholesale net from override or default", () => {
+  it("computes fixed Rs. 500 commission, wallet payable, and 5-char broker code", () => {
     expect(resolveEffectiveCommissionBps(null, 800)).toBe(800);
     expect(resolveEffectiveCommissionBps(1000, 800)).toBe(1000);
 
-    const calc = computeBrokerCommission(300000, 800); // Rs 3,000 * 8% = Rs 240
-    expect(calc.commissionPaise).toBe(24000);
-    expect(calc.wholesaleNetPaise).toBe(276000);
+    const code = generateBrokerCode5Char();
+    expect(code).toMatch(/^[A-Z0-9]{5}$/);
 
-    // Retail total Rs 3,150 (3000 + 5% GST 150) - commission Rs 240 = Rs 2,910 wallet debit
-    expect(computeBrokerWalletPayable(315000, calc.commissionPaise)).toBe(291000);
+    const calc = computeBrokerCommission(300000, 800); // Fixed Rs 500 (50000 paise)
+    expect(calc.commissionPaise).toBe(50000);
+    expect(calc.wholesaleNetPaise).toBe(250000);
+
+    // Retail total Rs 3,150 - fixed commission Rs 500 = Rs 2,650 wallet debit
+    expect(computeBrokerWalletPayable(315000, calc.commissionPaise)).toBe(265000);
   });
 
   it("validates GSTIN, PAN, and agency details with Zod", () => {
@@ -88,6 +96,39 @@ describe("Phase 3 broker commission & KYC storage", () => {
     expect(sanitizeStorageKey("broker-1/pan card.pdf")).toBe(
       "broker-1/pan%20card.pdf",
     );
+  });
+
+  it("validates Razorpay Route linked account IDs and IFSC codes", () => {
+    const validLink = updateBrokerRouteAccountSchema.safeParse({
+      brokerId: "11111111-1111-4111-8111-111111111111",
+      razorpayAccountId: "acc_N9x8K2pL4mQ1wR",
+      bankAccountHolder: "Sahyadri Yatra Services",
+      bankAccountNumber: "50100234567890",
+      bankIfsc: "HDFC0001234",
+    });
+    expect(validLink.success).toBe(true);
+
+    const invalidPrefix = updateBrokerRouteAccountSchema.safeParse({
+      brokerId: "11111111-1111-4111-8111-111111111111",
+      razorpayAccountId: "cust_1234567890",
+    });
+    expect(invalidPrefix.success).toBe(false);
+
+    const validProvision = provisionBrokerRouteAccountSchema.safeParse({
+      brokerId: "11111111-1111-4111-8111-111111111111",
+      bankAccountHolder: "Sahyadri Yatra Services",
+      bankAccountNumber: "50100234567890",
+      bankIfsc: "SBIN0004321",
+    });
+    expect(validProvision.success).toBe(true);
+
+    const badIfsc = provisionBrokerRouteAccountSchema.safeParse({
+      brokerId: "11111111-1111-4111-8111-111111111111",
+      bankAccountHolder: "Sahyadri Yatra Services",
+      bankAccountNumber: "50100234567890",
+      bankIfsc: "INVALID",
+    });
+    expect(badIfsc.success).toBe(false);
   });
 });
 

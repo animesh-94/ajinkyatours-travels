@@ -4,22 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
-import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 interface BrokerShellProps {
   agencyName: string;
   referralCode: string;
-  walletBalancePaise: number;
+  razorpayAccountId: string | null;
   children: React.ReactNode;
 }
 
 const NAV_ITEMS = [
   { href: "/broker", label: "Dashboard" },
   { href: "/broker/book", label: "Book for customer" },
-  { href: "/broker/wallet", label: "Prepaid Wallet" },
   { href: "/broker/bookings", label: "Bookings" },
-  { href: "/broker/ledger", label: "Ledger" },
+  { href: "/broker/ledger", label: "Settlement Ledger" },
   { href: "/broker/rates", label: "Rates" },
   { href: "/broker/profile", label: "Profile" },
 ];
@@ -27,7 +25,7 @@ const NAV_ITEMS = [
 export function BrokerShell({
   agencyName,
   referralCode,
-  walletBalancePaise,
+  razorpayAccountId,
   children,
 }: BrokerShellProps) {
   const pathname = usePathname();
@@ -44,21 +42,36 @@ export function BrokerShell({
               <p className="mt-0.5 text-base font-bold text-foreground">
                 {agencyName}
               </p>
-              <p className="mt-1 font-mono text-xs tabular-nums text-saffron-text">
+              <p className="mt-1 font-mono text-xs font-semibold tabular-nums text-saffron-text">
                 Code: {referralCode}
               </p>
               <Link
-                href="/broker/wallet"
-                className="mt-2.5 flex items-center justify-between rounded-sm border border-border bg-surface-raised px-2.5 py-2 text-xs no-underline transition-colors hover:border-foreground/30"
+                href="/broker/profile"
+                className="mt-2.5 flex flex-col gap-0.5 rounded-sm border border-border bg-surface-raised px-2.5 py-2 text-xs no-underline transition-colors hover:border-foreground/30"
               >
-                <span className="font-medium text-muted-foreground">Wallet</span>
-                <span className="font-mono font-bold tabular-nums text-foreground">
-                  {formatInrFromPaise(walletBalancePaise)}
+                <span className="flex items-center justify-between font-medium text-muted-foreground">
+                  <span>Razorpay Route</span>
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      razorpayAccountId ? "text-success" : "text-amber-700",
+                    )}
+                  >
+                    {razorpayAccountId ? "Active" : "Pending"}
+                  </span>
+                </span>
+                <span className="truncate font-mono text-[11px] tabular-nums text-foreground">
+                  {razorpayAccountId
+                    ? `${razorpayAccountId} · ₹500 Instant`
+                    : "Ask Admin to link acc_ ID"}
                 </span>
               </Link>
             </div>
 
-            <nav aria-label="Broker portal" className="flex flex-wrap gap-1 lg:flex-col">
+            <nav
+              aria-label="Broker portal"
+              className="flex flex-wrap gap-1 lg:flex-col"
+            >
               {NAV_ITEMS.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -92,4 +105,3 @@ export function BrokerShell({
     </div>
   );
 }
-

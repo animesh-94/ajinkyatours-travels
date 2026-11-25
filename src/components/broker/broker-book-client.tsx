@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
-  brokerBookWithWalletAction,
   brokerConfirmPaymentAction,
   brokerGetTripSeatsAction,
   brokerHoldSeatsAction,
@@ -24,7 +22,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Input } from "@/components/ui/input";
 import { SITE_CONFIG } from "@/config/site";
 import type { TripDetailData } from "@/lib/booking/queries";
-import { formatCommissionPctFromBps, formatInrFromPaise } from "@/lib/money";
+import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/time";
 import {
   checkoutFormSchema,
@@ -84,12 +82,12 @@ interface HeldBrokerSummary {
 
 export function BrokerBookClient({
   initialTrips,
-  effectiveRateBps,
-  walletBalancePaise,
+  effectiveRateBps: _effectiveRateBps,
+  razorpayAccountId,
 }: {
   initialTrips: TripCardItem[];
   effectiveRateBps: number;
-  walletBalancePaise: number;
+  razorpayAccountId: string | null;
 }) {
   const router = useRouter();
   const [trips, setTrips] = React.useState<TripCardItem[]>(initialTrips);
@@ -103,7 +101,7 @@ export function BrokerBookClient({
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [pendingValues, setPendingValues] =
     React.useState<CheckoutFormInput | null>(null);
-  const [walletBusy, setWalletBusy] = React.useState(false);
+  const [checkoutBusy, setCheckoutBusy] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -225,72 +223,58 @@ export function BrokerBookClient({
     setConfirmOpen(true);
   }
 
-  async function handleConfirmWithWallet() {
-    if (!pendingValues || !activeTrip || walletBusy) return;
+  async function handleConfirmAndPay() {
+    if (!pendingValues || !activeTrip || checkoutBusy) return;
     setErrorMsg(null);
-    setWalletBusy(true);
+    setCheckoutBusy(true);
     try {
-      const res = await brokerBookWithWalletAction(pendingValues);
-      if (!res.ok) {
+      const orderRes = await brokerInitiateCheckoutAction(pendingValues);
+      if (!orderRes.ok) {
         setConfirmOpen(false);
-        setErrorMsg(res.message);
+        setErrorMsg(orderRes.message);
         return;
       }
-      router.push(
-        `/ticket/${res.pnr}?phone=${encodeURIComponent(res.phone)}`,
-      );
+
+      const loaded = await loadRazorpay();
+      const win = window as WindowWithRazorpay;
+      if (!loaded || !win.Razorpay) {
+        setConfirmOpen(false);
+        setErrorMsg("Could not load Razorpay checkout script.");
+        return;
+      }
+
+      const rzp = new win.Razorpay({
+        key: orderRes.publicKeyId,
+        amount: orderRes.amountPaise,
+        currency: "INR",
+        name: SITE_CONFIG.brandName,
+        description: `Broker Booking (${orderRes.pnr})`,
+        order_id: orderRes.orderId,
+        prefill: {
+          name: pendingValues.customerName,
+          email: pendingValues.customerEmail,
+          contact: pendingValues.customerPhone,
+        },
+        handler: async (paymentResponse) => {
+          const confirmRes = await brokerConfirmPaymentAction({
+            bookingId: orderRes.bookingId,
+            gatewayOrderId: paymentResponse.razorpay_order_id,
+            gatewayPaymentId: paymentResponse.razorpay_payment_id,
+            gatewaySignature: paymentResponse.razorpay_signature,
+          });
+          if (!confirmRes.ok) {
+            setErrorMsg(confirmRes.message);
+            return;
+          }
+          router.push(
+            `/ticket/${confirmRes.pnr}?phone=${encodeURIComponent(confirmRes.phone)}`,
+          );
+        },
+      });
+      rzp.open();
     } finally {
-      setWalletBusy(false);
+      setCheckoutBusy(false);
     }
-  }
-
-  async function handleConfirmAndPay() {
-    if (!pendingValues || !activeTrip) return;
-    setErrorMsg(null);
-    const orderRes = await brokerInitiateCheckoutAction(pendingValues);
-    if (!orderRes.ok) {
-      setConfirmOpen(false);
-      setErrorMsg(orderRes.message);
-      return;
-    }
-
-    const loaded = await loadRazorpay();
-    const win = window as WindowWithRazorpay;
-    if (!loaded || !win.Razorpay) {
-      setConfirmOpen(false);
-      setErrorMsg("Could not load Razorpay checkout script.");
-      return;
-    }
-
-    const rzp = new win.Razorpay({
-      key: orderRes.publicKeyId,
-      amount: orderRes.amountPaise,
-      currency: "INR",
-      name: SITE_CONFIG.brandName,
-      description: `Broker Booking (${orderRes.pnr})`,
-      order_id: orderRes.orderId,
-      prefill: {
-        name: pendingValues.customerName,
-        email: pendingValues.customerEmail,
-        contact: pendingValues.customerPhone,
-      },
-      handler: async (paymentResponse) => {
-        const confirmRes = await brokerConfirmPaymentAction({
-          bookingId: orderRes.bookingId,
-          gatewayOrderId: paymentResponse.razorpay_order_id,
-          gatewayPaymentId: paymentResponse.razorpay_payment_id,
-          gatewaySignature: paymentResponse.razorpay_signature,
-        });
-        if (!confirmRes.ok) {
-          setErrorMsg(confirmRes.message);
-          return;
-        }
-        router.push(
-          `/ticket/${confirmRes.pnr}?phone=${encodeURIComponent(confirmRes.phone)}`,
-        );
-      },
-    });
-    rzp.open();
   }
 
   return (
@@ -301,11 +285,13 @@ export function BrokerBookClient({
             Book for Customer
           </h1>
           <p className="text-sm text-muted-foreground">
-            Your active commission rate:{" "}
+            Fixed broker commission:{" "}
             <span className="font-semibold tabular-nums text-foreground">
-              {formatCommissionPctFromBps(effectiveRateBps)}
+              {formatInrFromPaise(
+                SITE_CONFIG.bookingRules.fixedBrokerCommissionPaise,
+              )}
             </span>{" "}
-            on pre-GST fare.
+            per booking · 5% instant discount applied on every transaction.
           </p>
         </div>
         {activeTrip ? (
@@ -329,7 +315,7 @@ export function BrokerBookClient({
         <>
           <SearchBar
             initialValues={{
-              city: "PUNE",
+              city: "MUMBAI",
               date: "",
               vehicleType: "ALL",
               acType: "ALL",
@@ -541,38 +527,23 @@ export function BrokerBookClient({
       <Drawer
         open={confirmOpen && heldSummary !== null}
         onClose={() => setConfirmOpen(false)}
-        title="Commission & Booking Confirmation"
-        subtitle="Deduct wholesale fare from your wallet or pay full total via Razorpay"
+        title="Razorpay Route Booking Confirmation"
+        subtitle="Instant ₹500 broker commission split on payment capture (no settlement hold)"
         footer={
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={() => setConfirmOpen(false)}>
               Cancel
             </Button>
             <Button
-              variant="secondary"
               onClick={handleConfirmAndPay}
-              disabled={walletBusy}
+              disabled={checkoutBusy}
               className="tabular-nums"
             >
-              Pay Razorpay{" "}
-              {heldSummary
-                ? formatInrFromPaise(heldSummary.quotedTotalPaise)
-                : ""}
-            </Button>
-            <Button
-              onClick={handleConfirmWithWallet}
-              disabled={
-                walletBusy ||
-                !heldSummary ||
-                heldSummary.walletBalancePaise < heldSummary.walletDebitPaise
-              }
-              className="tabular-nums"
-            >
-              {walletBusy
-                ? "Confirming..."
-                : `Pay via Wallet ${
+              {checkoutBusy
+                ? "Opening Razorpay..."
+                : `Pay via Razorpay ${
                     heldSummary
-                      ? formatInrFromPaise(heldSummary.walletDebitPaise)
+                      ? formatInrFromPaise(heldSummary.quotedTotalPaise)
                       : ""
                   }`}
             </Button>
@@ -583,7 +554,9 @@ export function BrokerBookClient({
           <div className="space-y-4 text-base">
             <div className="space-y-2 rounded-sm border border-border bg-surface-raised p-4">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Retail Subtotal</span>
+                <span className="text-text-secondary">
+                  Discounted Subtotal (5% Off)
+                </span>
                 <span className="font-semibold tabular-nums text-foreground">
                   {formatInrFromPaise(heldSummary.quotedSubtotalPaise)}
                 </span>
@@ -604,57 +577,35 @@ export function BrokerBookClient({
 
             <div className="space-y-2 rounded-sm border border-accent-gold/60 bg-surface p-4">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Assigned Rate</span>
+                <span className="text-text-secondary">Commission Structure</span>
                 <span className="font-semibold tabular-nums text-foreground">
-                  {formatCommissionPctFromBps(heldSummary.effectiveRateBps)}
+                  Fixed ₹500 / Booking
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Instant Margin (Commission)</span>
+                <span className="text-text-secondary">
+                  Instant Route Split (No Hold)
+                </span>
                 <span className="font-bold tabular-nums text-success">
                   {formatInrFromPaise(heldSummary.commissionPaise)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-border pt-2">
-                <span className="text-text-secondary">Net Wallet Deduction</span>
-                <span className="font-bold tabular-nums text-foreground">
-                  {formatInrFromPaise(heldSummary.walletDebitPaise)}
+              <div className="flex justify-between border-t border-border pt-2 text-xs">
+                <span className="text-muted-foreground">
+                  Razorpay Linked Account
                 </span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Your Available Wallet</span>
-                <span
-                  className={
-                    heldSummary.walletBalancePaise >=
-                    heldSummary.walletDebitPaise
-                      ? "font-mono font-semibold text-success"
-                      : "font-mono font-semibold text-danger"
-                  }
-                >
-                  {formatInrFromPaise(
-                    heldSummary.walletBalancePaise || walletBalancePaise,
-                  )}
+                <span className="font-mono font-semibold text-foreground">
+                  {razorpayAccountId ?? "Pending Admin Link"}
                 </span>
               </div>
             </div>
 
-            {heldSummary.walletBalancePaise < heldSummary.walletDebitPaise ? (
+            {!razorpayAccountId ? (
               <div className="rounded-sm border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-                Wallet balance is short by{" "}
-                <strong>
-                  {formatInrFromPaise(
-                    heldSummary.walletDebitPaise -
-                      heldSummary.walletBalancePaise,
-                  )}
-                </strong>
-                .{" "}
-                <Link
-                  href="/broker/wallet"
-                  className="font-semibold underline"
-                >
-                  Top up wallet
-                </Link>{" "}
-                or complete this booking using Razorpay below.
+                Your Razorpay Route Linked Account ID (<code>acc_...</code>) is
+                not linked yet. You can still book right now — your ₹500
+                commission will be logged in your Settlement Ledger until Admin
+                links your Route account.
               </div>
             ) : null}
           </div>

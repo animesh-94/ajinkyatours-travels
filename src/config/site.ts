@@ -16,6 +16,8 @@ export const SITE_CONFIG = {
     maxSeatsPerBooking: 6,
     holdDurationSeconds: 420,
     gstRateBps: 500,
+    universalDiscountBps: 500,
+    fixedBrokerCommissionPaise: 50000,
     defaultBrokerCommissionBps: 800,
     maxSurgeMultiplierBps: 15000,
     lowInventoryThresholdPct: 10,

@@ -54,6 +54,10 @@ export const brokers = pgTable(
     rejectionReason: text("rejection_reason"),
     commissionRateBps: integer("commission_rate_bps"),
     walletBalancePaise: integer("wallet_balance_paise").notNull().default(0),
+    razorpayAccountId: text("razorpay_account_id"),
+    bankAccountHolder: text("bank_account_holder"),
+    bankAccountNumber: text("bank_account_number"),
+    bankIfsc: text("bank_ifsc"),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: uuid("approved_by").references(() => users.id, {
       onDelete: "set null",
@@ -68,6 +72,9 @@ export const brokers = pgTable(
   (t) => [
     uniqueIndex("brokers_user_id_uidx").on(t.userId),
     uniqueIndex("brokers_referral_code_uidx").on(t.referralCode),
+    uniqueIndex("brokers_razorpay_account_id_uidx")
+      .on(t.razorpayAccountId)
+      .where(sql`${t.razorpayAccountId} IS NOT NULL`),
     index("brokers_status_idx").on(t.status),
     index("brokers_agency_name_idx").on(t.agencyName),
     check(

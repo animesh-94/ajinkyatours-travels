@@ -10,19 +10,14 @@ import {
   users,
 } from "@/db/schema";
 import { enqueueNotification } from "@/lib/notifications/outbox";
+import { generateBrokerCode5Char } from "@/lib/broker/commission";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { validateKycFile } from "@/lib/storage/file-storage";
 import { getFileStorage } from "@/lib/storage/local-storage";
 import { brokerRegisterFieldsSchema } from "@/lib/validation/broker";
 
-function generateReferralCode(agencyName: string): string {
-  const prefix = agencyName
-    .replace(/[^A-Za-z0-9]/g, "")
-    .toUpperCase()
-    .slice(0, 5)
-    .padEnd(3, "X");
-  const suffix = crypto.randomBytes(2).toString("hex").toUpperCase();
-  return `AJK-${prefix}${suffix}`;
+function generateReferralCode(): string {
+  return generateBrokerCode5Char();
 }
 
 export async function POST(request: NextRequest) {
@@ -158,7 +153,7 @@ export async function POST(request: NextRequest) {
     }
 
     const passwordHash = await bcrypt.hash(parsedFields.data.password, 12);
-    const referralCode = generateReferralCode(parsedFields.data.agencyName);
+    const referralCode = generateReferralCode();
 
     await db.transaction(async (tx) => {
       const insertedUsers = await tx

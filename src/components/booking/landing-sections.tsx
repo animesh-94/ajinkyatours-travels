@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Compass, PhoneCall, Ticket } from "lucide-react";
+import { ArrowRight, PhoneCall } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import type { Locale } from "@/i18n";
 import { AboutCurvedCarousel } from "./about-curved-carousel";
@@ -13,7 +13,7 @@ const STATS_EN = [
   {
     value: "48,500+",
     label: "Pilgrims Served",
-    note: "Mumbai, Pune & Nashik batches",
+    note: "Weekly Mumbai AC batches",
   },
   {
     value: "1,420+",
@@ -21,9 +21,9 @@ const STATS_EN = [
     note: "Scheduled 8-temple departures",
   },
   {
-    value: "8 Temples",
-    label: "Complete Circuit",
-    note: "Morgaon to Pali in fixed hours",
+    value: "5% OFF",
+    label: "Every Booking",
+    note: "Applied automatically online",
   },
   {
     value: "99.2%",
@@ -36,7 +36,7 @@ const STATS_MR = [
   {
     value: "४८,५००+",
     label: "भाविकांना सेवा",
-    note: "मुंबई, पुणे व नाशिक येथून प्रस्थान",
+    note: "मुंबईतून साप्ताहिक प्रस्थान",
   },
   {
     value: "१,४२०+",
@@ -44,9 +44,9 @@ const STATS_MR = [
     note: "नियमित ८ मंदिर दर्शन फेऱ्या",
   },
   {
-    value: "८ मंदिरे",
-    label: "संपूर्ण दर्शन मार्ग",
-    note: "मोरगाव ते पाली निश्चित वेळेनुसार",
+    value: "५% सवलत",
+    label: "प्रत्येक बुकिंगवर",
+    note: "ऑनलाइन व्यवहारावर थेट लागू",
   },
   {
     value: "९९.२%",
@@ -161,45 +161,25 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
               </h2>
               <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
                 {locale === "mr"
-                  ? "मुंबई, पुणे किंवा नाशिक येथून उपलब्ध लक्झरी बस किंवा खाजगी कार तपासा."
-                  : "Compare live coaches and family cars across Mumbai, Pune, and Nashik or check an existing PNR anytime."}
+                  ? "मुंबईतून सुटणाऱ्या लक्झरी बस किंवा खाजगी कार पॅकेजेस तपासा आणि ५% सवलतीसह जागा बुक करा."
+                  : "Compare our Mumbai luxury AC coaches and private family car packages and enjoy an automatic 5% discount on every booking."}
               </p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col lg:items-end xl:flex-row xl:items-center">
               <Link
-                href="/search?city=PUNE"
+                href="/#mumbai-packages"
                 className="btn-shimmer group/cta inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#E84C1C] px-6 text-sm font-bold text-white no-underline shadow-xs hover:bg-[#CC3810] hover:shadow-[0_12px_28px_-8px_rgba(232,76,28,0.5)]"
               >
                 <span>
                   {locale === "mr"
-                    ? "उपलब्ध बस व कार पहा"
-                    : "Explore Buses & Cars"}
+                    ? "मुंबई पॅकेजेस पहा"
+                    : "Explore Mumbai Packages"}
                 </span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
                   aria-hidden="true"
                 />
-              </Link>
-
-              <Link
-                href="/routes"
-                className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 text-sm font-semibold text-white no-underline hover:border-white/35 hover:bg-white/10"
-              >
-                <Compass className="h-4 w-4 text-[#FF9933]" aria-hidden="true" />
-                <span>
-                  {locale === "mr" ? "यात्रा मार्ग पहा" : "8-Temple Route"}
-                </span>
-              </Link>
-
-              <Link
-                href="/track"
-                className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 text-sm font-semibold text-white no-underline hover:border-white/35 hover:bg-white/10"
-              >
-                <Ticket className="h-4 w-4 text-[#FFD23F]" aria-hidden="true" />
-                <span>
-                  {locale === "mr" ? "पीएनआर तपासा" : "Track / Cancel PNR"}
-                </span>
               </Link>
 
               <a
