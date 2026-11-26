@@ -344,3 +344,12 @@
 .ajk-seatchart-host .sc-seat.sc-seat-available.ajk-sc-dimmed {
   opacity: 0.28;
 }
+
+.ajk-seatchart-host .sc-seat.sc-seat-disabled {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: transparent;
+  pointer-events: none;
+  width: 34px;
+}

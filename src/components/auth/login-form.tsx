@@ -132,12 +132,12 @@ export function LoginForm({
 
         {showResetHelp ? (
           <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-600">
-            For credential reset, contact Pune Swargate dispatch at{" "}
+            For credential reset, contact Ajinkya Tours Dadar office at{" "}
             <a
-              href="tel:+912024457890"
+              href="tel:+918976777755"
               className="font-medium text-zinc-900 underline underline-offset-4"
             >
-              +91 20 2445 7890
+              +91 89767 77755
             </a>{" "}
             or{" "}
             <a

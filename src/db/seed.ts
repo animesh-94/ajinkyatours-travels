@@ -1,6 +1,7 @@
 import { hash } from "bcryptjs";
 import { and, eq, gte } from "drizzle-orm";
 import { SITE_CONFIG } from "@/config/site";
+import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 import { getDb, getPool, type Database } from "./index";
 import {
   brokers,
@@ -16,63 +17,7 @@ import {
 import type { SeatLayoutCell, VehicleSeatLayout } from "./types";
 
 function buildBusSeaterLayout(): VehicleSeatLayout {
-  const seats: SeatLayoutCell[] = [];
-  let num = 1;
-  for (let row = 0; row < 10; row++) {
-    for (let col = 0; col < 4; col++) {
-      seats.push({
-        seatNumber: `S${num}`,
-        deck: "LOWER",
-        seatType: "SEATER",
-        rowIndex: row,
-        colIndex: col,
-        isLadiesOnly: row === 0 && col < 2,
-        fareDeltaPaise: row <= 1 ? 10000 : 0,
-      });
-      num += 1;
-    }
-  }
-  return {
-    rows: 10,
-    cols: 4,
-    hasUpperDeck: false,
-    aisleAfterCol: 1,
-    seats,
-  };
-}
-
-function buildBusSleeperLayout(): VehicleSeatLayout {
-  const seats: SeatLayoutCell[] = [];
-  for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 3; col++) {
-      const idx = row * 3 + col + 1;
-      seats.push({
-        seatNumber: `L${idx}`,
-        deck: "LOWER",
-        seatType: "SLEEPER",
-        rowIndex: row,
-        colIndex: col,
-        isLadiesOnly: row === 0 && col === 0,
-        fareDeltaPaise: 20000,
-      });
-      seats.push({
-        seatNumber: `U${idx}`,
-        deck: "UPPER",
-        seatType: "SLEEPER",
-        rowIndex: row,
-        colIndex: col,
-        isLadiesOnly: false,
-        fareDeltaPaise: 0,
-      });
-    }
-  }
-  return {
-    rows: 5,
-    cols: 3,
-    hasUpperDeck: true,
-    aisleAfterCol: 0,
-    seats,
-  };
+  return buildOfficial49SeatBusLayout();
 }
 
 function buildPrivateCarLayout(seatCount: 4 | 6): VehicleSeatLayout {
@@ -161,6 +106,49 @@ const TEMPLE_STOPS_TEMPLATE = [
     templeNameEn: "Ballaleshwar (Pali)",
     templeNameMr: "बल्लाळेश्वर (पाली)",
     offsetMinutes: 2160,
+  },
+];
+
+const PANDHARPUR_TEMPLE_STOPS = [
+  {
+    cityName: "Solapur",
+    stopNameEn: "Solapur — Hotel Stay (1 Night)",
+    stopNameMr: "सोलापूर — हॉटेल निवास (१ रात्र)",
+    templeNameEn: "Solapur Stay",
+    templeNameMr: "सोलापूर मुक्काम",
+    offsetMinutes: 600,
+  },
+  {
+    cityName: "Akkalkot",
+    stopNameEn: "Akkalkot — Shri Swami Samarth Mandir",
+    stopNameMr: "अक्कलकोट — श्री स्वामी समर्थ मंदिर",
+    templeNameEn: "Shri Swami Samarth (Akkalkot)",
+    templeNameMr: "श्री स्वामी समर्थ (अक्कलकोट)",
+    offsetMinutes: 780,
+  },
+  {
+    cityName: "Gangapur",
+    stopNameEn: "Gangapur — Shri Dattatreya Nirgun Paduka",
+    stopNameMr: "गाणगापूर — श्री दत्तात्रेय निर्गुण पादुका",
+    templeNameEn: "Shri Dattatreya (Gangapur)",
+    templeNameMr: "श्री दत्तात्रेय (गाणगापूर)",
+    offsetMinutes: 1080,
+  },
+  {
+    cityName: "Tuljapur",
+    stopNameEn: "Tuljapur — Shri Tulja Bhavani Mandir",
+    stopNameMr: "तुळजापूर — श्री तुळजाभवानी मंदिर",
+    templeNameEn: "Tulja Bhavani (Tuljapur)",
+    templeNameMr: "तुळजाभवानी (तुळजापूर)",
+    offsetMinutes: 1980,
+  },
+  {
+    cityName: "Pandharpur",
+    stopNameEn: "Pandharpur — Shri Vitthal–Rukmini Mandir",
+    stopNameMr: "पंढरपूर — श्री विठ्ठल-रुक्मिणी मंदिर",
+    templeNameEn: "Shri Vitthal–Rukmini (Pandharpur)",
+    templeNameMr: "श्री विठ्ठल-रुक्मिणी (पंढरपूर)",
+    offsetMinutes: 2340,
   },
 ];
 
@@ -300,31 +288,38 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       .onConflictDoNothing();
   }
 
-  // 4. Routes & Ordered Route Stops
+  // 4. Routes & Ordered Route Stops (Two Official Mumbai Yatra Circuits)
   const routeDefs = [
     {
       code: "MUM-ASHTA-01",
       originCity: "MUMBAI" as const,
-      nameEn: "Mumbai — Complete Ashtavinayak Yatra",
-      nameMr: "मुंबई — संपूर्ण अष्टविनायक यात्रा",
+      nameEn: "Ashtavinayak – Jejuri – Prati Balaji (3 Days)",
+      nameMr: "अष्टविनायक – जेजुरी – प्रतिबालाजी (३ दिवस)",
       descriptionEn:
-        "3-Day guided Ashtavinayak circuit from Dadar & Thane covering all 8 Ganpati temples in sacred order.",
+        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (Borivali–Dadar & Dadar–Thane) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
       descriptionMr:
-        "दादर आणि ठाण्याहून सर्व ८ गणपती मंदिरांचे पारंपरिक क्रमाने दर्शन घडवणारी ३ दिवसांची यात्रा.",
-      durationHours: 54,
-      distanceKm: 710,
+        "दर शुक्रवारी मुंबईहून (बोरिवली–दादर व दादर–ठाणे) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
+      durationHours: 60,
+      distanceKm: 760,
+      templeStops: TEMPLE_STOPS_TEMPLATE,
       boarding: [
         {
           cityName: "Mumbai",
-          stopNameEn: "Dadar East — Pritam Hotel",
-          stopNameMr: "दादर पूर्व — प्रीतम हॉटेल",
+          stopNameEn: "Borivali East — National Park Gate (Borivali–Dadar)",
+          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क गेट",
           offsetMinutes: 0,
         },
         {
-          cityName: "Thane",
-          stopNameEn: "Thane — Teen Hath Naka",
-          stopNameMr: "ठाणे — तीन हात नाका",
+          cityName: "Mumbai",
+          stopNameEn: "Dadar — Giridhari Sadan / Dadar TT Circle",
+          stopNameMr: "दादर — गिरिधारी सदन / दादर टीटी सर्कल",
           offsetMinutes: 45,
+        },
+        {
+          cityName: "Thane",
+          stopNameEn: "Thane — Teen Hath Naka (Dadar–Thane)",
+          stopNameMr: "ठाणे — तीन हात नाका",
+          offsetMinutes: 85,
         },
       ],
       dropping: [
@@ -332,75 +327,72 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
           cityName: "Thane",
           stopNameEn: "Thane — Teen Hath Naka Drop",
           stopNameMr: "ठाणे — तीन हात नाका उतार",
-          offsetMinutes: 3120,
+          offsetMinutes: 3500,
         },
         {
           cityName: "Mumbai",
-          stopNameEn: "Dadar East — Swaminarayan Mandir Drop",
-          stopNameMr: "दादर पूर्व — स्वामीनारायण मंदिर उतार",
-          offsetMinutes: 3180,
+          stopNameEn: "Dadar — Dadar TT / Giridhari Sadan Drop",
+          stopNameMr: "दादर — दादर टीटी / गिरिधारी सदन उतार",
+          offsetMinutes: 3550,
+        },
+        {
+          cityName: "Mumbai",
+          stopNameEn: "Borivali East — National Park Drop",
+          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क उतार",
+          offsetMinutes: 3600,
         },
       ],
     },
     {
-      code: "PUN-ASHTA-01",
-      originCity: "PUNE" as const,
-      nameEn: "Pune — Ashtavinayak Parikrama",
-      nameMr: "पुणे — अष्टविनायक परिक्रमा",
+      code: "MUM-PANDH-01",
+      originCity: "MUMBAI" as const,
+      nameEn: "Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)",
+      nameMr: "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (३ दिवस)",
       descriptionEn:
-        "2-Day direct Pune departure covering all 8 Ashtavinayak temples with morning Morgaon aarti.",
+        "Monthly 3-Day 2x2 Push-Back AC Luxury Bus tour from Mumbai (Borivali–Dadar & Dadar–Thane) covering Solapur (1 Night stay), Akkalkot, Gangapur, Tuljapur & Pandharpur.",
       descriptionMr:
-        "स्वारगेट व वाकडहून निघणारी २ दिवसांची अष्टविनायक परिक्रमा यात्रा.",
-      durationHours: 42,
-      distanceKm: 560,
+        "दरमहा मुंबईहून (बोरिवली–दादर व दादर–ठाणे) सोलापूर मुक्कामासह अक्कलकोट, गाणगापूर, तुळजापूर व पंढरपूर दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा.",
+      durationHours: 60,
+      distanceKm: 980,
+      templeStops: PANDHARPUR_TEMPLE_STOPS,
       boarding: [
         {
-          cityName: "Pune",
-          stopNameEn: "Swargate — Sarasbaug Gate",
-          stopNameMr: "स्वारगेट — सारसबाग प्रवेशद्वार",
+          cityName: "Mumbai",
+          stopNameEn: "Borivali East — National Park Gate (Borivali to Dadar)",
+          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क गेट",
           offsetMinutes: 0,
         },
         {
-          cityName: "Pune",
-          stopNameEn: "Hadapsar — Gadital",
-          stopNameMr: "हडपसर — गाडीतळ",
-          offsetMinutes: 30,
+          cityName: "Mumbai",
+          stopNameEn: "Dadar — Giridhari Sadan / Dadar TT Circle",
+          stopNameMr: "दादर — गिरिधारी सदन / दादर टीटी सर्कल",
+          offsetMinutes: 45,
+        },
+        {
+          cityName: "Thane",
+          stopNameEn: "Thane — Teen Hath Naka (Dadar to Thane)",
+          stopNameMr: "ठाणे — तीन हात नाका",
+          offsetMinutes: 85,
         },
       ],
       dropping: [
         {
-          cityName: "Pune",
-          stopNameEn: "Swargate — Sarasbaug Return Drop",
-          stopNameMr: "स्वारगेट — सारसबाग परतीचा उतार",
-          offsetMinutes: 2500,
+          cityName: "Thane",
+          stopNameEn: "Thane — Teen Hath Naka Drop",
+          stopNameMr: "ठाणे — तीन हात नाका उतार",
+          offsetMinutes: 3500,
         },
-      ],
-    },
-    {
-      code: "NAS-ASHTA-01",
-      originCity: "NASHIK" as const,
-      nameEn: "Nashik — Sahyadri Ashtavinayak Yatra",
-      nameMr: "नाशिक — सह्याद्री अष्टविनायक यात्रा",
-      descriptionEn:
-        "3-Day pilgrimage from Nashik via Junnar caves (Ozar & Lenyadri) covering all 8 Ganpati temples.",
-      descriptionMr:
-        "नाशिकहून ओझर-लेण्याद्री मार्गे सर्व अष्टविनायक मंदिरांचे ३ दिवसांचे दर्शन.",
-      durationHours: 52,
-      distanceKm: 690,
-      boarding: [
         {
-          cityName: "Nashik",
-          stopNameEn: "Dwarka Circle — Nashik Road",
-          stopNameMr: "द्वारका सर्कल — नाशिक रोड",
-          offsetMinutes: 0,
+          cityName: "Mumbai",
+          stopNameEn: "Dadar — Dadar TT / Giridhari Sadan Drop",
+          stopNameMr: "दादर — दादर टीटी / गिरिधारी सदन उतार",
+          offsetMinutes: 3550,
         },
-      ],
-      dropping: [
         {
-          cityName: "Nashik",
-          stopNameEn: "Dwarka Circle — Nashik Return Drop",
-          stopNameMr: "द्वारका सर्कल — नाशिक परतीचा उतार",
-          offsetMinutes: 3060,
+          cityName: "Mumbai",
+          stopNameEn: "Borivali East — National Park Drop",
+          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क उतार",
+          offsetMinutes: 3600,
         },
       ],
     },
@@ -447,7 +439,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
         isDroppingPoint: false,
         offsetMinutes: b.offsetMinutes,
       })),
-      ...TEMPLE_STOPS_TEMPLATE.map((t) => ({
+      ...r.templeStops.map((t) => ({
         cityName: t.cityName,
         stopNameEn: t.stopNameEn,
         stopNameMr: t.stopNameMr,
@@ -478,29 +470,39 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
     );
   }
 
-  // 5. Fleet Vehicles
+  // 5. Fleet Vehicles (Official 49-seat 2x2 AC Luxury Buses)
   const vehicleDefs = [
     {
       registrationNumber: "MH12AT1001",
-      name: "Mayureshwar Volvo 9600 AC",
+      name: "Ajinkya 2x2 AC Luxury Bus (Non-AC Room Package)",
       vehicleType: "LUXURY_BUS" as const,
       acType: "AC" as const,
       bookingMode: "PER_SEAT" as const,
       includedRooms: 1,
       packagePersonCount: null,
-      amenities: ["AC Pushback", "Reading Lamp", "Charging Port", "GPS"],
+      amenities: [
+        "2x2 Push-Back AC Coach",
+        "49-Seat Official Matrix",
+        "Charging Port",
+        "GPS",
+      ],
       seatLayout: buildBusSeaterLayout(),
     },
     {
       registrationNumber: "MH12AT2002",
-      name: "Chintamani BharatBenz Sleeper",
+      name: "Ajinkya 2x2 AC Luxury Bus (AC Room Package)",
       vehicleType: "LUXURY_BUS" as const,
       acType: "AC" as const,
       bookingMode: "PER_SEAT" as const,
       includedRooms: 1,
       packagePersonCount: null,
-      amenities: ["AC Sleeper Berth", "Blanket & Pillow", "CCTV", "GPS"],
-      seatLayout: buildBusSleeperLayout(),
+      amenities: [
+        "2x2 Push-Back AC Coach",
+        "49-Seat Official Matrix",
+        "AC Hotel Stay",
+        "GPS",
+      ],
+      seatLayout: buildBusSeaterLayout(),
     },
     {
       registrationNumber: "MH14AT3003",
@@ -512,17 +514,6 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       packagePersonCount: 6,
       amenities: ["Dual AC", "2 Hotel Rooms Included", "Experienced Chauffeur"],
       seatLayout: buildPrivateCarLayout(6),
-    },
-    {
-      registrationNumber: "MH02AT4004",
-      name: "Varadavinayak AC Sedan",
-      vehicleType: "PRIVATE_CAR" as const,
-      acType: "AC" as const,
-      bookingMode: "FULL_VEHICLE" as const,
-      includedRooms: 1,
-      packagePersonCount: 4,
-      amenities: ["AC Sedan", "1 Family Room Included", "Doorstep Pickup"],
-      seatLayout: buildPrivateCarLayout(4),
     },
   ];
 
@@ -579,41 +570,31 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
   const istFiveThirtyAmOffsetMs = 0; // 00:00 UTC === 05:30 IST!
 
   const scheduleTemplates = [
+    // Route 1: Ashtavinayak – Jejuri – Prati Balaji (Every Friday)
     {
       routeCode: "MUM-ASHTA-01",
       reg: "MH12AT1001",
       daysFromNow: 2,
-      baseFarePaise: 249900,
-    },
-    {
-      routeCode: "MUM-ASHTA-01",
-      reg: "MH14AT3003",
-      daysFromNow: 3,
-      baseFarePaise: 1850000,
-    },
-    {
-      routeCode: "PUN-ASHTA-01",
-      reg: "MH12AT2002",
-      daysFromNow: 4,
-      baseFarePaise: 319900,
-    },
-    {
-      routeCode: "PUN-ASHTA-01",
-      reg: "MH02AT4004",
-      daysFromNow: 5,
-      baseFarePaise: 1350000,
-    },
-    {
-      routeCode: "NAS-ASHTA-01",
-      reg: "MH12AT1001",
-      daysFromNow: 6,
-      baseFarePaise: 279900,
+      baseFarePaise: 600000, // ₹6,000 AC Bus + Non-AC Room
     },
     {
       routeCode: "MUM-ASHTA-01",
       reg: "MH12AT2002",
       daysFromNow: 9,
-      baseFarePaise: 329900,
+      baseFarePaise: 650000, // ₹6,500 AC Bus + AC Room
+    },
+    // Route 2: Pandharpur – Gangapur – Tuljapur – Akkalkot (Monthly Schedule)
+    {
+      routeCode: "MUM-PANDH-01",
+      reg: "MH12AT1001",
+      daysFromNow: 5,
+      baseFarePaise: 650000, // ₹6,500 AC Bus + Non-AC Room
+    },
+    {
+      routeCode: "MUM-PANDH-01",
+      reg: "MH12AT2002",
+      daysFromNow: 12,
+      baseFarePaise: 680000, // ₹6,800 AC Bus + AC Room
     },
   ];
 

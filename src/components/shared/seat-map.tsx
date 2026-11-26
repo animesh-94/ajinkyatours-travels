@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Check, Clock } from "lucide-react";
 import { useLocale } from "@/components/layout/locale-provider";
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
 import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { SeatchartDeck } from "./seatchart-deck";
+import { RedBusChairSvg, SeatchartDeck } from "./seatchart-deck";
 import type { SeatMapCell } from "./types";
 
 interface SeatMapProps {
@@ -108,23 +107,31 @@ export function SeatMap({
     ).length;
 
     return (
-      <div className="rounded-xl border border-[#E7E0D2] bg-[#FAF9F6] p-4 shadow-2xs">
-        <div className="mb-3 flex items-center justify-between border-b border-zinc-200 pb-2.5">
+      <div className="rounded-[20px] border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
+        {/* RedBus-style Bus Cabin Front Header (Right-Hand-Drive Steering Wheel) */}
+        <div className="mb-3 flex items-center justify-between border-b border-dashed border-zinc-200 pb-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-zinc-900">
               {title}
             </p>
             <p className="text-[11px] tabular-nums text-zinc-500">
-              {availableCount} available
+              {availableCount} available · {deckSeats.length} total seats
             </p>
           </div>
           {deck === "LOWER" ? (
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-              <SteeringWheelIcon />
-              <span>Driver</span>
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                Front
+              </span>
+              <span
+                title="Driver"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50"
+              >
+                <SteeringWheelIcon />
+              </span>
+            </div>
           ) : (
-            <span className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Upper Berth
             </span>
           )}
@@ -149,17 +156,17 @@ export function SeatMap({
     <div className="space-y-4">
       {/* Seat Price Filter Bar */}
       {distinctPrices.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E7E0D2] bg-white px-4 py-3 shadow-2xs">
-          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-zinc-500">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 shadow-2xs">
+          <span className="mr-1 text-xs font-semibold text-zinc-500">
             Seat Price:
           </span>
           <button
             type="button"
             onClick={() => setPriceFilterPaise("ALL")}
             className={cn(
-              "btn-tactile cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold",
+              "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
               priceFilterPaise === "ALL"
-                ? "border-[#E84C1C] bg-[#FFF2E6] text-[#B83214]"
+                ? "border-[#D84E55] bg-[#FEF2F2] text-[#C43C43]"
                 : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white",
             )}
           >
@@ -173,9 +180,9 @@ export function SeatMap({
                 setPriceFilterPaise(priceFilterPaise === price ? "ALL" : price)
               }
               className={cn(
-                "btn-tactile cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold tabular-nums",
+                "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors",
                 priceFilterPaise === price
-                  ? "border-[#E84C1C] bg-[#FFF2E6] text-[#B83214]"
+                  ? "border-[#D84E55] bg-[#FEF2F2] text-[#C43C43]"
                   : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white",
               )}
             >
@@ -186,8 +193,8 @@ export function SeatMap({
       ) : null}
 
       {bookingMode === "FULL_VEHICLE" ? (
-        <div className="rounded-xl border border-amber-200 bg-[#FFF8EC] p-4 text-sm text-amber-950">
-          <p className="font-bold">{messages.seatMap.fullCarTitle}</p>
+        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-950">
+          <p className="font-semibold">{messages.seatMap.fullCarTitle}</p>
           <p className="mt-0.5 text-xs text-amber-900">
             {formatMessage(messages.seatMap.fullCarHint, {
               count: seats.length,
@@ -212,9 +219,9 @@ export function SeatMap({
                 aria-selected={activeMobileDeck === deck}
                 onClick={() => setActiveMobileDeck(deck)}
                 className={cn(
-                  "btn-tactile min-h-[40px] cursor-pointer rounded-lg px-4 text-xs font-bold uppercase tracking-wider",
+                  "min-h-[40px] cursor-pointer rounded-lg px-4 text-xs font-semibold transition-colors",
                   activeMobileDeck === deck
-                    ? "bg-white text-[#E84C1C] shadow-xs"
+                    ? "bg-white text-[#D84E55] shadow-xs"
                     : "text-zinc-600 hover:text-zinc-950",
                 )}
               >
@@ -251,34 +258,30 @@ export function SeatMap({
         </div>
       )}
 
-      {/* Know your seat status legend */}
-      <div className="rounded-xl border border-[#E7E0D2] bg-white p-3.5 shadow-2xs">
-        <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+      {/* RedBus-style Know Your Seat Status Legend */}
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-2xs">
+        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
           Know your seat status
         </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-zinc-700">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-zinc-700">
           <span className="inline-flex items-center gap-2">
-            <span className="h-4 w-4 rounded border-[1.5px] border-emerald-600 bg-white" />
+            <RedBusChairSvg tone="available" size="sm" />
             {messages.seatMap.available}
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#E84C1C] text-white">
-              <Check className="h-3 w-3" aria-hidden="true" />
-            </span>
+            <RedBusChairSvg tone="selected" size="sm" />
             {messages.seatMap.selected}
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="h-4 w-4 rounded border-[1.5px] border-pink-500 bg-pink-50" />
+            <RedBusChairSvg tone="ladies" size="sm" />
             {messages.seatMap.ladiesOnly}
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-dashed border-amber-500 bg-amber-50 text-amber-800">
-              <Clock className="h-3 w-3" aria-hidden="true" />
-            </span>
+            <RedBusChairSvg tone="held" size="sm" />
             {messages.seatMap.held}
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="h-4 w-4 rounded border border-zinc-300 bg-zinc-200" />
+            <RedBusChairSvg tone="booked" size="sm" />
             {messages.seatMap.booked}
           </span>
         </div>

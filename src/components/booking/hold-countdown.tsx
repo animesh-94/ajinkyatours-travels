@@ -53,23 +53,29 @@ export function HoldCountdown({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-3 rounded-md border px-4 py-3",
+        "flex items-center justify-between gap-3 rounded-xl border px-4 py-3 shadow-2xs",
         isFinalMinute
-          ? "border-warning bg-[var(--warning-bg)] text-warning"
-          : "border-border bg-surface-raised text-foreground",
+          ? "border-amber-300 bg-amber-50 text-amber-900"
+          : "border-zinc-200 bg-white text-zinc-900",
       )}
     >
       <div className="flex items-center gap-2">
-        <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="text-sm font-semibold">{label}</span>
+        <Clock
+          className={cn(
+            "h-4 w-4 shrink-0",
+            isFinalMinute ? "text-amber-600" : "text-[#D84E55]",
+          )}
+          aria-hidden="true"
+        />
+        <span className="text-xs font-semibold sm:text-sm">{label}</span>
       </div>
 
       <span
         className={cn(
-          "rounded-sm border px-2.5 py-1 font-mono text-base font-bold tabular-nums",
+          "rounded-lg border px-2.5 py-1 font-mono text-sm font-bold tabular-nums",
           isFinalMinute
-            ? "border-warning bg-surface text-warning"
-            : "border-border bg-surface text-foreground",
+            ? "border-amber-300 bg-white text-amber-800"
+            : "border-zinc-200 bg-zinc-50 text-zinc-950",
         )}
       >
         {mins}:{secs}

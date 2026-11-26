@@ -102,6 +102,7 @@ export async function searchPublicTrips(
 
     results.push({
       id: row.trip.id,
+      routeCode: row.route.code,
       routeNameEn: row.route.nameEn,
       routeNameMr: row.route.nameMr,
       departureTimeIso: row.trip.departureTime.toISOString(),

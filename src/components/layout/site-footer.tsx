@@ -28,26 +28,22 @@ export function SiteFooter() {
 
   const columns: DuneHaulColumn[] = [
     {
-      title: isMr ? "मुंबई पॅकेजेस" : "Mumbai Packages",
+      title: isMr ? "मुंबई यात्रा मार्ग" : "Mumbai Yatra Routes",
       links: [
         {
-          label: isMr ? "अष्टविनायक बस (2N/3D)" : "Ashtavinayak Bus (2N/3D)",
-          href: "/packages/ashtavinayak-bus-2n3d",
+          label: isMr
+            ? "अष्टविनायक – जेजुरी – प्रतिबालाजी (३ दिवस)"
+            : "Ashtavinayak – Jejuri – Prati Balaji (3 Days)",
+          href: "/packages/ashtavinayak-jejuri-pratibalaji",
         },
         {
-          label: isMr ? "शास्त्रोक्त बस यात्रा (2N/3D)" : "Shastrokta Bus (2N/3D)",
-          href: "/packages/shastrokta-bus-2n3d",
+          label: isMr
+            ? "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (३ दिवस)"
+            : "Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)",
+          href: "/packages/pandharpur-gangapur-tuljapur-akkalkot",
         },
         {
-          label: isMr ? "अष्टविनायक बस (1N/2D)" : "Ashtavinayak Bus (1N/2D)",
-          href: "/packages/ashtavinayak-bus-1n2d",
-        },
-        {
-          label: isMr ? "खाजगी कार पॅकेज" : "Ashtavinayak By Car",
-          href: "/packages/ashtavinayak-car",
-        },
-        {
-          label: isMr ? "सर्व मुंबई पॅकेजेस" : "View all packages",
+          label: isMr ? "सर्व मुंबई पॅकेजेस" : "View all routes",
           href: "/#mumbai-packages",
           arrow: true,
         },

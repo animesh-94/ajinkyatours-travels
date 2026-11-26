@@ -91,6 +91,9 @@ export function BrokerBookClient({
 }) {
   const router = useRouter();
   const [trips, setTrips] = React.useState<TripCardItem[]>(initialTrips);
+  const [routeFilter, setRouteFilter] = React.useState<
+    "ALL" | "MUM-ASHTA-01" | "MUM-PANDH-01"
+  >("ALL");
   const [activeTrip, setActiveTrip] = React.useState<TripDetailData | null>(null);
   const [selectedSeatIds, setSelectedSeatIds] = React.useState<string[]>([]);
   const [boardingStopId, setBoardingStopId] = React.useState("");
@@ -323,48 +326,95 @@ export function BrokerBookClient({
             onSearch={handleSearch}
           />
 
-          {trips.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: "ALL", label: "All Mumbai Routes" },
+                {
+                  id: "MUM-ASHTA-01",
+                  label: "Ashtavinayak – Jejuri – Prati Balaji",
+                },
+                {
+                  id: "MUM-PANDH-01",
+                  label: "Pandharpur – Gangapur – Tuljapur – Akkalkot",
+                },
+              ] as const
+            ).map((tab) => (
+              <Button
+                key={tab.id}
+                type="button"
+                size="sm"
+                variant={routeFilter === tab.id ? "primary" : "secondary"}
+                onClick={() => setRouteFilter(tab.id)}
+              >
+                {tab.label}
+              </Button>
+            ))}
+          </div>
+
+          {trips.filter(
+            (t) => routeFilter === "ALL" || t.routeCode === routeFilter,
+          ).length === 0 ? (
             <EmptyState
               title="No scheduled departures found"
-              description="Adjust city, date, or vehicle filters to load available departures."
+              description="Switch route filter or adjust date/vehicle filters to load available Mumbai departures."
             />
           ) : (
             <div className="space-y-3">
-              {trips.map((trip) => (
-                <div
-                  key={trip.id}
-                  className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-4 sm:flex-row sm:items-center"
-                >
-                  <div className="space-y-1">
-                    <p className="font-serif text-xl font-semibold text-foreground">
-                      {trip.routeNameEn}
-                    </p>
-                    <p className="text-sm tabular-nums text-text-secondary">
-                      {formatIstDateTime(trip.departureTimeIso)} · {trip.vehicleName}
-                    </p>
-                    <p className="text-xs tabular-nums text-muted-foreground">
-                      {trip.seatsAvailable} of {trip.totalSeats} seats open
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <div className="text-right tabular-nums">
-                      <p className="text-lg font-bold text-foreground">
-                        {formatInrFromPaise(trip.finalPriceInclusivePaise)}
+              {trips
+                .filter(
+                  (t) => routeFilter === "ALL" || t.routeCode === routeFilter,
+                )
+                .map((trip) => (
+                  <div
+                    key={trip.id}
+                    className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {trip.routeCode ? (
+                          <Badge
+                            tone={
+                              trip.routeCode === "MUM-PANDH-01"
+                                ? "amber"
+                                : "emerald"
+                            }
+                          >
+                            {trip.routeCode}
+                          </Badge>
+                        ) : null}
+                        <p className="font-serif text-xl font-semibold text-foreground">
+                          {trip.routeNameEn}
+                        </p>
+                      </div>
+                      <p className="text-sm tabular-nums text-text-secondary">
+                        {formatIstDateTime(trip.departureTimeIso)} ·{" "}
+                        {trip.vehicleName}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        Retail GST-inclusive
+                      <p className="text-xs tabular-nums text-muted-foreground">
+                        {trip.seatsAvailable} of {trip.totalSeats} seats open ·
+                        Official 49-seat 2x2 matrix
                       </p>
                     </div>
-                    <Button
-                      disabled={trip.seatsAvailable === 0 || isPending}
-                      onClick={() => openTripSeats(trip.id)}
-                    >
-                      Select seats
-                    </Button>
+
+                    <div className="flex items-center justify-between gap-4 sm:justify-end">
+                      <div className="text-right tabular-nums">
+                        <p className="text-lg font-bold text-foreground">
+                          {formatInrFromPaise(trip.finalPriceInclusivePaise)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          5% Off + GST · ₹500 Route Split
+                        </p>
+                      </div>
+                      <Button
+                        disabled={trip.seatsAvailable === 0 || isPending}
+                        onClick={() => openTripSeats(trip.id)}
+                      >
+                        Select seats
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           )}
         </>
@@ -541,11 +591,10 @@ export function BrokerBookClient({
             >
               {checkoutBusy
                 ? "Opening Razorpay..."
-                : `Pay via Razorpay ${
-                    heldSummary
-                      ? formatInrFromPaise(heldSummary.quotedTotalPaise)
-                      : ""
-                  }`}
+                : `Pay via Razorpay ${heldSummary
+                  ? formatInrFromPaise(heldSummary.quotedTotalPaise)
+                  : ""
+                }`}
             </Button>
           </div>
         }

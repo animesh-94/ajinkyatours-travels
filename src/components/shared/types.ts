@@ -1,5 +1,6 @@
 export type TripCardItem = {
   id: string;
+  routeCode?: string;
   routeNameEn: string;
   routeNameMr: string;
   departureTimeIso: string;

@@ -21,16 +21,24 @@ export async function generateMetadata({
   }
   return {
     title: `${pkg.detailTitle} — ${SITE_CONFIG.brandName}`,
-    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Compare Deluxe, Super Deluxe & Luxury tiers with 5% instant discount.`,
+    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus & car rates with 5% instant discount.`,
   };
 }
 
 export default async function PackageDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
+  const rawQuery = await searchParams;
+  const selectedTripIdParam =
+    typeof rawQuery.tripId === "string" && rawQuery.tripId.trim().length > 0
+      ? rawQuery.tripId.trim()
+      : null;
+
   const pkg = getMumbaiPackageBySlug(slug);
   if (!pkg) {
     notFound();
@@ -40,8 +48,11 @@ export default async function PackageDetailPage({
   const locale: Locale =
     cookieStore.get("ajinkya_locale")?.value === "mr" ? "mr" : "en";
 
-  let liveMumbaiBusTripId: string | null = null;
-  let liveMumbaiCarTripId: string | null = null;
+  let matchingRouteTrips: Array<{
+    id: string;
+    finalPriceInclusivePaise: number;
+    vehicleName: string;
+  }> = [];
 
   if (process.env.DATABASE_URL) {
     try {
@@ -50,30 +61,44 @@ export default async function PackageDetailPage({
         vehicleType: "ALL",
         acType: "ALL",
       });
-      liveMumbaiBusTripId =
-        mumbaiTrips.find((t) => t.vehicleType === "LUXURY_BUS")?.id ?? null;
-      liveMumbaiCarTripId =
-        mumbaiTrips.find((t) => t.vehicleType === "PRIVATE_CAR")?.id ?? null;
+      matchingRouteTrips = mumbaiTrips
+        .filter((t) => t.routeCode === pkg.routeCode)
+        .map((t) => ({
+          id: t.id,
+          finalPriceInclusivePaise: t.finalPriceInclusivePaise,
+          vehicleName: t.vehicleName,
+        }));
     } catch {
-      // Fallback cleanly to preview trip IDs if DB has no active Mumbai schedule yet
+      // Fallback cleanly to preview trip IDs if DB has no active schedule yet
     }
   }
 
+  const sortedTrips = [...matchingRouteTrips].sort(
+    (a, b) => a.finalPriceInclusivePaise - b.finalPriceInclusivePaise,
+  );
+
+  // If the customer clicked a specific Bus/Car card on the landing page, keep that
+  // exact tripId as the primary booking destination.
+  const clickedTrip = selectedTripIdParam
+    ? matchingRouteTrips.find((t) => t.id === selectedTripIdParam) ?? null
+    : null;
+
   const tierBookingHrefs: Record<string, string> = {};
-  for (const tier of pkg.tiers) {
-    const resolvedTripId =
-      tier.preferredVehicleType === "PRIVATE_CAR"
-        ? (liveMumbaiCarTripId ?? tier.previewTripId)
-        : (liveMumbaiBusTripId ?? tier.previewTripId);
+  pkg.tiers.forEach((tier, idx) => {
+    const liveTrip = clickedTrip ?? sortedTrips[idx] ?? sortedTrips[0] ?? null;
+    const resolvedTripId = liveTrip
+      ? liveTrip.id
+      : (selectedTripIdParam ?? tier.previewTripId);
 
     tierBookingHrefs[tier.id] =
       `/trips/${resolvedTripId}?pkg=${encodeURIComponent(pkg.slug)}&tier=${encodeURIComponent(tier.id)}`;
-  }
+  });
 
   const firstTierId = pkg.tiers[0]?.id;
-  const primaryBookHref =
-    (firstTierId ? tierBookingHrefs[firstTierId] : undefined) ??
-    `/trips/${pkg.tiers[0]?.previewTripId ?? "preview-mumbai-volvo"}?pkg=${encodeURIComponent(pkg.slug)}`;
+  const primaryBookHref = selectedTripIdParam
+    ? `/trips/${selectedTripIdParam}?pkg=${encodeURIComponent(pkg.slug)}`
+    : ((firstTierId ? tierBookingHrefs[firstTierId] : undefined) ??
+      `/trips/${pkg.tiers[0]?.previewTripId ?? "preview-mumbai-ashta-nonac"}?pkg=${encodeURIComponent(pkg.slug)}`);
 
   return (
     <PackageDetailClient

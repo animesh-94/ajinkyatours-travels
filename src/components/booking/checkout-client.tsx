@@ -4,7 +4,17 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Lock,
+  Mail,
+  Phone,
+  ShieldCheck,
+  Tag,
+  User,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 import {
   confirmPaymentAction,
@@ -13,10 +23,9 @@ import {
   validateReferralCodeAction,
 } from "@/actions/booking";
 import { useLocale } from "@/components/layout/locale-provider";
+import { RedBusChairSvg } from "@/components/shared/seatchart-deck";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
-import { Input } from "@/components/ui/input";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
 import type { CheckoutHoldView } from "@/lib/booking/queries";
@@ -108,16 +117,6 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
   });
 
   const watchedPassengers = form.watch("passengers");
-  const watchedContact = form.watch(["customerName", "customerPhone", "customerEmail"]);
-  const passengersReady = watchedPassengers.every(
-    (p) => p.passengerName.trim().length >= 2,
-  );
-  const contactReady =
-    watchedContact[0].trim().length >= 2 &&
-    /^[6-9]\d{9}$/.test(watchedContact[1].trim()) &&
-    watchedContact[2].includes("@");
-
-  const activeStep = !passengersReady ? 1 : !contactReady ? 2 : 3;
 
   const handleExpire = React.useCallback(() => {
     setExpired(true);
@@ -217,16 +216,16 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
 
   if (expired) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 rounded-md border border-border bg-surface p-6">
-        <h1 className="text-xl font-bold text-foreground">
+      <div className="mx-auto max-w-lg rounded-xl border border-zinc-200 bg-white p-6 text-center shadow-xs">
+        <h1 className="text-xl font-bold text-zinc-950">
           {messages.checkout.holdExpiredTitle}
         </h1>
-        <p className="text-base text-text-secondary">
+        <p className="mt-2 text-sm text-zinc-600">
           {messages.checkout.holdExpiredBody}
         </p>
         <Link
           href={`/trips/${hold.tripId}`}
-          className="inline-flex min-h-[44px] items-center rounded-sm border border-primary bg-primary px-4 py-2 text-base font-semibold text-primary-foreground hover:bg-saffron-hover"
+          className="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-[#D84E55] px-5 text-sm font-bold text-white no-underline hover:bg-[#C43C43]"
         >
           {messages.checkout.backToSeatMap}
         </Link>
@@ -256,306 +255,474 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     });
   }
 
-  const steps = [
-    { num: 1, label: locale === "mr" ? "प्रवासी" : "Passengers" },
-    { num: 2, label: locale === "mr" ? "संपर्क व कोड" : "Contact & Referral" },
-    { num: 3, label: locale === "mr" ? "तपासणी व पेमेंट" : "Review & Pay" },
-  ];
-
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <div className="space-y-6 lg:col-span-8">
+    <div className="space-y-5">
+      {/* RedBus Top Progress Header */}
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-2xs sm:flex-row sm:items-center">
         <ol
-          aria-label="Checkout steps"
-          className="grid grid-cols-3 gap-2 rounded-md border border-border bg-surface p-2"
+          aria-label="Booking progress"
+          className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:gap-4"
         >
-          {steps.map((step) => (
-            <li
-              key={step.num}
-              className={cn(
-                "flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-semibold",
-                activeStep >= step.num
-                  ? "bg-surface-raised text-foreground"
-                  : "text-muted-foreground",
-              )}
-            >
-              <span
-                className={cn(
-                  "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-xs font-bold tabular-nums",
-                  activeStep === step.num
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-surface text-foreground",
-                )}
-              >
-                {step.num}
-              </span>
-              <span className="truncate">{step.label}</span>
-            </li>
-          ))}
+          <li className="inline-flex items-center gap-1.5 text-emerald-700">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white">
+              <Check className="h-3 w-3" aria-hidden="true" />
+            </span>
+            <span>{locale === "mr" ? "१. सीट निवड" : "1. Select Seats"}</span>
+          </li>
+          <span aria-hidden="true" className="text-zinc-300">
+            /
+          </span>
+          <li className="inline-flex items-center gap-1.5 text-[#D84E55]">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D84E55] text-[11px] font-bold text-white">
+              2
+            </span>
+            <span>
+              {locale === "mr" ? "२. प्रवासी तपशील" : "2. Passenger Details"}
+            </span>
+          </li>
+          <span aria-hidden="true" className="text-zinc-300">
+            /
+          </span>
+          <li className="inline-flex items-center gap-1.5 text-zinc-400">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-zinc-300 text-[11px] font-bold text-zinc-400">
+              3
+            </span>
+            <span>
+              {locale === "mr" ? "३. पेमेंट व पावती" : "3. Payment & Receipt"}
+            </span>
+          </li>
         </ol>
 
-        <HoldCountdown
-          expiresAtIso={hold.expiresAtIso}
-          label={messages.checkout.holdBanner}
-          onExpire={handleExpire}
-        />
+        <button
+          type="button"
+          onClick={async () => {
+            await releaseHoldAction(hold.holdToken);
+            router.push(`/trips/${hold.tripId}`);
+          }}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-zinc-600 transition-colors hover:text-[#D84E55]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{locale === "mr" ? "सीट बदला" : "Change Seats"}</span>
+        </button>
+      </div>
 
-        {serverError ? (
-          <ErrorState title="Checkout Error" description={serverError} />
-        ) : null}
+      {/* Seat Lock Countdown Strip */}
+      <HoldCountdown
+        expiresAtIso={hold.expiresAtIso}
+        label={messages.checkout.holdBanner}
+        onExpire={handleExpire}
+      />
 
-        {form.formState.isSubmitted && errorMessages.length > 0 ? (
-          <div
-            role="alert"
-            className="rounded-md border border-danger/50 bg-[var(--danger-bg)] p-4 text-sm text-foreground"
-          >
-            <p className="font-bold">Please fix the following fields:</p>
-            <ul className="mt-1 list-disc pl-5">
-              {errorMessages.map((msg) => (
-                <li key={msg}>{msg}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+      {serverError ? (
+        <ErrorState title="Checkout Error" description={serverError} />
+      ) : null}
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <section className="space-y-4">
-            {hold.heldSeats.map((seat, idx) => (
-              <div
-                key={seat.id}
-                className="space-y-3 rounded-md border border-border bg-surface p-5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-bold tabular-nums text-foreground">
-                    {formatMessage(messages.checkout.passengerHeading, {
-                      seat: seat.seatNumber,
-                    })}
-                  </h2>
-                  {seat.isLadiesOnly ? (
-                    <Badge tone="ladies">
-                      {messages.checkout.ladiesOnlyBadge}
-                    </Badge>
-                  ) : null}
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-6">
-                  <div className="sm:col-span-3">
-                    <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                      {messages.checkout.fullName}
-                    </label>
-                    <Input
-                      {...form.register(`passengers.${idx}.passengerName`)}
-                    />
-                    {form.formState.errors.passengers?.[idx]?.passengerName ? (
-                      <p className="mt-1 text-sm text-danger">
-                        {
-                          form.formState.errors.passengers[idx]?.passengerName
-                            ?.message
-                        }
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="sm:col-span-1">
-                    <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                      {messages.checkout.passengerAge}
-                    </label>
-                    <Input
-                      type="number"
-                      min={1}
-                      max={120}
-                      className="tabular-nums"
-                      {...form.register(`passengers.${idx}.passengerAge`)}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                      {messages.checkout.passengerGender}
-                    </label>
-                    <select
-                      {...form.register(`passengers.${idx}.passengerGender`)}
-                      className="min-h-[44px] w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {!seat.isLadiesOnly ? (
-                        <option value="MALE">{messages.checkout.male}</option>
-                      ) : null}
-                      <option value="FEMALE">{messages.checkout.female}</option>
-                      {!seat.isLadiesOnly ? (
-                        <option value="OTHER">{messages.checkout.other}</option>
-                      ) : null}
-                    </select>
-                  </div>
-                </div>
-              </div>
+      {form.formState.isSubmitted && errorMessages.length > 0 ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-950"
+        >
+          <p className="font-bold">Please fix the following fields:</p>
+          <ul className="mt-1 list-disc pl-5">
+            {errorMessages.map((msg) => (
+              <li key={msg}>{msg}</li>
             ))}
-          </section>
+          </ul>
+        </div>
+      ) : null}
 
-          <section className="space-y-4 rounded-md border border-border bg-surface p-5">
-            <h2 className="text-lg font-bold text-foreground">
-              {messages.checkout.contactHeading}
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+      >
+        {/* Left RedBus Form Stack */}
+        <div className="space-y-5 lg:col-span-8">
+          {/* Card 1: Contact Details (RedBus places Contact top so ticket delivery is clear) */}
+          <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="border-b border-zinc-100 pb-4">
+              <h2 className="text-base font-bold text-zinc-950">
+                {messages.checkout.contactHeading}
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                Your digital PNR receipt and boarding updates will be sent here.
+              </p>
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                <label
+                  htmlFor="checkout-contact-name"
+                  className="mb-1.5 block text-xs font-semibold text-zinc-700"
+                >
                   {messages.checkout.fullName}
                 </label>
-                <Input {...form.register("customerName")} />
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="checkout-contact-name"
+                    {...form.register("customerName")}
+                    placeholder="e.g. Rajesh Kulkarni"
+                    className="h-11 w-full rounded-lg border border-zinc-300 bg-white pr-3.5 pl-10 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-[#D84E55] focus:outline-none focus:ring-2 focus:ring-[#D84E55]/20"
+                  />
+                </div>
                 {form.formState.errors.customerName ? (
-                  <p className="mt-1 text-sm text-danger">
+                  <p className="mt-1 text-xs font-medium text-rose-600">
                     {form.formState.errors.customerName.message}
                   </p>
                 ) : null}
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                <label
+                  htmlFor="checkout-contact-phone"
+                  className="mb-1.5 block text-xs font-semibold text-zinc-700"
+                >
                   {messages.checkout.phone}
                 </label>
-                <Input
-                  {...form.register("customerPhone")}
-                  placeholder="9822045123"
-                  className="tabular-nums"
-                />
+                <div className="flex overflow-hidden rounded-lg border border-zinc-300 bg-white focus-within:border-[#D84E55] focus-within:ring-2 focus-within:ring-[#D84E55]/20">
+                  <span className="inline-flex items-center gap-1 border-r border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-600">
+                    <Phone className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                    +91
+                  </span>
+                  <input
+                    id="checkout-contact-phone"
+                    {...form.register("customerPhone")}
+                    placeholder="9822045123"
+                    className="h-11 w-full bg-white px-3 text-sm tabular-nums text-zinc-950 placeholder:text-zinc-400 focus:outline-none"
+                  />
+                </div>
                 {form.formState.errors.customerPhone ? (
-                  <p className="mt-1 text-sm text-danger">
+                  <p className="mt-1 text-xs font-medium text-rose-600">
                     {form.formState.errors.customerPhone.message}
                   </p>
                 ) : null}
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                <label
+                  htmlFor="checkout-contact-email"
+                  className="mb-1.5 block text-xs font-semibold text-zinc-700"
+                >
                   {messages.checkout.email}
                 </label>
-                <Input
-                  type="email"
-                  {...form.register("customerEmail")}
-                  placeholder="pilgrim@example.com"
-                />
+                <div className="relative">
+                  <Mail
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="checkout-contact-email"
+                    type="email"
+                    {...form.register("customerEmail")}
+                    placeholder="pilgrim@example.com"
+                    className="h-11 w-full rounded-lg border border-zinc-300 bg-white pr-3.5 pl-10 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-[#D84E55] focus:outline-none focus:ring-2 focus:ring-[#D84E55]/20"
+                  />
+                </div>
                 {form.formState.errors.customerEmail ? (
-                  <p className="mt-1 text-sm text-danger">
+                  <p className="mt-1 text-xs font-medium text-rose-600">
                     {form.formState.errors.customerEmail.message}
                   </p>
                 ) : null}
               </div>
             </div>
+          </section>
 
-            <div className="space-y-2 border-t border-border pt-4">
-              <label
-                htmlFor="referral-code-input"
-                className="block text-sm font-semibold text-text-secondary"
-              >
-                {messages.checkout.referralLabel}
-              </label>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Input
-                  id="referral-code-input"
-                  {...form.register("referralCode")}
-                  placeholder="A7K2M (5-char Broker Code)"
-                  maxLength={12}
-                  className="uppercase tabular-nums"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={handleCheckReferral}
-                >
-                  {messages.checkout.referralVerify}
-                </Button>
-              </div>
-              {referralNote ? (
-                <p
-                  className={
-                    referralNote.valid
-                      ? "text-sm font-semibold text-success"
-                      : "text-sm font-semibold text-danger"
-                  }
-                >
-                  {referralNote.text}
+          {/* Card 2: Passenger Details (RedBus per-seat rows with Gender toggle pills) */}
+          <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+              <div>
+                <h2 className="text-base font-bold text-zinc-950">
+                  Passenger Details
+                </h2>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Enter traveller names as shown on government photo ID.
                 </p>
-              ) : null}
+              </div>
+              <span className="rounded-md bg-zinc-100 px-2.5 py-1 font-mono text-xs font-bold text-zinc-700">
+                {hold.heldSeats.length}{" "}
+                {hold.heldSeats.length === 1 ? "Seat" : "Seats"}
+              </span>
+            </div>
+
+            <div className="mt-4 divide-y divide-zinc-100">
+              {hold.heldSeats.map((seat, idx) => {
+                const currentGender =
+                  watchedPassengers[idx]?.passengerGender ?? "MALE";
+                const genderChoices: Array<{
+                  value: "MALE" | "FEMALE" | "OTHER";
+                  label: string;
+                }> = seat.isLadiesOnly
+                  ? [{ value: "FEMALE", label: messages.checkout.female }]
+                  : [
+                      { value: "MALE", label: messages.checkout.male },
+                      { value: "FEMALE", label: messages.checkout.female },
+                      { value: "OTHER", label: messages.checkout.other },
+                    ];
+
+                return (
+                  <div
+                    key={seat.id}
+                    className="space-y-3.5 py-4 first:pt-1 last:pb-0"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <RedBusChairSvg
+                          tone={seat.isLadiesOnly ? "ladies" : "selected"}
+                          label={seat.seatNumber}
+                          size="sm"
+                        />
+                        <span className="text-sm font-bold text-zinc-900">
+                          Passenger {idx + 1} · Seat {seat.seatNumber}
+                        </span>
+                      </div>
+                      {seat.isLadiesOnly ? (
+                        <Badge tone="ladies">
+                          {messages.checkout.ladiesOnlyBadge}
+                        </Badge>
+                      ) : null}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-12">
+                      <div className="sm:col-span-6">
+                        <label
+                          htmlFor={`pax-name-${idx}`}
+                          className="mb-1 block text-xs font-semibold text-zinc-600"
+                        >
+                          {messages.checkout.fullName}
+                        </label>
+                        <input
+                          id={`pax-name-${idx}`}
+                          {...form.register(`passengers.${idx}.passengerName`)}
+                          placeholder="Full Name"
+                          className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-[#D84E55] focus:outline-none focus:ring-2 focus:ring-[#D84E55]/20"
+                        />
+                        {form.formState.errors.passengers?.[idx]
+                          ?.passengerName ? (
+                          <p className="mt-1 text-xs font-medium text-rose-600">
+                            {
+                              form.formState.errors.passengers[idx]
+                                ?.passengerName?.message
+                            }
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor={`pax-age-${idx}`}
+                          className="mb-1 block text-xs font-semibold text-zinc-600"
+                        >
+                          {messages.checkout.passengerAge}
+                        </label>
+                        <input
+                          id={`pax-age-${idx}`}
+                          type="number"
+                          min={1}
+                          max={120}
+                          {...form.register(`passengers.${idx}.passengerAge`)}
+                          className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm tabular-nums text-zinc-950 focus:border-[#D84E55] focus:outline-none focus:ring-2 focus:ring-[#D84E55]/20"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-4">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-600">
+                          {messages.checkout.passengerGender}
+                        </span>
+                        <div className="flex h-11 items-center gap-1.5">
+                          {genderChoices.map((g) => {
+                            const active = currentGender === g.value;
+                            return (
+                              <button
+                                key={g.value}
+                                type="button"
+                                onClick={() =>
+                                  form.setValue(
+                                    `passengers.${idx}.passengerGender`,
+                                    g.value,
+                                    { shouldValidate: true },
+                                  )
+                                }
+                                className={cn(
+                                  "flex-1 cursor-pointer rounded-lg border py-2.5 text-xs font-semibold transition-colors",
+                                  active
+                                    ? "border-[#D84E55] bg-[#FEF2F2] text-[#C43C43]"
+                                    : "border-zinc-300 bg-white text-zinc-600 hover:bg-zinc-50",
+                                )}
+                              >
+                                {g.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={async () => {
-                await releaseHoldAction(hold.holdToken);
-                router.push(`/trips/${hold.tripId}`);
-              }}
-            >
-              <ArrowLeft
-                className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:-translate-x-1"
-                aria-hidden="true"
+          {/* Card 3: Optional 5-Char Broker Code */}
+          <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="flex items-center gap-2">
+              <Tag className="h-4 w-4 text-[#D84E55]" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-zinc-950">
+                {messages.checkout.referralLabel}
+              </h2>
+            </div>
+            <p className="mt-1 text-xs text-zinc-500">
+              Booking through a travel agent? Enter their 5-character Broker
+              Code for agency attribution.
+            </p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="referral-code-input"
+                {...form.register("referralCode")}
+                placeholder="e.g. A7K2M (5-char Broker Code)"
+                maxLength={12}
+                className="h-11 flex-1 rounded-lg border border-zinc-300 bg-white px-3.5 font-mono text-sm uppercase tracking-wider text-zinc-950 placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-zinc-400 focus:border-[#D84E55] focus:outline-none focus:ring-2 focus:ring-[#D84E55]/20"
               />
-              <span>{messages.checkout.releaseHold}</span>
-            </Button>
-
-            <Button
-              type="submit"
-              size="lg"
-              disabled={isSubmitting}
-              className="tabular-nums shadow-sm"
-            >
-              <ShieldCheck className="h-4 w-4 opacity-90" aria-hidden="true" />
-              <span>
-                {formatMessage(messages.checkout.payButton, {
-                  total: formatInrFromPaise(hold.quotedTotalPaise),
-                })}
-              </span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-1"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
-        </form>
-      </div>
-
-      <aside className="lg:col-span-4">
-        <div className="sticky top-20 space-y-4 rounded-md border border-border bg-surface p-5">
-          <h2 className="font-serif text-xl font-semibold text-foreground">
-            {routeName}
-          </h2>
-          <div className="space-y-1 text-sm text-text-secondary">
-            <p>{hold.vehicleName}</p>
-            <p className="tabular-nums">{formatIstDateTime(hold.departureTimeIso)}</p>
-            <p>
-              {messages.trip.boarding}: {hold.boardingStopName}
-            </p>
-            <p>
-              {messages.trip.dropping}: {hold.droppingStopName}
-            </p>
-            <p className="tabular-nums">
-              Seats: {hold.heldSeats.map((s) => s.seatNumber).join(", ")}
-            </p>
-          </div>
-
-          <div className="space-y-2 border-t border-accent-gold/50 pt-3 text-base">
-            <div className="flex justify-between text-text-secondary">
-              <span>{messages.checkout.subtotal}</span>
-              <span className="tabular-nums">
-                {formatInrFromPaise(hold.quotedSubtotalPaise)}
-              </span>
+              <button
+                type="button"
+                onClick={handleCheckReferral}
+                className="h-11 cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 px-5 text-xs font-bold uppercase tracking-wider text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100"
+              >
+                {messages.checkout.referralVerify}
+              </button>
             </div>
-            <div className="flex justify-between text-text-secondary">
-              <span>{messages.checkout.gst}</span>
-              <span className="tabular-nums">
-                {formatInrFromPaise(hold.quotedGstPaise)}
-              </span>
-            </div>
-            <div className="flex justify-between border-t border-border pt-2 font-bold text-foreground">
-              <span>{messages.checkout.totalPayable}</span>
-              <span className="tabular-nums">
-                {formatInrFromPaise(hold.quotedTotalPaise)}
-              </span>
-            </div>
-          </div>
+            {referralNote ? (
+              <p
+                className={cn(
+                  "mt-2 text-xs font-semibold",
+                  referralNote.valid ? "text-emerald-700" : "text-rose-600",
+                )}
+              >
+                {referralNote.text}
+              </p>
+            ) : null}
+          </section>
         </div>
-      </aside>
+
+        {/* Sticky Right Trip & Fare Summary Card */}
+        <aside className="lg:col-span-4">
+          <div className="sticky top-24 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs">
+            <div className="border-b border-zinc-100 bg-zinc-50/70 px-5 py-4">
+              <p className="text-xs font-semibold text-zinc-500">
+                Trip Summary
+              </p>
+              <h2 className="mt-1 text-base font-bold leading-snug tracking-tight text-zinc-950">
+                {routeName}
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-500">{hold.vehicleName}</p>
+            </div>
+
+            <div className="space-y-4 p-5">
+              {/* RedBus Vertical Dotted Boarding → Dropping Timeline */}
+              <div className="relative space-y-4 pl-5 text-xs">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2 bottom-2 left-[5px] w-[1.5px] border-l border-dashed border-zinc-300"
+                />
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 -left-5 h-2.5 w-2.5 rounded-full border-2 border-emerald-600 bg-white"
+                  />
+                  <p className="font-semibold text-zinc-900">
+                    {hold.boardingStopName}
+                  </p>
+                  <p className="mt-0.5 tabular-nums text-zinc-500">
+                    Departs {formatIstDateTime(hold.departureTimeIso)}
+                  </p>
+                </div>
+
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 -left-5 h-2.5 w-2.5 rounded-full border-2 border-[#D84E55] bg-white"
+                  />
+                  <p className="font-semibold text-zinc-900">
+                    {hold.droppingStopName}
+                  </p>
+                  <p className="mt-0.5 text-zinc-500">Return drop point</p>
+                </div>
+              </div>
+
+              {/* Selected Seat Chips */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3.5 text-xs">
+                <span className="font-medium text-zinc-500">Selected Seats</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {hold.heldSeats.map((s) => (
+                    <span
+                      key={s.id}
+                      className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-800"
+                    >
+                      {s.seatNumber}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Fare Breakdown */}
+              <div className="space-y-2 border-t border-zinc-100 pt-3.5 text-sm">
+                <div className="flex justify-between text-zinc-600">
+                  <span>{messages.checkout.subtotal}</span>
+                  <span className="font-medium tabular-nums text-zinc-900">
+                    {formatInrFromPaise(hold.quotedSubtotalPaise)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-xs text-emerald-700">
+                  <span>Instant Online Discount</span>
+                  <span className="font-semibold">5% Applied</span>
+                </div>
+                <div className="flex justify-between text-zinc-600">
+                  <span>{messages.checkout.gst}</span>
+                  <span className="font-medium tabular-nums text-zinc-900">
+                    {formatInrFromPaise(hold.quotedGstPaise)}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between border-t border-dashed border-zinc-200 pt-3">
+                  <span className="text-sm font-bold text-zinc-950">
+                    {messages.checkout.totalPayable}
+                  </span>
+                  <span className="text-xl font-bold tracking-tight tabular-nums text-zinc-950">
+                    {formatInrFromPaise(hold.quotedTotalPaise)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Proceed to Pay CTA */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="group/pay inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D84E55] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#C43C43] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {isSubmitting
+                    ? "Opening Razorpay..."
+                    : formatMessage(messages.checkout.payButton, {
+                        total: formatInrFromPaise(hold.quotedTotalPaise),
+                      })}
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover/pay:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
+                <Lock className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                <span>256-bit secured Razorpay checkout · Instant receipt</span>
+              </p>
+            </div>
+          </div>
+        </aside>
+      </form>
     </div>
   );
 }

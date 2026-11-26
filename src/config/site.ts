@@ -1,15 +1,19 @@
 export const SITE_CONFIG = {
-  brandName: "Ajinkya Tour & Travels",
-  brandNameMr: "अजिंक्य टूर अँड ट्रॅव्हल्स",
-  legalEntityName: "Ajinkya Tour & Travels Pvt. Ltd.",
-  taglineEn: "Ashtavinayak Yatra Bus & Private Car Services",
-  taglineMr: "अष्टविनायक यात्रा बस आणि खाजगी कार सेवा",
+  brandName: "Ajinkya Tours",
+  brandNameMr: "अजिंक्य टूर्स",
+  legalEntityName: "Ajinkya Tours & Travels",
+  taglineEn:
+    "Ashtavinayak–Jejuri–Prati Balaji & Pandharpur–Gangapur–Tuljapur–Akkalkot Yatra",
+  taglineMr:
+    "अष्टविनायक–जेजुरी–प्रतिबालाजी व पंढरपूर–गाणगापूर–तुळजापूर–अक्कलकोट यात्रा",
   gstNumber: "27AABCA4921K1Z5",
-  supportPhone: "+91 20 2445 7890",
-  emergencyPhone: "+91 98220 45123",
+  supportPhone: "+91 89767 77755",
+  emergencyPhone: "+91 99306 68755",
   supportEmail: "bookings@ajinkyatours.in",
-  officeAddressEn: "Shop 4, Swargate Bus Stand Road, Near Sarasbaug, Pune, Maharashtra 411042",
-  officeAddressMr: "दुकान क्र. ४, स्वारगेट बस स्टँड रोड, सारसबाग जवळ, पुणे, महाराष्ट्र ४११०४२",
+  officeAddressEn:
+    "Shop No. 1, Giridhari Sadan, D.L. Vaidya Road, Dadar, Mumbai - 400028",
+  officeAddressMr:
+    "दुकान क्र. १, गिरिधारी सदन, डी. एल. वैद्य रोड, दादर, मुंबई - ४०००२८",
   timezone: "Asia/Kolkata",
   currency: "INR",
   bookingRules: {

@@ -73,7 +73,7 @@ export default async function LoginPage({
             className="inline-flex items-center gap-1.5 font-medium text-zinc-600 no-underline transition-colors hover:text-zinc-950"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>+91 20 2445 7890</span>
+            <span>+91 89767 77755</span>
           </Link>
         </div>
 

@@ -17,12 +17,10 @@ export default async function CheckoutPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary">
-        Complete Your Booking
-      </h1>
-      <CheckoutClient hold={hold} />
+    <div className="min-h-[calc(100vh-5rem)] bg-[#F5F5F7] py-6 sm:py-8">
+      <div className="mx-auto max-w-[1160px] px-4">
+        <CheckoutClient hold={hold} />
+      </div>
     </div>
   );
 }
-

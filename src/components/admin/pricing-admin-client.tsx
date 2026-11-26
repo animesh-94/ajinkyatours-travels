@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { MUMBAI_YATRA_PACKAGES } from "@/config/mumbai-packages";
 import { formatCommissionPctFromBps, formatInrFromPaise } from "@/lib/money";
 import { calculateTripFare, type PricingRuleInput } from "@/lib/pricing/engine";
 import { formatIstDateTime } from "@/lib/time";
@@ -80,16 +81,16 @@ export function PricingAdminClient({
     "" | "LUXURY_BUS" | "PRIVATE_CAR"
   >("");
 
-  // Live preview state
-  const [previewBaseRupees, setPreviewBaseRupees] = React.useState("2500");
+  // Live preview state (defaults to Official 49-Seat Bus + ₹6,000 Ashtavinayak base)
+  const [previewBaseRupees, setPreviewBaseRupees] = React.useState("6000");
   const [previewRouteId, setPreviewRouteId] = React.useState(
     routes[0]?.id ?? "sample-route",
   );
   const [previewVehicleType, setPreviewVehicleType] = React.useState<
     "LUXURY_BUS" | "PRIVATE_CAR"
   >("LUXURY_BUS");
-  const [previewTotalSeats, setPreviewTotalSeats] = React.useState("40");
-  const [previewAvailableSeats, setPreviewAvailableSeats] = React.useState("4");
+  const [previewTotalSeats, setPreviewTotalSeats] = React.useState("49");
+  const [previewAvailableSeats, setPreviewAvailableSeats] = React.useState("5");
   const [previewDepIst, setPreviewDepIst] = React.useState("2026-11-28T06:00");
 
   const [feedback, setFeedback] = React.useState<{
@@ -283,6 +284,93 @@ export function PricingAdminClient({
 
   return (
     <div className="space-y-6">
+      {/* Official Two-Route Brochure Tariff Reference */}
+      <section className="rounded-md border border-border bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <div>
+            <h2 className="text-sm font-bold uppercase tracking-wide text-foreground">
+              Official Mumbai Route Tariffs (2x2 AC Luxury Bus · 49 Seats)
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              5% universal instant discount + 5% GST apply automatically on top of base fares; fixed ₹500 broker split via Razorpay Route.
+            </p>
+          </div>
+          <Badge tone="emerald">2 Active Routes</Badge>
+        </div>
+
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          {MUMBAI_YATRA_PACKAGES.map((pkg) => {
+            const matchedRoute = routes.find((r) => r.code === pkg.routeCode);
+            return (
+              <div
+                key={pkg.slug}
+                className="space-y-2 rounded-sm border border-border bg-surface-raised p-3 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-foreground">
+                      {pkg.cardTitle}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {pkg.scheduleBadge} · Stay: {pkg.hotelStaySummary} ·{" "}
+                      <span className="font-mono">{pkg.routeCode}</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {pkg.tiers.map((tier) => (
+                    <div
+                      key={tier.id}
+                      className="flex flex-col justify-between rounded-sm border border-border bg-surface p-2"
+                    >
+                      <div>
+                        <p className="font-semibold text-foreground">
+                          {tier.roomTypeLabel}
+                        </p>
+                        <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-foreground">
+                          {formatInrFromPaise(tier.perAdultPaise)}
+                        </p>
+                        <p className="text-[10px] tabular-nums text-muted-foreground">
+                          3rd: {formatInrFromPaise(tier.thirdPersonPaise)} · Child:{" "}
+                          {formatInrFromPaise(tier.child3To8Paise)}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="mt-2 h-7 text-[11px]"
+                        onClick={() => {
+                          setPreviewBaseRupees(
+                            String(Math.round(tier.perAdultPaise / 100)),
+                          );
+                          setPreviewTotalSeats("49");
+                          if (matchedRoute) {
+                            setPreviewRouteId(matchedRoute.id);
+                          }
+                        }}
+                      >
+                        Simulate fare
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                  {pkg.extraPolicies.map((pol) => (
+                    <span key={pol.label}>
+                      {pol.label}:{" "}
+                      <strong className="font-mono text-foreground">
+                        {formatInrFromPaise(pol.amountPaise)}
+                      </strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="rounded-md border border-border bg-surface p-4">
         <form
           onSubmit={handleSaveCap}

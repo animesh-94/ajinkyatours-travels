@@ -21,6 +21,7 @@ import {
   type SeatLayoutCell,
   type VehicleSeatLayout,
 } from "@/db/types";
+import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -105,29 +106,7 @@ interface ManagedTripSeat {
 }
 
 function buildBusSeaterLayout(): VehicleSeatLayout {
-  const seats: SeatLayoutCell[] = [];
-  let num = 1;
-  for (let row = 0; row < 10; row++) {
-    for (let col = 0; col < 4; col++) {
-      seats.push({
-        seatNumber: `S${num}`,
-        deck: "LOWER",
-        seatType: "SEATER",
-        rowIndex: row,
-        colIndex: col,
-        isLadiesOnly: row === 0 && col < 2,
-        fareDeltaPaise: 0,
-      });
-      num += 1;
-    }
-  }
-  return {
-    rows: 10,
-    cols: 4,
-    hasUpperDeck: false,
-    aisleAfterCol: 1,
-    seats,
-  };
+  return buildOfficial49SeatBusLayout();
 }
 
 function buildBusSleeperLayout(): VehicleSeatLayout {
@@ -1396,7 +1375,7 @@ export function FleetAdminClient({
                     setVLayoutJson(JSON.stringify(buildBusSeaterLayout(), null, 2))
                   }
                 >
-                  2+2 Bus
+                  Official 2x2 Bus (49)
                 </Button>
                 <Button
                   type="button"
@@ -1441,25 +1420,61 @@ export function FleetAdminClient({
               <div className="space-y-2">
                 <p className="text-[11px] text-muted-foreground">
                   Click any seat below to toggle <strong>Ladies Only</strong>{" "}
-                  quota ({parsedDesignerLayout.seats.length} total seats):
+                  quota ({parsedDesignerLayout.seats.length} total seats ·{" "}
+                  {parsedDesignerLayout.rows} rows × {parsedDesignerLayout.cols}{" "}
+                  cols):
                 </p>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {parsedDesignerLayout.seats.map((seat) => (
-                    <button
-                      key={seat.seatNumber}
-                      type="button"
-                      onClick={() => toggleDesignerSeatLadies(seat.seatNumber)}
-                      className={cn(
-                        "rounded-sm border px-2 py-1.5 text-[11px] font-semibold transition-colors",
-                        seat.isLadiesOnly
-                          ? "border-rose-600 bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200"
-                          : "border-border bg-surface text-foreground hover:bg-surface-raised",
-                      )}
-                    >
-                      {seat.seatNumber}
-                      {seat.isLadiesOnly ? " (L)" : ""}
-                    </button>
-                  ))}
+                <div
+                  className="grid gap-1.5"
+                  style={{
+                    gridTemplateColumns: `repeat(${parsedDesignerLayout.cols}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {Array.from(
+                    {
+                      length:
+                        parsedDesignerLayout.rows * parsedDesignerLayout.cols,
+                    },
+                    (_, cellIdx) => {
+                      const r = Math.floor(cellIdx / parsedDesignerLayout.cols);
+                      const c = cellIdx % parsedDesignerLayout.cols;
+                      const seat = parsedDesignerLayout.seats.find(
+                        (s) =>
+                          s.deck === "LOWER" &&
+                          s.rowIndex === r &&
+                          s.colIndex === c,
+                      );
+                      if (!seat) {
+                        return (
+                          <div
+                            key={`aisle-${r}-${c}`}
+                            aria-hidden="true"
+                            className="flex items-center justify-center text-[10px] text-muted-foreground/40"
+                          >
+                            ·
+                          </div>
+                        );
+                      }
+                      return (
+                        <button
+                          key={seat.seatNumber}
+                          type="button"
+                          onClick={() =>
+                            toggleDesignerSeatLadies(seat.seatNumber)
+                          }
+                          className={cn(
+                            "rounded-sm border px-2 py-1.5 text-[11px] font-semibold transition-colors",
+                            seat.isLadiesOnly
+                              ? "border-rose-600 bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200"
+                              : "border-border bg-surface text-foreground hover:bg-surface-raised",
+                          )}
+                        >
+                          {seat.seatNumber}
+                          {seat.isLadiesOnly ? " (L)" : ""}
+                        </button>
+                      );
+                    },
+                  )}
                 </div>
               </div>
             ) : null}

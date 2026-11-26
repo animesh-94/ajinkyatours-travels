@@ -6,10 +6,11 @@ import {
   vehicleSeatLayoutSchema,
 } from "@/db/types";
 import { SITE_CONFIG } from "@/config/site";
+import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 
 describe("Phase 0 schema and configuration invariants", () => {
   it("stores site config in a single module with integer rules", () => {
-    expect(SITE_CONFIG.brandName).toBe("Ajinkya Tour & Travels");
+    expect(SITE_CONFIG.brandName).toBe("Ajinkya Tours");
     expect(SITE_CONFIG.timezone).toBe("Asia/Kolkata");
     expect(SITE_CONFIG.bookingRules.maxSeatsPerBooking).toBe(6);
     expect(SITE_CONFIG.bookingRules.holdDurationSeconds).toBe(420);
@@ -110,6 +111,32 @@ describe("Phase 0 schema and configuration invariants", () => {
       deltaPaise: 50000,
     });
     expect(result.success).toBe(false);
+  });
+
+  it("builds the official 49-seat 2x2 bus matrix (A-N & 1-35 with 5-seat rear bench)", () => {
+    const layout = buildOfficial49SeatBusLayout();
+    const parsed = vehicleSeatLayoutSchema.parse(layout);
+    expect(parsed.rows).toBe(12);
+    expect(parsed.cols).toBe(5);
+    expect(parsed.aisleAfterCol).toBeNull();
+    expect(parsed.seats).toHaveLength(49);
+
+    const byCoord = new Map(
+      parsed.seats.map((s) => [`${s.rowIndex},${s.colIndex}`, s.seatNumber]),
+    );
+    expect(byCoord.get("0,0")).toBe("A");
+    expect(byCoord.get("0,1")).toBe("B");
+    expect(byCoord.get("0,2")).toBeUndefined();
+    expect(byCoord.get("0,3")).toBe("C");
+    expect(byCoord.get("0,4")).toBe("D");
+    expect(byCoord.get("1,0")).toBe("H");
+    expect(byCoord.get("3,3")).toBe("1");
+    expect(byCoord.get("10,0")).toBe("30");
+    expect(byCoord.get("11,0")).toBe("31");
+    expect(byCoord.get("11,1")).toBe("32");
+    expect(byCoord.get("11,2")).toBe("33");
+    expect(byCoord.get("11,3")).toBe("34");
+    expect(byCoord.get("11,4")).toBe("35");
   });
 });
 

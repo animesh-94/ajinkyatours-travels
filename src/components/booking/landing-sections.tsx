@@ -13,22 +13,22 @@ const STATS_EN = [
   {
     value: "48,500+",
     label: "Pilgrims Served",
-    note: "Weekly Mumbai AC batches",
+    note: "Weekly & monthly Mumbai batches",
   },
   {
-    value: "1,420+",
-    label: "Yatras Completed",
-    note: "Scheduled 8-temple departures",
+    value: "2 Circuits",
+    label: "Official 3-Day Routes",
+    note: "Ashtavinayak & Pandharpur–Akkalkot",
   },
   {
-    value: "5% OFF",
-    label: "Every Booking",
-    note: "Applied automatically online",
+    value: "5% Off",
+    label: "Every Online Booking",
+    note: "Applied automatically at checkout",
   },
   {
-    value: "99.2%",
-    label: "On-Time Dispatch",
-    note: "GPS-tracked coaches & cars",
+    value: "49 Seats",
+    label: "2×2 AC Luxury Coaches",
+    note: "Borivali–Dadar & Dadar–Thane pickups",
   },
 ] as const;
 
@@ -36,12 +36,12 @@ const STATS_MR = [
   {
     value: "४८,५००+",
     label: "भाविकांना सेवा",
-    note: "मुंबईतून साप्ताहिक प्रस्थान",
+    note: "मुंबईतून नियमित प्रस्थान फेऱ्या",
   },
   {
-    value: "१,४२०+",
-    label: "पूर्ण झालेल्या यात्रा",
-    note: "नियमित ८ मंदिर दर्शन फेऱ्या",
+    value: "२ मार्ग",
+    label: "अधिकृत ३ दिवसीय यात्रा",
+    note: "अष्टविनायक व पंढरपूर–अक्कलकोट",
   },
   {
     value: "५% सवलत",
@@ -49,9 +49,9 @@ const STATS_MR = [
     note: "ऑनलाइन व्यवहारावर थेट लागू",
   },
   {
-    value: "९९.२%",
-    label: "वेळेवर प्रस्थान",
-    note: "जीपीएस ट्रॅक्ड बस व खाजगी कार",
+    value: "४९ आसने",
+    label: "२×२ एसी लक्झरी बस",
+    note: "बोरिवली–दादर व दादर–ठाणे पिकअप",
   },
 ] as const;
 

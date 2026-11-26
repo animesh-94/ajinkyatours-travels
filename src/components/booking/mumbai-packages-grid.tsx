@@ -3,157 +3,231 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Bus, Calendar, Car, Percent, Sparkles } from "lucide-react";
-import { MUMBAI_YATRA_PACKAGES } from "@/config/mumbai-packages";
+import { ArrowRight } from "lucide-react";
+import type { TripCardItem } from "@/components/shared/types";
+import {
+  MUMBAI_YATRA_PACKAGES,
+  type MumbaiYatraPackage,
+} from "@/config/mumbai-packages";
 import type { Locale } from "@/i18n";
 import { formatInrFromPaise } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
-export function MumbaiPackagesGrid({ locale = "en" }: { locale?: Locale }) {
+interface MumbaiPackagesGridProps {
+  locale?: Locale;
+  liveTrips: TripCardItem[];
+}
+
+function getVehicleCardImage(
+  trip: TripCardItem,
+  pkg: MumbaiYatraPackage,
+): string {
+  if (trip.vehicleType === "PRIVATE_CAR") {
+    return "/images/yatra/slide-7-family-car.jpg";
+  }
+  return pkg.routeCode === "MUM-PANDH-01"
+    ? "/images/yatra/slide-2-coach.jpg"
+    : "/images/yatra/slide-1-morgaon.jpg";
+}
+
+function formatCompactDepartureIst(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Scheduled";
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(d);
+}
+
+export function MumbaiPackagesGrid({
+  locale = "en",
+  liveTrips,
+}: MumbaiPackagesGridProps) {
   const isMr = locale === "mr";
   const reducedMotion = useReducedMotion();
 
   return (
-    <section
-      id="mumbai-packages"
-      aria-label={
-        isMr ? "मुंबई अष्टविनायक यात्रा पॅकेजेस" : "Ashtavinayak Packages from Mumbai"
-      }
-      className="border-b border-[#E7E0D2] bg-[#FBF7EE] py-12 sm:py-16"
-    >
-      <div className="mx-auto max-w-[1200px] px-4">
-        {/* Clean Centered Section Heading ("From Mumbai") */}
-        <div className="mb-10 flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#EAD9C4] bg-[#FFF5EC] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B83214]">
-            <Percent className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>
-              {isMr
-                ? "प्रत्येक बुकिंगवर ५% थेट सवलत"
-                : "5% Instant Discount on Every Booking"}
-            </span>
-          </div>
+    <div id="mumbai-packages">
+      {MUMBAI_YATRA_PACKAGES.map((pkg, sectionIdx) => {
+        const title = isMr ? pkg.cardTitleMr : pkg.cardTitle;
+        const schedule = isMr ? pkg.scheduleBadgeMr : pkg.scheduleBadge;
+        const shrines = isMr ? pkg.shrinesSubtitleMr : pkg.shrinesSubtitle;
+        const sectionNumber = String(sectionIdx + 1).padStart(2, "0");
 
-          <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl">
-            {isMr ? "मुंबई येथून अष्टविनायक यात्रा" : "From Mumbai"}
-          </h2>
-          <div
-            aria-hidden="true"
-            className="mt-2.5 h-[3px] w-20 rounded-full bg-[#E84C1C]"
-          />
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#57453A] sm:text-base">
-            {isMr
-              ? "मुंबईतून दर शुक्रवारी, शनिवारी व दररोज सुटणाऱ्या अधिकृत लक्झरी बस व खाजगी कार पॅकेजेस निवडा."
-              : "Choose your preferred Ashtavinayak Darshan coach or private family car package departing directly from Mumbai."}
-          </p>
-        </div>
+        const routeTrips = liveTrips.filter(
+          (t) => t.routeCode === pkg.routeCode,
+        );
 
-        {/* 4 Modern Elevated Package Cards */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {MUMBAI_YATRA_PACKAGES.map((pkg, idx) => {
-            const title = isMr ? pkg.cardTitleMr : pkg.cardTitle;
-            const schedule = isMr ? pkg.scheduleBadgeMr : pkg.scheduleBadge;
-            const isCar = pkg.vehicleType === "PRIVATE_CAR";
+        const cards: Array<{
+          key: string;
+          href: string;
+          imageSrc: string;
+          imageAlt: string;
+          vehicleKindLabel: string;
+          title: string;
+          metaLine: string;
+          pricePaise: number;
+          priceUnit: string;
+        }> =
+          routeTrips.length > 0
+            ? routeTrips.map((trip) => {
+                const isCar = trip.vehicleType === "PRIVATE_CAR";
+                const vehicleKind = isCar
+                  ? `Private ${trip.acType === "AC" ? "AC" : "Non-AC"} Car · ${trip.packagePersonCount ?? trip.totalSeats} Pax`
+                  : `${trip.acType === "AC" ? "AC" : "Non-AC"} Luxury Bus · ${trip.totalSeats} Seats`;
+                const seatsText = isCar
+                  ? `${trip.includedRooms} hotel room${trip.includedRooms === 1 ? "" : "s"} incl.`
+                  : `${trip.seatsAvailable} seats left`;
 
-            return (
-              <motion.article
-                key={pkg.slug}
-                initial={
-                  reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 }
-                }
-                whileInView={
-                  reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
-                }
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.38,
-                  delay: reducedMotion ? 0 : idx * 0.06,
-                }}
-                className="group flex flex-col overflow-hidden rounded-xl border border-[#E7E0D2] bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#E84C1C]/40 hover:shadow-[0_20px_40px_-20px_rgba(184,50,20,0.3)]"
-              >
-                {/* Clean High-Resolution Package Image */}
-                <Link
-                  href={`/packages/${pkg.slug}`}
-                  className="relative block aspect-[16/10] w-full overflow-hidden bg-[#181412]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={pkg.imageSrc}
-                    alt={pkg.imageAlt}
-                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"
-                  />
+                return {
+                  key: trip.id,
+                  href: `/packages/${pkg.slug}?tripId=${encodeURIComponent(trip.id)}`,
+                  imageSrc: getVehicleCardImage(trip, pkg),
+                  imageAlt: `${trip.vehicleName} — ${pkg.cardTitle}`,
+                  vehicleKindLabel: vehicleKind,
+                  title: trip.vehicleName,
+                  metaLine: `${formatCompactDepartureIst(trip.departureTimeIso)} · ${seatsText}`,
+                  pricePaise: trip.finalPriceInclusivePaise,
+                  priceUnit: isCar ? "/car" : "/seat",
+                };
+              })
+            : pkg.tiers.map((tier) => ({
+                key: `${pkg.slug}-${tier.id}`,
+                href: `/packages/${pkg.slug}?tier=${encodeURIComponent(tier.id)}`,
+                imageSrc: pkg.imageSrc,
+                imageAlt: `${tier.name} — ${pkg.cardTitle}`,
+                vehicleKindLabel: pkg.vehicleLabel,
+                title: tier.name,
+                metaLine: `${schedule} · Stay: ${pkg.hotelStaySummary}`,
+                pricePaise: tier.perAdultPaise,
+                priceUnit: "/adult",
+              }));
 
-                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#1C1917] shadow-xs">
-                    {isCar ? (
-                      <Car className="h-3.5 w-3.5 text-[#E84C1C]" aria-hidden="true" />
-                    ) : (
-                      <Bus className="h-3.5 w-3.5 text-[#E84C1C]" aria-hidden="true" />
-                    )}
-                    <span>{pkg.durationLabel}</span>
-                  </span>
+        const isWhiteSection = sectionIdx % 2 === 1;
 
-                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-md bg-[#E84C1C] px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    5% OFF
-                  </span>
-
-                  <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between text-[11px] font-semibold text-white">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3 w-3 text-[#FFD23F]" aria-hidden="true" />
-                      {schedule}
-                    </span>
-                  </div>
-                </Link>
-
-                {/* Card Body */}
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <h3 className="font-serif text-lg font-bold leading-snug text-[#1C1917] transition-colors group-hover:text-[#B83214]">
-                      <Link
-                        href={`/packages/${pkg.slug}`}
-                        className="text-inherit no-underline"
-                      >
-                        {title}
-                      </Link>
-                    </h3>
-                    <p className="mt-2 text-xs text-[#6E5D53]">
-                      {pkg.tiers.map((t) => t.name.split(" (")[0]).join(" · ")}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 space-y-3 border-t border-[#F4EDE0] pt-4">
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E5D53]">
-                        {isMr ? "सुरुवातीचा दर" : "Starts from"}
-                      </span>
-                      <span className="font-serif text-xl font-bold tabular-nums text-[#B83214]">
-                        {formatInrFromPaise(pkg.startingPricePaise)}
-                        <span className="ml-0.5 font-sans text-[11px] font-medium text-[#6E5D53]">
-                          {isCar ? "/car" : "/pax"}
-                        </span>
-                      </span>
-                    </div>
-
-                    <Link
-                      href={`/packages/${pkg.slug}`}
-                      className="btn-shimmer group/cta inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#B81D13] px-4 text-sm font-bold text-white no-underline shadow-xs hover:bg-[#99150C]"
-                    >
-                      <span>{isMr ? "बुक करा" : "Book Now"}</span>
-                      <ArrowRight
-                        className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </div>
+        return (
+          <section
+            key={pkg.slug}
+            id={`route-${pkg.slug}`}
+            aria-label={title}
+            className={cn(
+              "border-b border-zinc-200 py-14 sm:py-16",
+              isWhiteSection ? "bg-white" : "bg-[#F5F5F7]",
+            )}
+          >
+            <div className="mx-auto max-w-[1160px] px-4 sm:px-6">
+              {/* Clean Studio Section Header */}
+              <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-5 md:flex-row md:items-end">
+                <div className="max-w-2xl space-y-1">
+                  <p className="text-xs font-medium text-zinc-500">
+                    <span className="font-semibold text-[#D84E55]">
+                      {isMr ? `मार्ग ${sectionNumber}` : `Route ${sectionNumber}`}
+                    </span>{" "}
+                    · {schedule} · {pkg.hotelStaySummary}
+                  </p>
+                  <h2 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+                    {title}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-zinc-600">
+                    {shrines}
+                  </p>
                 </div>
-              </motion.article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+
+                <div className="flex shrink-0 flex-col items-start gap-1 md:items-end">
+                  <span className="text-xs text-zinc-500">
+                    Pickups: {pkg.pickupCorridorSummary}
+                  </span>
+                  <Link
+                    href={`/packages/${pkg.slug}`}
+                    className="group/all inline-flex items-center gap-1.5 text-xs font-semibold text-[#D84E55] no-underline transition-colors hover:text-[#C43C43]"
+                  >
+                    <span>
+                      {isMr
+                        ? "संपूर्ण दर व प्रवासक्रम पहा"
+                        : "Full itinerary & tariff"}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover/all:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Compact 4-Column Bus / Car Card Grid */}
+              <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {cards.map((card, cardIdx) => (
+                  <motion.div
+                    key={card.key}
+                    initial={
+                      reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
+                    }
+                    whileInView={
+                      reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
+                    }
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.25,
+                      delay: reducedMotion ? 0 : Math.min(cardIdx * 0.04, 0.2),
+                    }}
+                  >
+                    <Link
+                      href={card.href}
+                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white no-underline shadow-2xs transition-all duration-200 hover:border-zinc-300 hover:shadow-sm"
+                    >
+                      {/* Clean Unobstructed Vehicle Thumbnail */}
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={card.imageSrc}
+                          alt={card.imageAlt}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+
+                      {/* Compact Card Body */}
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <div>
+                          <p className="text-[11px] font-medium text-zinc-500">
+                            {card.vehicleKindLabel}
+                          </p>
+                          <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug tracking-tight text-zinc-950 transition-colors group-hover:text-[#D84E55]">
+                            {card.title}
+                          </h3>
+                          <p className="mt-1.5 text-xs tabular-nums text-zinc-500">
+                            {card.metaLine}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex items-baseline justify-between border-t border-zinc-100 pt-3">
+                          <div className="tabular-nums">
+                            <span className="text-base font-bold tracking-tight text-zinc-950">
+                              {formatInrFromPaise(card.pricePaise)}
+                            </span>
+                            <span className="ml-0.5 text-[11px] text-zinc-500">
+                              {card.priceUnit}
+                            </span>
+                          </div>
+
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 transition-colors group-hover:text-[#D84E55]">
+                            <span>{isMr ? "पहा" : "Details"}</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }
-
