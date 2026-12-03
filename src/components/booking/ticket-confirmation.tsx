@@ -30,7 +30,7 @@ function buildIcsHref(ticket: BookingTicketView): string {
     "VERSION:2.0",
     "PRODID:-//Ajinkya Tours//Mumbai Yatra//EN",
     "BEGIN:VEVENT",
-    `UID:${ticket.pnr}@ajinkyatours.in`,
+    `UID:${ticket.pnr}@ajinkyatours.com`,
     `DTSTART:${toIcsTimestamp(ticket.departureTimeIso)}`,
     `DTEND:${toIcsTimestamp(ticket.arrivalTimeIso)}`,
     `SUMMARY:${ticket.routeNameEn} (Seats: ${seatSummary})`,

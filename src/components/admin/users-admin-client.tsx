@@ -314,7 +314,7 @@ export function UsersAdminClient({
               type="email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              placeholder="ops@ajinkyatours.in"
+              placeholder="ops@ajinkyatours.com"
               required
             />
           </div>

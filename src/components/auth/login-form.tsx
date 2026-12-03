@@ -74,7 +74,7 @@ export function LoginForm({
             autoComplete="email"
             {...form.register("email")}
             placeholder={
-              isAdmin ? "ops@ajinkyatours.in" : "agency@ajinkyatours.in"
+              isAdmin ? "ops@ajinkyatours.com" : "agency@ajinkyatours.com"
             }
             className="h-11 w-full rounded-full border border-zinc-200 bg-white px-4 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
           />
@@ -141,10 +141,10 @@ export function LoginForm({
             </a>{" "}
             or{" "}
             <a
-              href="mailto:bookings@ajinkyatours.in"
+              href="mailto:bookings@ajinkyatours.com"
               className="font-medium text-zinc-900 underline underline-offset-4"
             >
-              bookings@ajinkyatours.in
+              bookings@ajinkyatours.com
             </a>
             .
           </div>
