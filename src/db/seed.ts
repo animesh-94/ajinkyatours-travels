@@ -1,5 +1,9 @@
 import { hash } from "bcryptjs";
 import { and, eq, gte } from "drizzle-orm";
+import {
+  buildBoardingRouteStops,
+  buildDroppingRouteStops,
+} from "@/config/pickup-points";
 import { SITE_CONFIG } from "@/config/site";
 import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 import { getDb, getPool, type Database } from "./index";
@@ -302,46 +306,8 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       durationHours: 60,
       distanceKm: 760,
       templeStops: TEMPLE_STOPS_TEMPLATE,
-      boarding: [
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Borivali East — National Park Gate (Borivali–Dadar)",
-          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क गेट",
-          offsetMinutes: 0,
-        },
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Dadar — Giridhari Sadan / Dadar TT Circle",
-          stopNameMr: "दादर — गिरिधारी सदन / दादर टीटी सर्कल",
-          offsetMinutes: 45,
-        },
-        {
-          cityName: "Thane",
-          stopNameEn: "Thane — Teen Hath Naka (Dadar–Thane)",
-          stopNameMr: "ठाणे — तीन हात नाका",
-          offsetMinutes: 85,
-        },
-      ],
-      dropping: [
-        {
-          cityName: "Thane",
-          stopNameEn: "Thane — Teen Hath Naka Drop",
-          stopNameMr: "ठाणे — तीन हात नाका उतार",
-          offsetMinutes: 3500,
-        },
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Dadar — Dadar TT / Giridhari Sadan Drop",
-          stopNameMr: "दादर — दादर टीटी / गिरिधारी सदन उतार",
-          offsetMinutes: 3550,
-        },
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Borivali East — National Park Drop",
-          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क उतार",
-          offsetMinutes: 3600,
-        },
-      ],
+      boarding: buildBoardingRouteStops(true),
+      dropping: buildDroppingRouteStops(3400),
     },
     {
       code: "MUM-PANDH-01",
@@ -355,46 +321,8 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       durationHours: 60,
       distanceKm: 980,
       templeStops: PANDHARPUR_TEMPLE_STOPS,
-      boarding: [
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Borivali East — National Park Gate (Borivali to Dadar)",
-          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क गेट",
-          offsetMinutes: 0,
-        },
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Dadar — Giridhari Sadan / Dadar TT Circle",
-          stopNameMr: "दादर — गिरिधारी सदन / दादर टीटी सर्कल",
-          offsetMinutes: 45,
-        },
-        {
-          cityName: "Thane",
-          stopNameEn: "Thane — Teen Hath Naka (Dadar to Thane)",
-          stopNameMr: "ठाणे — तीन हात नाका",
-          offsetMinutes: 85,
-        },
-      ],
-      dropping: [
-        {
-          cityName: "Thane",
-          stopNameEn: "Thane — Teen Hath Naka Drop",
-          stopNameMr: "ठाणे — तीन हात नाका उतार",
-          offsetMinutes: 3500,
-        },
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Dadar — Dadar TT / Giridhari Sadan Drop",
-          stopNameMr: "दादर — दादर टीटी / गिरिधारी सदन उतार",
-          offsetMinutes: 3550,
-        },
-        {
-          cityName: "Mumbai",
-          stopNameEn: "Borivali East — National Park Drop",
-          stopNameMr: "बोरिवली पूर्व — नॅशनल पार्क उतार",
-          offsetMinutes: 3600,
-        },
-      ],
+      boarding: buildBoardingRouteStops(true),
+      dropping: buildDroppingRouteStops(3400),
     },
   ];
 

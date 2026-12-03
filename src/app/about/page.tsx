@@ -29,7 +29,7 @@ const FACTS = [
   {
     value: "5% Off",
     label: "Every Online Booking",
-    detail: "Transparent GST-inclusive billing with instant digital PNR",
+    detail: "Transparent GST-inclusive billing with instant seat confirmation",
   },
 ] as const;
 

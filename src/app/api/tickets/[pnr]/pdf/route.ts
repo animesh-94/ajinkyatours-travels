@@ -14,7 +14,7 @@ export async function GET(
   const parsed = trackBookingInputSchema.safeParse({ pnr, phone });
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Valid PNR and 10-digit phone number are required." },
+      { error: "Valid booking reference and 10-digit phone number are required." },
       { status: 400 },
     );
   }
@@ -23,17 +23,18 @@ export async function GET(
   const ticket = await getBookingTicket(db, parsed.data.pnr, parsed.data.phone);
   if (!ticket) {
     return NextResponse.json(
-      { error: "Booking not found for this PNR and phone." },
+      { error: "Booking not found for this reference and phone." },
       { status: 404 },
     );
   }
 
+  const seatSlug = ticket.passengers.map((p) => p.seatNumber).join("-") || "seats";
   const pdfBytes = await generateTicketPdf(ticket);
   return new NextResponse(Buffer.from(pdfBytes), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="ticket-${ticket.pnr}.pdf"`,
+      "Content-Disposition": `attachment; filename="ajinkya-ticket-seats-${seatSlug}.pdf"`,
       "Cache-Control": "private, no-store",
     },
   });

@@ -9,13 +9,13 @@ import { formatIstDateTime } from "@/lib/time";
 export function BrokerBookingsTable({ rows }: { rows: BrokerBookingRow[] }) {
   const columns: DataTableColumn<BrokerBookingRow>[] = [
     {
-      key: "pnr",
-      header: "PNR",
-      sortValue: (r) => r.pnr,
+      key: "seats",
+      header: "Booked Seats",
+      sortValue: (r) => r.seats.join(", "),
       render: (r) => (
         <div>
           <p className="font-mono text-sm font-bold tabular-nums text-foreground">
-            {r.pnr}
+            {r.seats.length > 0 ? r.seats.join(", ") : "Package"}
           </p>
           <p className="text-xs text-muted-foreground">
             {r.channel === "BROKER_PORTAL" ? "Portal booking" : "Referral code"}
@@ -99,9 +99,9 @@ export function BrokerBookingsTable({ rows }: { rows: BrokerBookingRow[] }) {
       rows={rows}
       columns={columns}
       getRowId={(r) => r.id}
-      searchPlaceholder="Search PNR, customer, phone..."
+      searchPlaceholder="Search seats, customer, phone..."
       matchesSearch={(r, q) =>
-        r.pnr.toLowerCase().includes(q) ||
+        r.seats.join(" ").toLowerCase().includes(q) ||
         r.customerName.toLowerCase().includes(q) ||
         r.customerPhone.includes(q)
       }

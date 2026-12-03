@@ -3,6 +3,8 @@ import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { SITE_CONFIG } from "@/config/site";
 import type { Database } from "@/db";
 import {
+  bookings,
+  bookingSeats,
   routeStops,
   seatHolds,
   tripSeats,
@@ -48,10 +50,36 @@ export async function sweepExpiredHolds(
       )
     : and(isNull(seatHolds.releasedAt), lte(seatHolds.expiresAt, now));
 
-  await dbOrTx
+  const expiredHolds = await dbOrTx
     .update(seatHolds)
     .set({ releasedAt: now })
-    .where(holdCondition);
+    .where(holdCondition)
+    .returning({ id: seatHolds.id });
+
+  if (expiredHolds.length > 0) {
+    const expiredHoldIds = expiredHolds.map((h) => h.id);
+    const abandonedPendingBookings = await dbOrTx
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(
+        and(
+          inArray(bookings.holdId, expiredHoldIds),
+          eq(bookings.status, "PENDING_PAYMENT"),
+        ),
+      );
+
+    if (abandonedPendingBookings.length > 0) {
+      await dbOrTx
+        .update(bookingSeats)
+        .set({ isActive: false })
+        .where(
+          inArray(
+            bookingSeats.bookingId,
+            abandonedPendingBookings.map((b) => b.id),
+          ),
+        );
+    }
+  }
 
   if (released.length > 0) {
     logInfo("holds_swept", {
@@ -326,7 +354,7 @@ export async function releaseHoldByToken(
       )
       .returning({ id: tripSeats.id });
 
-    await tx
+    const releasedHolds = await tx
       .update(seatHolds)
       .set({ releasedAt: now })
       .where(
@@ -334,7 +362,35 @@ export async function releaseHoldByToken(
           eq(seatHolds.holdToken, holdToken),
           isNull(seatHolds.releasedAt),
         ),
-      );
+      )
+      .returning({ id: seatHolds.id });
+
+    if (releasedHolds.length > 0) {
+      const pendingForHold = await tx
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(
+          and(
+            inArray(
+              bookings.holdId,
+              releasedHolds.map((h) => h.id),
+            ),
+            eq(bookings.status, "PENDING_PAYMENT"),
+          ),
+        );
+
+      if (pendingForHold.length > 0) {
+        await tx
+          .update(bookingSeats)
+          .set({ isActive: false })
+          .where(
+            inArray(
+              bookingSeats.bookingId,
+              pendingForHold.map((b) => b.id),
+            ),
+          );
+      }
+    }
 
     return { released: releasedSeats.length > 0 };
   });

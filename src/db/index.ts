@@ -6,6 +6,21 @@ const globalForDb = globalThis as unknown as {
   pgPool: Pool | undefined;
 };
 
+/**
+ * Strips Prisma-only query parameters (such as `?pgbouncer=true`) if pasted
+ * verbatim from the Supabase Pro Transaction Pooler (:6543) dashboard snippet.
+ */
+function normalizeConnectionString(raw: string): string {
+  try {
+    const parsed = new URL(raw);
+    parsed.searchParams.delete("pgbouncer");
+    parsed.searchParams.delete("connection_limit");
+    return parsed.toString();
+  } catch {
+    return raw;
+  }
+}
+
 function resolveSslConfig(connectionString: string): PoolConfig["ssl"] {
   const caCert = process.env.DATABASE_CA_CERT?.trim();
   if (caCert) {
@@ -33,25 +48,47 @@ function resolveSslConfig(connectionString: string): PoolConfig["ssl"] {
       return true;
     }
 
-    // Remote managed Postgres (e.g. Supabase Supavisor / Neon) uses TLS with a proxy cert chain.
+    // Supabase Pro Supavisor (:6543 Transaction / :5432 Session) uses TLS.
     return { rejectUnauthorized: false };
   } catch {
     return undefined;
   }
 }
 
+function resolvePoolMax(): number {
+  const raw = Number.parseInt(process.env.DATABASE_POOL_MAX ?? "", 10);
+  if (Number.isFinite(raw) && raw >= 2 && raw <= 100) {
+    return raw;
+  }
+  // Tuned for long-running Hostinger Node.js server against Supabase Pro ($25/mo)
+  // Supavisor Transaction Pooler (:6543) or Session Pooler (:5432).
+  return 15;
+}
+
 function createPool(): Pool {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) {
     throw new Error("DATABASE_URL environment variable is not set");
   }
-  return new Pool({
+  const connectionString = normalizeConnectionString(rawUrl);
+
+  const pool = new Pool({
     connectionString,
     ssl: resolveSslConfig(connectionString),
-    max: 10,
-    idleTimeoutMillis: 10_000,
-    connectionTimeoutMillis: 5_000,
+    max: resolvePoolMax(),
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+    statement_timeout: 30_000,
   });
+
+  // Prevent unhandled idle socket resets from crashing a persistent Hostinger Node process.
+  pool.on("error", (err) => {
+    console.error("[db:pool] unexpected idle client error:", err.message);
+  });
+
+  return pool;
 }
 
 export function getPool(): Pool {

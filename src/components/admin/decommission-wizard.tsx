@@ -162,16 +162,16 @@ export function DecommissionWizard({
 
   const refundColumns: DataTableColumn<AdminRefundRow>[] = [
     {
-      key: "pnr",
-      header: "PNR & Customer",
-      sortValue: (row) => row.pnr,
+      key: "customer",
+      header: "Customer",
+      sortValue: (row) => row.customerName,
       render: (row) => (
         <div>
-          <p className="font-mono text-xs font-bold text-foreground">
-            {row.pnr}
+          <p className="text-xs font-bold text-foreground">
+            {row.customerName}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {row.customerName} • {row.customerPhone}
+          <p className="text-xs tabular-nums text-muted-foreground">
+            {row.customerPhone}
           </p>
         </div>
       ),
@@ -399,7 +399,6 @@ export function DecommissionWizard({
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-surface-raised text-muted-foreground">
                     <tr>
-                      <th className="p-2">PNR</th>
                       <th className="p-2">Customer</th>
                       <th className="p-2">Trip (IST)</th>
                       <th className="p-2 text-right">Refund</th>
@@ -408,9 +407,6 @@ export function DecommissionWizard({
                   <tbody className="divide-y divide-border">
                     {preview.affectedBookings.map((b) => (
                       <tr key={b.bookingId}>
-                        <td className="p-2 font-mono font-bold text-foreground">
-                          {b.pnr}
-                        </td>
                         <td className="p-2 text-text-secondary">
                           {b.customerName} ({b.customerPhone})
                         </td>
@@ -541,7 +537,7 @@ export function DecommissionWizard({
           rows={refunds}
           columns={refundColumns}
           getRowId={(r) => r.id}
-          searchPlaceholder="Search PNR, customer, or vehicle..."
+          searchPlaceholder="Search customer, phone, or vehicle..."
           matchesSearch={(row, q) =>
             [
               row.pnr,

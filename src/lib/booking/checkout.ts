@@ -613,15 +613,16 @@ export async function finalizeCapturedPayment(
       tripRow.trip.status === "SCHEDULED" &&
       tripRow.trip.departureTime > now;
 
+    const holdValid =
+      hold !== undefined && hold.releasedAt === null && hold.expiresAt > now;
+
     const seatsStillClaimable =
       tripOpen &&
+      holdValid &&
       lockedTripSeats.length === seatIds.length &&
-      lockedTripSeats.every((seat) => {
-        if (seat.status === "HELD" && hold && seat.heldByToken === hold.holdToken) {
-          return true;
-        }
-        return seat.status === "AVAILABLE";
-      });
+      lockedTripSeats.every(
+        (seat) => seat.status === "HELD" && seat.heldByToken === hold.holdToken,
+      );
 
     if (!seatsStillClaimable) {
       await tx
@@ -653,6 +654,31 @@ export async function finalizeCapturedPayment(
         .set({ isActive: false })
         .where(eq(bookingSeats.bookingId, booking.id));
 
+      if (hold) {
+        await tx
+          .update(tripSeats)
+          .set({
+            status: "AVAILABLE",
+            heldByToken: null,
+            heldUntil: null,
+            version: sql`${tripSeats.version} + 1`,
+          })
+          .where(
+            and(
+              inArray(tripSeats.id, seatIds),
+              eq(tripSeats.status, "HELD"),
+              eq(tripSeats.heldByToken, hold.holdToken),
+            ),
+          );
+
+        if (hold.releasedAt === null) {
+          await tx
+            .update(seatHolds)
+            .set({ releasedAt: now })
+            .where(eq(seatHolds.id, hold.id));
+        }
+      }
+
       const insertedRefunds = await tx
         .insert(refunds)
         .values({
@@ -668,14 +694,15 @@ export async function finalizeCapturedPayment(
 
       createdAutoRefundId = insertedRefunds[0]?.id ?? null;
 
+      const seatListLabel = bSeats.map((s) => s.seatNumber).join(", ");
       await enqueueNotification(tx, {
         eventType: "HOLD_EXPIRED_AUTO_REFUND",
         channel: "EMAIL",
         recipient: booking.customerEmail,
-        subject: `Auto-Refund Initiated — PNR ${booking.pnr}`,
+        subject: `Auto-Refund Initiated — Seats ${seatListLabel} (${SITE_CONFIG.brandName})`,
         payload: {
-          pnr: booking.pnr,
           customerName: booking.customerName,
+          seats: bSeats.map((s) => s.seatNumber),
           refundAmountPaise: payment.amountPaise,
           reason:
             "Your 7-minute seat hold expired before payment completion, so an automatic refund has been initiated.",
@@ -743,7 +770,7 @@ export async function finalizeCapturedPayment(
           entryType: "EARNED",
           amountPaise: booking.brokerCommissionPaise,
           rateBpsSnapshot: booking.brokerCommissionRateBps,
-          note: `Commission earned on PNR ${booking.pnr}`,
+          note: `Commission earned on seats ${bSeats.map((s) => s.seatNumber).join(", ")}`,
         })
         .onConflictDoNothing();
     }
@@ -754,13 +781,13 @@ export async function finalizeCapturedPayment(
       .where(eq(routeStops.id, booking.boardingStopId))
       .limit(1);
 
+    const confirmedSeatList = bSeats.map((s) => s.seatNumber).join(", ");
     await enqueueNotification(tx, {
       eventType: "BOOKING_CONFIRMED",
       channel: "EMAIL",
       recipient: booking.customerEmail,
-      subject: `Booking Confirmed — PNR ${booking.pnr} (${SITE_CONFIG.brandName})`,
+      subject: `Seats Confirmed (${confirmedSeatList}) — ${SITE_CONFIG.brandName}`,
       payload: {
-        pnr: booking.pnr,
         customerName: booking.customerName,
         routeName: tripRow?.route.nameEn,
         departureTimeIso: tripRow?.trip.departureTime.toISOString(),
@@ -775,7 +802,6 @@ export async function finalizeCapturedPayment(
       channel: "SMS",
       recipient: booking.customerPhone,
       payload: {
-        pnr: booking.pnr,
         customerName: booking.customerName,
         seats: bSeats.map((s) => s.seatNumber),
         totalAmountPaise: booking.totalAmountPaise,
@@ -862,7 +888,7 @@ export async function cancelGuestBooking(
       return {
         ok: false as const,
         code: "NOT_FOUND" as const,
-        message: "No booking found for that PNR and phone number.",
+        message: "No booking found for that reference and phone number.",
       };
     }
 
@@ -870,7 +896,7 @@ export async function cancelGuestBooking(
       return {
         ok: false as const,
         code: "NOT_CANCELLABLE" as const,
-        message: `Booking ${booking.pnr} is ${booking.status.toLowerCase()} and cannot be cancelled.`,
+        message: `This booking is ${booking.status.toLowerCase()} and cannot be cancelled.`,
       };
     }
 
@@ -978,7 +1004,7 @@ export async function cancelGuestBooking(
           entryType: "REVERSED",
           amountPaise: booking.brokerCommissionPaise,
           rateBpsSnapshot: booking.brokerCommissionRateBps,
-          note: `Commission reversed on customer cancellation of PNR ${booking.pnr}`,
+          note: `Commission reversed on customer cancellation of seats ${bSeats.map((s) => s.seatNumber).join(", ")}`,
         })
         .onConflictDoNothing();
     }
@@ -1002,10 +1028,10 @@ export async function cancelGuestBooking(
       eventType: "BOOKING_CANCELLED_BY_USER",
       channel: "EMAIL",
       recipient: booking.customerEmail,
-      subject: `Booking Cancelled — PNR ${booking.pnr}`,
+      subject: `Booking Cancelled — Seats ${bSeats.map((s) => s.seatNumber).join(", ")}`,
       payload: {
-        pnr: booking.pnr,
         customerName: booking.customerName,
+        seats: bSeats.map((s) => s.seatNumber),
         refundAmountPaise,
       },
     });

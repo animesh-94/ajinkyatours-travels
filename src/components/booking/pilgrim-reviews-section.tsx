@@ -49,9 +49,9 @@ const REVIEWS: PilgrimReview[] = [
     vehicleLabel: "BharatBenz Sleeper",
     rating: 5,
     quoteEn:
-      "Clean sleeper berths, punctual 5:30 AM departure from Nashik CBS, and instant PDF PNR confirmation right after payment.",
+      "Clean seats, punctual departure from Mumbai, and instant PDF e-ticket right after payment.",
     quoteMr:
-      "स्वच्छ स्लीपर बर्थ, नाशिक येथून वेळेवर प्रस्थान आणि त्वरित पीएनआर तिकीट मिळाले.",
+      "स्वच्छ आसने, मुंबईहून वेळेवर प्रस्थान आणि पेमेंटनंतर त्वरित ई-तिकीट मिळाले.",
   },
   {
     id: "rev-4",

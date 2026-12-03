@@ -1614,7 +1614,7 @@ export async function adminCancelBookingAction(
             entryType: "REVERSED",
             amountPaise: booking.brokerCommissionPaise,
             rateBpsSnapshot: booking.brokerCommissionRateBps ?? null,
-            note: `Reversed on admin cancellation of PNR ${booking.pnr}`,
+            note: `Reversed on admin cancellation (${booking.customerName})`,
             createdByUserId: admin.userId,
           })
           .onConflictDoNothing();
@@ -1642,9 +1642,8 @@ export async function adminCancelBookingAction(
         eventType: "BOOKING_CANCELLED_ADMIN",
         channel: "EMAIL",
         recipient: booking.customerEmail,
-        subject: `Booking Cancelled — PNR ${booking.pnr}`,
+        subject: `Booking Cancelled — ${SITE_CONFIG.brandName}`,
         payload: {
-          pnr: booking.pnr,
           customerName: booking.customerName,
           reason,
           refundAmountPaise,

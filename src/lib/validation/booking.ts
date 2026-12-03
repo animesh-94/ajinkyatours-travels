@@ -83,7 +83,7 @@ export const trackBookingInputSchema = z.object({
   pnr: z
     .string()
     .trim()
-    .min(6, "Enter your booking PNR")
+    .min(6, "Enter a valid booking reference")
     .max(20)
     .transform((v) => v.toUpperCase()),
   phone: indianPhoneSchema,

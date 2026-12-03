@@ -1,4 +1,5 @@
 import { eq, sql } from "drizzle-orm";
+import { SITE_CONFIG } from "@/config/site";
 import type { Database } from "@/db";
 import {
   bookings,
@@ -94,7 +95,7 @@ export async function processSingleRefund(
         balanceAfterPaise,
         idempotencyKey: `wallet_refund_${refundId}`,
         reference: row.booking.pnr,
-        note: `Wallet refund credited for PNR ${row.booking.pnr} (${row.refund.reason})`,
+        note: `Wallet refund credited (${row.refund.reason})`,
         createdByUserId: initiatedByUserId ?? row.refund.initiatedByUserId,
       });
 
@@ -121,7 +122,7 @@ export async function processSingleRefund(
         eventType: "REFUND_COMPLETED",
         channel: "EMAIL",
         recipient: broker.email,
-        subject: `Wallet Refund Credited — PNR ${row.booking.pnr}`,
+        subject: `Wallet Refund Credited — ${SITE_CONFIG.brandName}`,
         payload: {
           pnr: row.booking.pnr,
           customerName: broker.contactPerson,
@@ -190,7 +191,7 @@ export async function processSingleRefund(
     if ("missingPaymentId" in locked && locked.missingPaymentId) {
       await notifyOperatorAlert({
         event: "refund_failed_missing_payment_id",
-        subject: `Refund Failed — PNR ${locked.row.booking.pnr}`,
+        subject: `Refund Failed — ${SITE_CONFIG.brandName}`,
         message: `Refund ${refundId} failed because payment ${locked.row.payment.id} has no gatewayPaymentId.`,
         context: {
           refundId,
@@ -251,7 +252,7 @@ export async function processSingleRefund(
           eventType: "REFUND_COMPLETED",
           channel: "EMAIL",
           recipient: locked.row.booking.customerEmail,
-          subject: `Refund Processed — PNR ${locked.row.booking.pnr}`,
+          subject: `Refund Processed — ${SITE_CONFIG.brandName}`,
           payload: {
             pnr: locked.row.booking.pnr,
             customerName: locked.row.booking.customerName,
@@ -272,8 +273,8 @@ export async function processSingleRefund(
     } else {
       await notifyOperatorAlert({
         event: "refund_failed_gateway_status",
-        subject: `Refund Failed — PNR ${locked.row.booking.pnr}`,
-        message: `Razorpay refund ${refundId} for PNR ${locked.row.booking.pnr} returned failed status.`,
+        subject: `Refund Failed — ${SITE_CONFIG.brandName}`,
+        message: `Razorpay refund ${refundId} for booking ${locked.row.booking.id} returned failed status.`,
         context: {
           refundId,
           pnr: locked.row.booking.pnr,
@@ -303,8 +304,8 @@ export async function processSingleRefund(
 
     await notifyOperatorAlert({
       event: "refund_failed_exception",
-      subject: `Refund Exception — PNR ${locked.row.booking.pnr}`,
-      message: `Razorpay refund ${refundId} for PNR ${locked.row.booking.pnr} threw an error: ${message}`,
+      subject: `Refund Exception — ${SITE_CONFIG.brandName}`,
+      message: `Razorpay refund ${refundId} for booking ${locked.row.booking.id} threw an error: ${message}`,
       err,
       context: {
         refundId,

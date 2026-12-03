@@ -222,7 +222,8 @@ export async function trackBookingAction(rawInput: unknown): Promise<
   if (!parsed.success) {
     return {
       ok: false,
-      message: parsed.error.issues[0]?.message ?? "Enter a valid PNR and phone.",
+      message:
+        parsed.error.issues[0]?.message ?? "Enter a valid booking reference and phone.",
     };
   }
 
@@ -245,7 +246,7 @@ export async function trackBookingAction(rawInput: unknown): Promise<
   if (!ticket) {
     return {
       ok: false,
-      message: "No booking matches that PNR and phone number.",
+      message: "No booking matches that reference and phone number.",
     };
   }
 

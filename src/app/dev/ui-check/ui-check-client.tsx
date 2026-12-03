@@ -249,7 +249,7 @@ export function UiCheckClient() {
             />
             <ErrorState
               title="Payment verification timed out"
-              description="Do not pay again. Check your PNR status or retry verification."
+              description="Do not pay again. Check your booking confirmation email or retry verification."
               retryLabel="Verify status"
               onRetry={() => setLastActionNote("Retry clicked")}
             />

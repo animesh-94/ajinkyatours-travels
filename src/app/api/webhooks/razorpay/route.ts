@@ -152,7 +152,7 @@ export async function POST(request: NextRequest) {
                   ? transfer.amount
                   : (row.booking.brokerCommissionPaise ?? 50000),
               rateBpsSnapshot: row.booking.brokerCommissionRateBps,
-              note: `Razorpay Route instant settlement (${transferId}) — PNR ${row.booking.pnr}`,
+              note: `Razorpay Route instant settlement (${transferId})`,
             })
             .onConflictDoNothing();
         } else if (
@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
                   ? transfer.amount
                   : (row.booking.brokerCommissionPaise ?? 50000),
               rateBpsSnapshot: row.booking.brokerCommissionRateBps,
-              note: `Razorpay Route transfer reversed (${transferId}) — PNR ${row.booking.pnr}`,
+              note: `Razorpay Route transfer reversed (${transferId})`,
             })
             .onConflictDoNothing();
         }

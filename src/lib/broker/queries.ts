@@ -1,6 +1,7 @@
-import { asc, desc, eq, gte } from "drizzle-orm";
+import { asc, desc, eq, gte, inArray } from "drizzle-orm";
 import type { Database } from "@/db";
 import {
+  bookingSeats,
   brokerCommissionLedger,
   brokerKycDocuments,
   brokerWalletTopupRequests,
@@ -217,6 +218,7 @@ export async function getBrokerLedger(
 export interface BrokerBookingRow {
   id: string;
   pnr: string;
+  seats: string[];
   channel: "GUEST_WEB" | "BROKER_PORTAL";
   customerName: string;
   customerPhone: string;
@@ -245,9 +247,29 @@ export async function getBrokerBookings(
     .where(eq(bookings.brokerId, brokerId))
     .orderBy(desc(bookings.createdAt));
 
+  const bookingIds = rows.map((r) => r.booking.id);
+  const seatsByBooking = new Map<string, string[]>();
+  if (bookingIds.length > 0) {
+    const seatRows = await db
+      .select({
+        bookingId: bookingSeats.bookingId,
+        seatNumber: bookingSeats.seatNumber,
+      })
+      .from(bookingSeats)
+      .where(inArray(bookingSeats.bookingId, bookingIds))
+      .orderBy(asc(bookingSeats.seatNumber));
+
+    for (const s of seatRows) {
+      const list = seatsByBooking.get(s.bookingId) ?? [];
+      list.push(s.seatNumber);
+      seatsByBooking.set(s.bookingId, list);
+    }
+  }
+
   return rows.map((r) => ({
     id: r.booking.id,
     pnr: r.booking.pnr,
+    seats: seatsByBooking.get(r.booking.id) ?? [],
     channel: r.booking.channel,
     customerName: r.booking.customerName,
     customerPhone: r.booking.customerPhone,

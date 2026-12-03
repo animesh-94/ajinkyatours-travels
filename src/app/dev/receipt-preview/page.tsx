@@ -17,8 +17,8 @@ const SAMPLE_CONFIRMED_TICKET: BookingTicketView = {
   acType: "AC",
   departureTimeIso: "2026-11-27T23:00:00.000Z", // 28 Nov 04:30 AM IST
   arrivalTimeIso: "2026-11-30T15:30:00.000Z", // 30 Nov 09:00 PM IST
-  boardingPoint: "Dadar — Giridhari Sadan / Dadar TT Circle",
-  droppingPoint: "Dadar — Dadar TT / Giridhari Sadan Drop",
+  boardingPoint: "Dadar – Veer Kotwal Udyan · 5:45 AM",
+  droppingPoint: "Dadar – Veer Kotwal Udyan (Drop)",
   baseFareTotalPaise: 1300000, // 2 seats x ₹6,500
   pricingAdjustmentPaise: -65000, // 5% universal instant discount (-₹650)
   gstPaise: 61750, // 5% GST on ₹12,350

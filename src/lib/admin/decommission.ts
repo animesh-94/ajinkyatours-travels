@@ -1,4 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
+import { SITE_CONFIG } from "@/config/site";
 import type { Database } from "@/db";
 import {
   auditLogs,
@@ -446,7 +447,7 @@ export async function executeVehicleDecommission(
             eventType: "BOOKING_CANCELLED_DECOMMISSION",
             channel: "EMAIL",
             recipient: booking.customerEmail,
-            subject: `Trip Cancelled & Full Refund Initiated — PNR ${booking.pnr}`,
+            subject: `Trip Cancelled & Full Refund Initiated — ${SITE_CONFIG.brandName}`,
             payload: {
               pnr: booking.pnr,
               customerName: booking.customerName,

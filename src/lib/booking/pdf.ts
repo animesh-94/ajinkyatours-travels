@@ -40,7 +40,8 @@ export async function generateTicketPdf(
   });
 
   y -= 28;
-  page.drawText(`E-Ticket / Booking Confirmation — PNR: ${ticket.pnr}`, {
+  const seatList = ticket.passengers.map((p) => p.seatNumber).join(", ");
+  page.drawText(`E-Ticket / Seat Confirmation — Seats: ${seatList}`, {
     x: left,
     y,
     size: 14,

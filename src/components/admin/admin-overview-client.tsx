@@ -615,7 +615,6 @@ export function AdminOverviewClient({
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs font-medium text-muted-foreground">
-                    <th className="py-2 pr-3">PNR</th>
                     <th className="py-2 pr-3">Customer</th>
                     <th className="py-2 pr-3">Gateway Ref</th>
                     <th className="py-2 pr-3">Status</th>
@@ -626,10 +625,7 @@ export function AdminOverviewClient({
                 <tbody className="divide-y divide-border">
                   {data.recentTransactions.map((tx) => (
                     <tr key={tx.id}>
-                      <td className="py-2.5 pr-3 text-xs font-semibold tabular-nums text-foreground">
-                        {tx.pnr}
-                      </td>
-                      <td className="py-2.5 pr-3 text-xs text-text-secondary">
+                      <td className="py-2.5 pr-3 text-xs font-semibold text-foreground">
                         {tx.customerName}
                       </td>
                       <td className="py-2.5 pr-3 text-xs tabular-nums text-muted-foreground">

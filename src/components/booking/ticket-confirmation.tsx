@@ -24,6 +24,7 @@ function toIcsTimestamp(iso: string): string {
 }
 
 function buildIcsHref(ticket: BookingTicketView): string {
+  const seatSummary = ticket.passengers.map((p) => p.seatNumber).join(", ");
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -32,9 +33,9 @@ function buildIcsHref(ticket: BookingTicketView): string {
     `UID:${ticket.pnr}@ajinkyatours.in`,
     `DTSTART:${toIcsTimestamp(ticket.departureTimeIso)}`,
     `DTEND:${toIcsTimestamp(ticket.arrivalTimeIso)}`,
-    `SUMMARY:${ticket.routeNameEn} (PNR ${ticket.pnr})`,
+    `SUMMARY:${ticket.routeNameEn} (Seats: ${seatSummary})`,
     `LOCATION:${ticket.boardingPoint}`,
-    `DESCRIPTION:Seats: ${ticket.passengers.map((p) => p.seatNumber).join(", ")}. Helpline: ${SITE_CONFIG.supportPhone}`,
+    `DESCRIPTION:Booked Seats: ${seatSummary}. Helpline: ${SITE_CONFIG.supportPhone}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -53,10 +54,11 @@ export function TicketConfirmation({ ticket }: { ticket: BookingTicketView }) {
 
   const seatSummary = ticket.passengers.map((p) => p.seatNumber).join(", ");
   const whatsappText = encodeURIComponent(
-    `${SITE_CONFIG.brandName} Ticket\nPNR: ${ticket.pnr}\nRoute: ${ticket.routeNameEn}\nDeparts: ${formatIstDateTime(ticket.departureTimeIso)}\nBoarding: ${ticket.boardingPoint}\nSeats: ${seatSummary}`,
+    `${SITE_CONFIG.brandName} — Confirmed Booking\nBooked Seats: ${seatSummary}\nRoute: ${ticket.routeNameEn}\nDeparts: ${formatIstDateTime(ticket.departureTimeIso)}\nBoarding: ${ticket.boardingPoint}`,
   );
   const whatsappHref = `https://wa.me/?text=${whatsappText}`;
   const calendarHref = buildIcsHref(ticket);
+  const seatFileSlug = ticket.passengers.map((p) => p.seatNumber).join("-");
 
   return (
     <div className="mx-auto flex w-full max-w-[440px] flex-col items-center">
@@ -132,7 +134,7 @@ export function TicketConfirmation({ ticket }: { ticket: BookingTicketView }) {
 
           <a
             href={calendarHref}
-            download={`yatra-${ticket.pnr}.ics`}
+            download={`yatra-seats-${seatFileSlug}.ics`}
             className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 no-underline shadow-2xs transition-colors hover:border-zinc-300 hover:bg-zinc-50"
           >
             <CalendarPlus

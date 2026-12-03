@@ -126,6 +126,14 @@ export async function searchPublicTrips(
   return results;
 }
 
+export interface RouteStopOption {
+  id: string;
+  labelEn: string;
+  labelMr: string;
+  timing?: string;
+  cityName?: string;
+}
+
 export interface TripDetailData {
   tripId: string;
   routeNameEn: string;
@@ -144,8 +152,8 @@ export interface TripDetailData {
   hasUpperDeck: boolean;
   fullVehiclePricePaise: number;
   seats: SeatMapCell[];
-  boardingStops: { id: string; labelEn: string; labelMr: string }[];
-  droppingStops: { id: string; labelEn: string; labelMr: string }[];
+  boardingStops: RouteStopOption[];
+  droppingStops: RouteStopOption[];
 }
 
 export async function getTripDetailWithSeats(
@@ -245,17 +253,23 @@ export async function getTripDetailWithSeats(
     seats,
     boardingStops: stops
       .filter((s) => s.isBoardingPoint)
-      .map((s) => ({
-        id: s.id,
-        labelEn: `${s.stopNameEn} (${s.cityName})`,
-        labelMr: `${s.stopNameMr} (${s.cityName})`,
-      })),
+      .map((s) => {
+        const parts = s.stopNameEn.split(" · ");
+        return {
+          id: s.id,
+          labelEn: s.stopNameEn,
+          labelMr: s.stopNameMr,
+          timing: parts.length > 1 ? parts[parts.length - 1] : undefined,
+          cityName: s.cityName,
+        };
+      }),
     droppingStops: stops
       .filter((s) => s.isDroppingPoint)
       .map((s) => ({
         id: s.id,
-        labelEn: `${s.stopNameEn} (${s.cityName})`,
-        labelMr: `${s.stopNameMr} (${s.cityName})`,
+        labelEn: s.stopNameEn,
+        labelMr: s.stopNameMr,
+        cityName: s.cityName,
       })),
   };
 }

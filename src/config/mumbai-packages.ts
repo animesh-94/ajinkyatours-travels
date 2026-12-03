@@ -1,3 +1,5 @@
+import { OFFICIAL_MUMBAI_PICKUP_POINTS } from "./pickup-points";
+
 export interface PackageTierPricing {
   id: string;
   name: string;
@@ -60,36 +62,14 @@ export interface MumbaiYatraPackage {
   editorialParagraphs: string[];
 }
 
-export const MUMBAI_PICKUP_BAYS = [
-  {
-    stop: "Borivali East — National Park Gate",
-    time: "04:30 AM",
-    landmark: "Western Express Highway — Borivali to Dadar corridor",
-  },
-  {
-    stop: "Andheri East — Gundavali / WEH",
-    time: "04:50 AM",
-    landmark: "Western Express Highway Southbound Bus Bay",
-  },
-  {
-    stop: "Dadar — Giridhari Sadan / Dadar TT",
-    time: "05:15 AM",
-    landmark: "Near Ajinkya Tours Office, D.L. Vaidya Road / Dadar TT Circle",
-  },
-  {
-    stop: "Sion Circle — Sion Hospital Gate",
-    time: "05:30 AM",
-    landmark: "Dadar to Thane Express Corridor",
-  },
-  {
-    stop: "Thane — Teen Hath Naka",
-    time: "05:55 AM",
-    landmark: "Eastern Express Highway — Thane Boarding Bay",
-  },
-] as const;
+export const MUMBAI_PICKUP_BAYS = OFFICIAL_MUMBAI_PICKUP_POINTS.map((p) => ({
+  stop: `${String(p.srNo).padStart(2, "0")}. ${p.stopNameEn}`,
+  time: p.timing,
+  landmark: `${p.corridor} · ${p.cityName}`,
+}));
 
 const COMMON_TERMS = [
-  "Reporting time is 15 minutes prior to your selected Borivali–Dadar or Dadar–Thane pickup bay timing.",
+  "Reporting time is 15 minutes prior to your selected pickup point timing (Borivali 4:45 AM through Kalamboli 8:00 AM).",
   "Carry a valid government photo ID (Aadhaar / PAN / Voter ID) for hotel check-in.",
   "Every booking automatically receives a 5% instant online discount before 5% GST at checkout.",
   "Bus seating follows Ajinkya Tours' official 49-seat 2x2 push-back AC luxury coach matrix (Seats A–N & 1–35).",
@@ -115,7 +95,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     hotelStaySummary: "Pune (2 Nights)",
     vehicleLabel: "2x2 Luxury AC Bus (49 Seats)",
     vehicleType: "LUXURY_BUS",
-    pickupCorridorSummary: "Borivali – Dadar · Dadar – Thane",
+    pickupCorridorSummary: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
     imageSrc: "/images/yatra/slide-1-morgaon.jpg",
     imageAlt:
       "Ashtavinayak – Jejuri – Prati Balaji 3-Day 2x2 Luxury AC Bus Yatra from Mumbai",
@@ -229,7 +209,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     hotelStaySummary: "Solapur (1 Night)",
     vehicleLabel: "2x2 Push-Back AC Luxury Bus (49 Seats)",
     vehicleType: "LUXURY_BUS",
-    pickupCorridorSummary: "Borivali to Dadar · Dadar to Thane",
+    pickupCorridorSummary: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
     imageSrc: "/images/yatra/slide-2-coach.jpg",
     imageAlt:
       "Pandharpur – Gangapur – Tuljapur – Akkalkot 3-Day 2x2 Push-Back AC Luxury Bus Yatra from Mumbai",

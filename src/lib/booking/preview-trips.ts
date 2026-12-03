@@ -1,5 +1,6 @@
 import type { SeatMapCell, TripCardItem } from "@/components/shared/types";
 import type { CityOption } from "@/components/shared/search-bar";
+import { OFFICIAL_MUMBAI_PICKUP_POINTS } from "@/config/pickup-points";
 import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 import type { TripDetailData } from "./queries";
 
@@ -217,40 +218,19 @@ export function getPreviewTrips(filters: {
 }
 
 const MUMBAI_STOPS = {
-  boarding: [
-    {
-      id: "stop-mum-borivali",
-      labelEn: "Borivali East (National Park) — Borivali to Dadar Pickup",
-      labelMr: "बोरिवली पूर्व (नॅशनल पार्क) — बोरिवली ते दादर पिकअप",
-    },
-    {
-      id: "stop-mum-dadar",
-      labelEn: "Dadar (Giridhari Sadan / Dadar TT Circle)",
-      labelMr: "दादर (गिरिधारी सदन / दादर टीटी सर्कल)",
-    },
-    {
-      id: "stop-mum-thane",
-      labelEn: "Thane (Teen Hath Naka) — Dadar to Thane Pickup",
-      labelMr: "ठाणे (तीन हात नाका) — दादर ते ठाणे पिकअप",
-    },
-  ],
-  dropping: [
-    {
-      id: "drop-mum-thane",
-      labelEn: "Thane (Teen Hath Naka)",
-      labelMr: "ठाणे (तीन हात नाका)",
-    },
-    {
-      id: "drop-mum-dadar",
-      labelEn: "Dadar (Dadar TT / Giridhari Sadan)",
-      labelMr: "दादर (दादर टीटी / गिरिधारी सदन)",
-    },
-    {
-      id: "drop-mum-borivali",
-      labelEn: "Borivali East (National Park)",
-      labelMr: "बोरिवली पूर्व (नॅशनल पार्क)",
-    },
-  ],
+  boarding: OFFICIAL_MUMBAI_PICKUP_POINTS.map((p) => ({
+    id: `stop-mum-${p.id}`,
+    labelEn: `${p.stopNameEn} · ${p.timing}`,
+    labelMr: `${p.stopNameMr} · ${p.timing}`,
+    timing: p.timing,
+    cityName: p.cityName,
+  })),
+  dropping: [...OFFICIAL_MUMBAI_PICKUP_POINTS].reverse().map((p) => ({
+    id: `drop-mum-${p.id}`,
+    labelEn: `${p.stopNameEn} (Drop)`,
+    labelMr: `${p.stopNameMr} (उतार)`,
+    cityName: p.cityName,
+  })),
 };
 
 function buildPreviewSeats(seed: PreviewSeed): {

@@ -11,6 +11,10 @@ import {
   brokerInitiateCheckoutAction,
   brokerSearchTripsAction,
 } from "@/actions/broker";
+import {
+  PaymentConfirmationOverlay,
+  type PaymentOverlayPhase,
+} from "@/components/booking/payment-confirmed-overlay";
 import { Drawer } from "@/components/shared/drawer";
 import { SearchBar, type SearchQueryValues } from "@/components/shared/search-bar";
 import { SeatMap } from "@/components/shared/seat-map";
@@ -105,6 +109,8 @@ export function BrokerBookClient({
   const [pendingValues, setPendingValues] =
     React.useState<CheckoutFormInput | null>(null);
   const [checkoutBusy, setCheckoutBusy] = React.useState(false);
+  const [paymentOverlayPhase, setPaymentOverlayPhase] =
+    React.useState<PaymentOverlayPhase | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -251,7 +257,7 @@ export function BrokerBookClient({
         amount: orderRes.amountPaise,
         currency: "INR",
         name: SITE_CONFIG.brandName,
-        description: `Broker Booking (${orderRes.pnr})`,
+        description: `Broker Booking (Seats: ${heldSummary ? heldSummary.seats.map((s) => s.seatNumber).join(", ") : ""})`,
         order_id: orderRes.orderId,
         prefill: {
           name: pendingValues.customerName,
@@ -259,6 +265,8 @@ export function BrokerBookClient({
           contact: pendingValues.customerPhone,
         },
         handler: async (paymentResponse) => {
+          setConfirmOpen(false);
+          setPaymentOverlayPhase("verifying");
           const confirmRes = await brokerConfirmPaymentAction({
             bookingId: orderRes.bookingId,
             gatewayOrderId: paymentResponse.razorpay_order_id,
@@ -266,12 +274,16 @@ export function BrokerBookClient({
             gatewaySignature: paymentResponse.razorpay_signature,
           });
           if (!confirmRes.ok) {
+            setPaymentOverlayPhase(null);
             setErrorMsg(confirmRes.message);
             return;
           }
-          router.push(
-            `/ticket/${confirmRes.pnr}?phone=${encodeURIComponent(confirmRes.phone)}`,
-          );
+          setPaymentOverlayPhase("confirmed");
+          window.setTimeout(() => {
+            router.push(
+              `/ticket/${confirmRes.pnr}?phone=${encodeURIComponent(confirmRes.phone)}`,
+            );
+          }, 1150);
         },
       });
       rzp.open();
@@ -282,6 +294,11 @@ export function BrokerBookClient({
 
   return (
     <div className="space-y-6">
+      <PaymentConfirmationOverlay
+        phase={paymentOverlayPhase}
+        amountPaise={heldSummary?.quotedTotalPaise ?? 0}
+        seatNumbers={heldSummary?.seats.map((s) => s.seatNumber) ?? []}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { AppBrokerStatus, AppUserRole } from "@/types/next-auth";
 
 export const authConfig: NextAuthConfig = {
+  trustHost: true,
   pages: {
     signIn: "/login",
   },

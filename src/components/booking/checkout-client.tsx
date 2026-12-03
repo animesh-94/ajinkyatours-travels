@@ -37,6 +37,10 @@ import {
 } from "@/lib/validation/booking";
 import { cn } from "@/lib/utils";
 import { HoldCountdown } from "./hold-countdown";
+import {
+  PaymentConfirmationOverlay,
+  type PaymentOverlayPhase,
+} from "./payment-confirmed-overlay";
 
 interface RazorpayHandlerResponse {
   razorpay_order_id: string;
@@ -92,6 +96,8 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     text: string;
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [paymentOverlayPhase, setPaymentOverlayPhase] =
+    React.useState<PaymentOverlayPhase | null>(null);
 
   const idempotencyKeyRef = React.useRef(crypto.randomUUID());
 
@@ -180,7 +186,7 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
         amount: orderRes.amountPaise,
         currency: "INR",
         name: SITE_CONFIG.brandName,
-        description: `${hold.routeNameEn} (${orderRes.pnr})`,
+        description: `${hold.routeNameEn} (Seats: ${hold.heldSeats.map((s) => s.seatNumber).join(", ")})`,
         order_id: orderRes.orderId,
         prefill: {
           name: values.customerName,
@@ -188,6 +194,7 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
           contact: values.customerPhone,
         },
         handler: async (paymentResponse) => {
+          setPaymentOverlayPhase("verifying");
           const confirmRes = await confirmPaymentAction({
             bookingId: orderRes.bookingId,
             gatewayOrderId: paymentResponse.razorpay_order_id,
@@ -195,12 +202,16 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
             gatewaySignature: paymentResponse.razorpay_signature,
           });
           if (!confirmRes.ok) {
+            setPaymentOverlayPhase(null);
             setServerError(confirmRes.message);
             return;
           }
-          router.push(
-            `/ticket/${confirmRes.pnr}?phone=${encodeURIComponent(confirmRes.phone)}`,
-          );
+          setPaymentOverlayPhase("confirmed");
+          window.setTimeout(() => {
+            router.push(
+              `/ticket/${confirmRes.pnr}?phone=${encodeURIComponent(confirmRes.phone)}`,
+            );
+          }, 1150);
         },
         modal: {
           ondismiss: () => {
@@ -257,6 +268,11 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
 
   return (
     <div className="space-y-5">
+      <PaymentConfirmationOverlay
+        phase={paymentOverlayPhase}
+        amountPaise={hold.quotedTotalPaise}
+        seatNumbers={hold.heldSeats.map((s) => s.seatNumber)}
+      />
       {/* RedBus Top Progress Header */}
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-2xs sm:flex-row sm:items-center">
         <ol
@@ -344,7 +360,8 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                 {messages.checkout.contactHeading}
               </h2>
               <p className="mt-0.5 text-xs text-zinc-500">
-                Your digital PNR receipt and boarding updates will be sent here.
+                Your digital e-ticket, booked seat details, and boarding updates
+                will be sent here.
               </p>
             </div>
 

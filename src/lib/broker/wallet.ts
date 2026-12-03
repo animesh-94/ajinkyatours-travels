@@ -338,7 +338,7 @@ export async function bookWithBrokerWallet(
       balanceAfterPaise,
       idempotencyKey: `wallet_debit_${booking.id}`,
       reference: pnr,
-      note: `Ticket PNR ${pnr} (Retail Rs. ${(hold.quotedTotalPaise / 100).toFixed(2)}, Commission Rs. ${(commission.commissionPaise / 100).toFixed(2)})`,
+      note: `Booked Seats ${heldSeats.map((s) => s.seatNumber).join(", ")} (Retail Rs. ${(hold.quotedTotalPaise / 100).toFixed(2)}, Commission Rs. ${(commission.commissionPaise / 100).toFixed(2)})`,
       createdByUserId: actorContext.bookedByUserId,
     });
 
@@ -347,7 +347,7 @@ export async function bookWithBrokerWallet(
       eventType: "BOOKING_CONFIRMED",
       channel: "EMAIL",
       recipient: booking.customerEmail,
-      subject: `Booking Confirmed — PNR ${pnr} (${SITE_CONFIG.brandName})`,
+      subject: `Seats Confirmed (${heldSeats.map((s) => s.seatNumber).join(", ")}) — ${SITE_CONFIG.brandName}`,
       payload: {
         pnr,
         customerName: booking.customerName,

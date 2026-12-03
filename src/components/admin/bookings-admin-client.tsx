@@ -111,15 +111,14 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
 
   function handleDownloadManifestCsv() {
     const header = [
-      "PNR",
-      "Route",
-      "Vehicle",
-      "Departure (IST)",
       "Seat",
       "Passenger Name",
       "Age",
       "Gender",
       "Phone",
+      "Route",
+      "Vehicle",
+      "Departure (IST)",
       "Boarding",
       "Dropping",
       "Channel",
@@ -145,15 +144,14 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
             ];
       for (const pax of paxList) {
         const row = [
-          b.pnr,
-          b.routeCode,
-          b.registrationNumber,
-          formatIstDateTime(b.departureTimeIso),
           pax.seatNumber,
           pax.passengerName,
           String(pax.passengerAge || ""),
           pax.passengerGender,
           b.customerPhone,
+          b.routeCode,
+          b.registrationNumber,
+          formatIstDateTime(b.departureTimeIso),
           b.boardingStopName,
           b.droppingStopName,
           b.channel,
@@ -208,14 +206,17 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
 
   const columns: DataTableColumn<AdminBookingRow>[] = [
     {
-      key: "pnr",
-      header: "PNR & Customer",
-      sortValue: (row) => row.pnr,
+      key: "customer",
+      header: "Customer & Seats",
+      sortValue: (row) => row.customerName,
       render: (row) => (
         <div>
-          <p className="font-semibold tabular-nums text-foreground">{row.pnr}</p>
-          <p className="text-xs text-muted-foreground">
-            {row.customerName} · {row.customerPhone}
+          <p className="font-semibold text-foreground">
+            {row.customerName}
+          </p>
+          <p className="text-xs tabular-nums text-muted-foreground">
+            {row.customerPhone} · Seats:{" "}
+            {row.passengers.map((p) => p.seatNumber).join(", ") || "Package"}
           </p>
         </div>
       ),
@@ -330,10 +331,10 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
         rows={bookings}
         columns={columns}
         getRowId={(r) => r.id}
-        searchPlaceholder="Search PNR, passenger name, phone, route, or broker..."
+        searchPlaceholder="Search seats, passenger name, phone, route, or broker..."
         matchesSearch={(row, q) =>
           [
-            row.pnr,
+            row.passengers.map((p) => p.seatNumber).join(" "),
             row.customerName,
             row.customerPhone,
             row.routeCode,
@@ -361,7 +362,11 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
       <Drawer
         open={Boolean(selected)}
         onClose={() => setSelectedId(null)}
-        title={selected ? `Booking ${selected.pnr}` : "Booking Details"}
+        title={
+          selected
+            ? `Seats ${selected.passengers.map((p) => p.seatNumber).join(", ") || "Booked"} — ${selected.customerName}`
+            : "Booking Details"
+        }
         subtitle={
           selected
             ? `${selected.routeName} · ${formatIstDateTime(selected.departureTimeIso)}`

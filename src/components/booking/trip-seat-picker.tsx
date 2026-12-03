@@ -2,16 +2,35 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, MapPin, X } from "lucide-react";
+import { ArrowRight, Clock, Lock, MapPin, Search, X } from "lucide-react";
 import { holdSeatsAction } from "@/actions/booking";
 import { useLocale } from "@/components/layout/locale-provider";
 import { SeatMap } from "@/components/shared/seat-map";
 import { ErrorState } from "@/components/ui/error-state";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
-import type { TripDetailData } from "@/lib/booking/queries";
+import type { RouteStopOption, TripDetailData } from "@/lib/booking/queries";
 import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
+
+function stripTimingSuffix(label: string): { name: string; timing?: string } {
+  const parts = label.split(" · ");
+  if (parts.length > 1) {
+    return {
+      name: parts.slice(0, -1).join(" · "),
+      timing: parts[parts.length - 1],
+    };
+  }
+  return { name: label };
+}
+
+function normalizeStopBaseName(label: string): string {
+  return stripTimingSuffix(label)
+    .name.replace(/\s*\(Drop\)$/i, "")
+    .replace(/\s*\(उतार\)$/i, "")
+    .trim()
+    .toLowerCase();
+}
 
 export function TripSeatPicker({
   trip,
@@ -34,12 +53,22 @@ export function TripSeatPicker({
   const [boardingStopId, setBoardingStopId] = React.useState(
     trip.boardingStops[0]?.id ?? "",
   );
-  const [droppingStopId, setDroppingStopId] = React.useState(
-    trip.droppingStops[trip.droppingStops.length - 1]?.id ?? "",
-  );
+  const [droppingStopId, setDroppingStopId] = React.useState(() => {
+    const firstBoarding = trip.boardingStops[0];
+    if (firstBoarding) {
+      const targetBase = normalizeStopBaseName(firstBoarding.labelEn);
+      const matchedDrop = trip.droppingStops.find(
+        (d) => normalizeStopBaseName(d.labelEn) === targetBase,
+      );
+      if (matchedDrop) return matchedDrop.id;
+    }
+    return trip.droppingStops[trip.droppingStops.length - 1]?.id ?? "";
+  });
+  const [customDropSelected, setCustomDropSelected] = React.useState(false);
   const [pointTab, setPointTab] = React.useState<"BOARDING" | "DROPPING">(
     "BOARDING",
   );
+  const [stopSearch, setStopSearch] = React.useState("");
   const [previewNotice, setPreviewNotice] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
@@ -66,6 +95,36 @@ export function TripSeatPicker({
     () => trip.seats.filter((s) => s.status === "AVAILABLE").length,
     [trip.seats],
   );
+
+  function handleSelectBoarding(stop: RouteStopOption) {
+    setBoardingStopId(stop.id);
+    if (!customDropSelected) {
+      const targetBase = normalizeStopBaseName(stop.labelEn);
+      const matchedDrop = trip.droppingStops.find(
+        (d) => normalizeStopBaseName(d.labelEn) === targetBase,
+      );
+      if (matchedDrop) {
+        setDroppingStopId(matchedDrop.id);
+      }
+    }
+  }
+
+  function handleSelectDropping(stop: RouteStopOption) {
+    setCustomDropSelected(true);
+    setDroppingStopId(stop.id);
+  }
+
+  const normalizedQuery = stopSearch.trim().toLowerCase();
+  const visibleStops = React.useMemo(() => {
+    const list =
+      pointTab === "BOARDING" ? trip.boardingStops : trip.droppingStops;
+    if (!normalizedQuery) return list;
+    return list.filter((stop) => {
+      const haystack =
+        `${stop.labelEn} ${stop.labelMr} ${stop.cityName ?? ""} ${stop.timing ?? ""}`.toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [pointTab, trip.boardingStops, trip.droppingStops, normalizedQuery]);
 
   function removeSeat(seatId: string) {
     if (trip.bookingMode === "FULL_VEHICLE") return;
@@ -190,7 +249,7 @@ export function TripSeatPicker({
         {/* Right Sticky Boarding & Fare Summary Card */}
         <aside className="lg:sticky lg:top-24 lg:col-span-5">
           <div className="space-y-5 rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs">
-            {/* Boarding / Dropping Point Tabs */}
+            {/* Boarding / Dropping Point Tabs + Quick Search */}
             <div>
               <div
                 role="tablist"
@@ -201,7 +260,10 @@ export function TripSeatPicker({
                   type="button"
                   role="tab"
                   aria-selected={pointTab === "BOARDING"}
-                  onClick={() => setPointTab("BOARDING")}
+                  onClick={() => {
+                    setPointTab("BOARDING");
+                    setStopSearch("");
+                  }}
                   className={cn(
                     "cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors",
                     pointTab === "BOARDING"
@@ -209,13 +271,17 @@ export function TripSeatPicker({
                       : "border-transparent text-zinc-500 hover:text-zinc-900",
                   )}
                 >
-                  {locale === "mr" ? "बोर्डिंग ठिकाण" : "Boarding Point"}
+                  {locale === "mr" ? "बोर्डिंग ठिकाण" : "Boarding Point"} (
+                  {trip.boardingStops.length})
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={pointTab === "DROPPING"}
-                  onClick={() => setPointTab("DROPPING")}
+                  onClick={() => {
+                    setPointTab("DROPPING");
+                    setStopSearch("");
+                  }}
                   className={cn(
                     "cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors",
                     pointTab === "DROPPING"
@@ -223,102 +289,155 @@ export function TripSeatPicker({
                       : "border-transparent text-zinc-500 hover:text-zinc-900",
                   )}
                 >
-                  {locale === "mr" ? "उतरण्याचे ठिकाण" : "Dropping Point"}
+                  {locale === "mr" ? "उतरण्याचे ठिकाण" : "Dropping Point"} (
+                  {trip.droppingStops.length})
                 </button>
               </div>
 
-              <div className="mt-3 max-h-[200px] space-y-2 overflow-y-auto pr-1">
-                {pointTab === "BOARDING"
-                  ? trip.boardingStops.map((stop) => {
-                      const selected = stop.id === boardingStopId;
-                      return (
-                        <button
-                          key={stop.id}
-                          type="button"
-                          onClick={() => setBoardingStopId(stop.id)}
-                          className={cn(
-                            "flex w-full cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                            selected
-                              ? "border-[#D84E55] bg-[#FEF2F2]"
-                              : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50",
-                          )}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
-                              selected
-                                ? "border-[#D84E55]"
-                                : "border-zinc-300",
-                            )}
-                          >
-                            {selected ? (
-                              <span className="h-2 w-2 rounded-full bg-[#D84E55]" />
-                            ) : null}
-                          </span>
-                          <span className="text-xs font-medium text-zinc-900">
-                            {locale === "mr" ? stop.labelMr : stop.labelEn}
-                          </span>
-                        </button>
-                      );
-                    })
-                  : trip.droppingStops.map((stop) => {
-                      const selected = stop.id === droppingStopId;
-                      return (
-                        <button
-                          key={stop.id}
-                          type="button"
-                          onClick={() => setDroppingStopId(stop.id)}
-                          className={cn(
-                            "flex w-full cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                            selected
-                              ? "border-[#D84E55] bg-[#FEF2F2]"
-                              : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50",
-                          )}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
-                              selected
-                                ? "border-[#D84E55]"
-                                : "border-zinc-300",
-                            )}
-                          >
-                            {selected ? (
-                              <span className="h-2 w-2 rounded-full bg-[#D84E55]" />
-                            ) : null}
-                          </span>
-                          <span className="text-xs font-medium text-zinc-900">
-                            {locale === "mr" ? stop.labelMr : stop.labelEn}
-                          </span>
-                        </button>
-                      );
-                    })}
+              {/* Instant Stop Search Filter for 24 Pickup Points */}
+              <div className="relative mt-3">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={stopSearch}
+                  onChange={(e) => setStopSearch(e.target.value)}
+                  placeholder={
+                    pointTab === "BOARDING"
+                      ? locale === "mr"
+                        ? "बोर्डिंग ठिकाण शोधा (उदा. बोरिवली, दादर, ठाणे)..."
+                        : "Search pickup point (e.g. Borivali, Dadar, Thane, Nerul)..."
+                      : locale === "mr"
+                        ? "उतरण्याचे ठिकाण शोधा..."
+                        : "Search return drop point..."
+                  }
+                  className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 pr-8 pl-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#D84E55] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D84E55]/15"
+                />
+                {stopSearch ? (
+                  <button
+                    type="button"
+                    onClick={() => setStopSearch("")}
+                    aria-label="Clear stop search"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-700"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-2 text-[11px] text-zinc-600">
-                <span className="inline-flex items-center gap-1.5 truncate">
-                  <MapPin
-                    className="h-3.5 w-3.5 shrink-0 text-emerald-600"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate font-medium text-zinc-800">
+              <div className="mt-2.5 max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
+                {visibleStops.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-zinc-500">
+                    No matching pickup point found for &ldquo;{stopSearch}&rdquo;.
+                  </p>
+                ) : (
+                  visibleStops.map((stop) => {
+                    const isBoardingTab = pointTab === "BOARDING";
+                    const selected = isBoardingTab
+                      ? stop.id === boardingStopId
+                      : stop.id === droppingStopId;
+                    const rawLabel =
+                      locale === "mr" ? stop.labelMr : stop.labelEn;
+                    const parsed = stripTimingSuffix(rawLabel);
+                    const timeBadge = stop.timing ?? parsed.timing;
+
+                    return (
+                      <button
+                        key={stop.id}
+                        type="button"
+                        onClick={() =>
+                          isBoardingTab
+                            ? handleSelectBoarding(stop)
+                            : handleSelectDropping(stop)
+                        }
+                        className={cn(
+                          "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                          selected
+                            ? "border-[#D84E55] bg-[#FEF2F2]"
+                            : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50",
+                        )}
+                      >
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
+                              selected ? "border-[#D84E55]" : "border-zinc-300",
+                            )}
+                          >
+                            {selected ? (
+                              <span className="h-2 w-2 rounded-full bg-[#D84E55]" />
+                            ) : null}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-zinc-900">
+                              {parsed.name}
+                            </p>
+                            {stop.cityName ? (
+                              <p className="text-[11px] text-zinc-500">
+                                {stop.cityName}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        {timeBadge ? (
+                          <span
+                            className={cn(
+                              "inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums",
+                              selected
+                                ? "border-[#D84E55]/30 bg-white text-[#C43C43]"
+                                : "border-zinc-200 bg-zinc-50 text-zinc-700",
+                            )}
+                          >
+                            <Clock
+                              className="h-2.5 w-2.5 opacity-70"
+                              aria-hidden="true"
+                            />
+                            {timeBadge}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="mt-3 space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                    <MapPin
+                      className="h-3 w-3 shrink-0 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    Boarding
+                  </span>
+                  <span className="truncate font-semibold text-zinc-900">
                     {activeBoarding
                       ? locale === "mr"
                         ? activeBoarding.labelMr
                         : activeBoarding.labelEn
                       : "Select boarding"}
                   </span>
-                </span>
-                <span className="shrink-0 text-zinc-400">→</span>
-                <span className="truncate text-right font-medium text-zinc-800">
-                  {activeDropping
-                    ? locale === "mr"
-                      ? activeDropping.labelMr
-                      : activeDropping.labelEn
-                    : "Drop"}
-                </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                    <MapPin
+                      className="h-3 w-3 shrink-0 text-[#D84E55]"
+                      aria-hidden="true"
+                    />
+                    Return Drop
+                  </span>
+                  <span className="truncate font-medium text-zinc-700">
+                    {activeDropping
+                      ? locale === "mr"
+                        ? activeDropping.labelMr
+                        : activeDropping.labelEn
+                      : "Select drop"}
+                  </span>
+                </div>
               </div>
             </div>
 

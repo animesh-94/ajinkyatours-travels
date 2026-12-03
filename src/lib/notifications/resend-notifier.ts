@@ -23,26 +23,29 @@ function renderEmailBody(msg: NotificationMessage): {
   text: string;
 } {
   const p = msg.payload;
+  const seatSummary =
+    p.seats && p.seats.length > 0 ? p.seats.join(", ") : undefined;
   const subject =
-    msg.subject ?? `${SITE_CONFIG.brandName} — Booking Update (${p.pnr ?? ""})`;
+    msg.subject ??
+    `${SITE_CONFIG.brandName} — Booking Update${seatSummary ? ` (Seats: ${seatSummary})` : ""}`;
 
   const lines: string[] = [];
   if (p.customerName) lines.push(`Namaskar ${p.customerName},`);
   if (msg.eventType === "BOOKING_CONFIRMED") {
     lines.push(
-      `Your Ashtavinayak Yatra booking is confirmed. PNR: ${p.pnr ?? ""}.`,
+      `Your Yatra seats${seatSummary ? ` (${seatSummary})` : ""} are confirmed.`,
     );
   } else if (msg.eventType === "HOLD_EXPIRED_AUTO_REFUND") {
     lines.push(
-      `Your 7-minute seat hold expired before payment verification for PNR ${p.pnr ?? ""}. A full refund has been initiated.`,
+      `Your 7-minute seat hold expired before payment verification${seatSummary ? ` for seats ${seatSummary}` : ""}. A full refund has been initiated.`,
     );
   } else if (msg.eventType === "BOOKING_CANCELLED_BY_USER") {
     lines.push(
-      `Your booking ${p.pnr ?? ""} has been cancelled and queued for refund.`,
+      `Your seat booking${seatSummary ? ` (${seatSummary})` : ""} has been cancelled and queued for refund.`,
     );
   } else if (msg.eventType === "BOOKING_CANCELLED_DECOMMISSION") {
     lines.push(
-      `Important service update: Your trip for PNR ${p.pnr ?? ""} has been cancelled due to vehicle maintenance (${p.reason ?? "vehicle decommissioned"}). A full refund has been queued.`,
+      `Important service update: Your scheduled trip has been cancelled due to vehicle maintenance (${p.reason ?? "vehicle decommissioned"}). A full refund has been queued.`,
     );
   } else if (p.reason) {
     lines.push(p.reason);
