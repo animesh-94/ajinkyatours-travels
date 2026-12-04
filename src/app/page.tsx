@@ -1,15 +1,27 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { HeroYatraAnimation } from "@/components/booking/hero-yatra-animation";
 import { LandingSections } from "@/components/booking/landing-sections";
 import { MumbaiPackagesGrid } from "@/components/booking/mumbai-packages-grid";
 import type { TripCardItem } from "@/components/shared/types";
+import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import type { Locale } from "@/i18n";
 import { getPreviewTrips } from "@/lib/booking/preview-trips";
 import { searchPublicTrips } from "@/lib/booking/queries";
+import { buildHomepageJsonLd } from "@/lib/seo/structured-data";
 import { getIstQuickDates } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
+  description:
+    "Book 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak–Jejuri–Prati Balaji (every Friday) and Pandharpur–Gangapur–Tuljapur–Akkalkot pilgrimage tours from Mumbai across 24 pickup points with 5% instant online discount.",
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default async function HomePage() {
   const cookieStore = await cookies();
@@ -41,8 +53,14 @@ export default async function HomePage() {
     });
   }
 
+  const jsonLd = buildHomepageJsonLd();
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <HeroYatraAnimation locale={locale} />
       <MumbaiPackagesGrid locale={locale} liveTrips={liveTrips} />
       <LandingSections locale={locale} />

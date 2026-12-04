@@ -1,0 +1,11 @@
+{
+  "name": "ajinkyatours-mcp",
+  "version": "1.0.0",
+  "description": "Read-only public Model Context Protocol server for Ajinkya Tours & Travels — Mumbai pilgrimage yatra packages, fares, itineraries, and 24 official pickup points.",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ajinkyatours.com/api/mcp"
+    }
+  ]
+}

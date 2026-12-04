@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import localFont from "next/font/local";
@@ -79,9 +80,47 @@ const fraunces = localFont({
   display: "swap",
 });
 
-export const metadata = {
-  title: SITE_CONFIG.brandName,
-  description: SITE_CONFIG.taglineEn,
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
+  title: {
+    default: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
+    template: `%s | ${SITE_CONFIG.brandName}`,
+  },
+  description:
+    "Book scheduled 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot pilgrimage tours from Mumbai across 24 pickup points with 5% instant online discount.",
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "256x256" },
+      { url: "/images/ajinkya-icon.png", type: "image/png", sizes: "256x256" },
+    ],
+    shortcut: "/icon.png",
+    apple: "/apple-icon.png",
+  },
+  openGraph: {
+    type: "website",
+    url: SITE_CONFIG.siteUrl,
+    siteName: SITE_CONFIG.brandName,
+    title: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
+    description:
+      "Official 2x2 Push-Back AC Luxury Bus yatra packages from Mumbai, Thane & Navi Mumbai with exact seat selection, hotel stay, vegetarian meals, and 5% instant online discount.",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/images/yatra/slide-1-morgaon.jpg",
+        alt: "Ajinkya Tours Ashtavinayak and Pandharpur Yatra from Mumbai",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
+    description:
+      "3-day 2x2 AC Luxury Bus pilgrimage tours from Mumbai across 24 scheduled pickup points with 5% instant online discount.",
+    images: ["/images/yatra/slide-1-morgaon.jpg"],
+  },
 };
 
 export default async function RootLayout({

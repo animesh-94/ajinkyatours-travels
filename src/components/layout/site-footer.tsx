@@ -71,7 +71,7 @@ export function SiteFooter() {
       ],
     },
     {
-      title: isMr ? "कंपनी व भागीदार" : "Company",
+      title: isMr ? "कंपनी व नियम" : "Company & Legal",
       links: [
         { label: messages.nav.brokerPortal, href: "/broker" },
         {
@@ -79,8 +79,12 @@ export function SiteFooter() {
           href: "/broker/register",
         },
         {
-          label: isMr ? "पार्टनर साइन इन" : "Partner Sign In",
-          href: "/login",
+          label: isMr ? "अटी व शर्ती" : "Terms & Conditions",
+          href: "/terms",
+        },
+        {
+          label: isMr ? "गोपनीयता धोरण" : "Privacy Policy",
+          href: "/privacy",
         },
         {
           label: `GSTIN: ${SITE_CONFIG.gstNumber}`,
@@ -91,9 +95,10 @@ export function SiteFooter() {
   ];
 
   const bottomLinks: DuneHaulLink[] = [
-    { label: isMr ? "पॅकेजेस" : "Packages", href: "/#mumbai-packages" },
-    { label: messages.nav.brokerPortal, href: "/broker" },
+    { label: isMr ? "आमच्याबद्दल" : "About", href: "/about" },
     { label: isMr ? "संपर्क" : "Contact", href: "/contact" },
+    { label: isMr ? "अटी व शर्ती" : "Terms", href: "/terms" },
+    { label: isMr ? "गोपनीयता" : "Privacy", href: "/privacy" },
   ];
 
   const year = new Date().getFullYear();

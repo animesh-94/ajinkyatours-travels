@@ -1,0 +1,71 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
+  "version": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "name": "ajinkyatours-mcp",
+  "description": "Read-only public Model Context Protocol server for Ajinkya Tours & Travels — Mumbai pilgrimage yatra packages, fares, itineraries, and 24 official pickup points.",
+  "serverInfo": {
+    "name": "ajinkyatours-mcp",
+    "version": "1.0.0",
+    "title": "Ajinkya Tours Public Catalog MCP Server"
+  },
+  "endpoint": "https://ajinkyatours.com/api/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://ajinkyatours.com/api/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ajinkyatours.com/api/mcp"
+    }
+  ],
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false
+  },
+  "documentationUrl": "https://ajinkyatours.com/llms.txt",
+  "tools": [
+    {
+      "name": "list_packages",
+      "description": "List all Mumbai pilgrimage yatra packages offered by Ajinkya Tours with published fares, schedules, and shrine circuits."
+    },
+    {
+      "name": "get_package",
+      "description": "Get full 3-day itinerary, room tariffs, inclusions, exclusions, and booking URL for a specific package slug."
+    },
+    {
+      "name": "list_pickup_points",
+      "description": "List the 24 official timed Mumbai, Thane, and Navi Mumbai bus boarding points from Borivali (4:45 AM) to Kalamboli (8:00 AM)."
+    },
+    {
+      "name": "get_business_info",
+      "description": "Get Ajinkya Tours head office address, booking helpline, 24x7 emergency contact, GSTIN, and cancellation policy."
+    }
+  ],
+  "resources": [
+    {
+      "uri": "ajinkya://packages",
+      "name": "Mumbai Yatra Packages",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "ajinkya://pickup-points",
+      "name": "24 Official Mumbai Pickup Points",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "ajinkya://business-info",
+      "name": "Ajinkya Tours Business Information",
+      "mimeType": "application/json"
+    }
+  ]
+}

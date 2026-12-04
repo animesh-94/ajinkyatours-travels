@@ -6,6 +6,7 @@ import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import type { Locale } from "@/i18n";
 import { searchPublicTrips } from "@/lib/booking/queries";
+import { buildPackagePageJsonLd } from "@/lib/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,10 @@ export async function generateMetadata({
   }
   return {
     title: `${pkg.detailTitle} — ${SITE_CONFIG.brandName}`,
-    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus & car rates with 5% instant discount.`,
+    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus rates across 24 pickup points with 5% instant online discount.`,
+    alternates: {
+      canonical: `/packages/${pkg.slug}`,
+    },
   };
 }
 
@@ -100,12 +104,20 @@ export default async function PackageDetailPage({
     : ((firstTierId ? tierBookingHrefs[firstTierId] : undefined) ??
       `/trips/${pkg.tiers[0]?.previewTripId ?? "preview-mumbai-ashta-nonac"}?pkg=${encodeURIComponent(pkg.slug)}`);
 
+  const jsonLd = buildPackagePageJsonLd(pkg);
+
   return (
-    <PackageDetailClient
-      pkg={pkg}
-      tierBookingHrefs={tierBookingHrefs}
-      primaryBookHref={primaryBookHref}
-      locale={locale}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <PackageDetailClient
+        pkg={pkg}
+        tierBookingHrefs={tierBookingHrefs}
+        primaryBookHref={primaryBookHref}
+        locale={locale}
+      />
+    </>
   );
 }

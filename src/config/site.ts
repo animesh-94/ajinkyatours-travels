@@ -1,4 +1,5 @@
 export const SITE_CONFIG = {
+  siteUrl: "https://ajinkyatours.com",
   brandName: "Ajinkya Tours",
   brandNameMr: "अजिंक्य टूर्स",
   legalEntityName: "Ajinkya Tours & Travels",
@@ -14,6 +15,10 @@ export const SITE_CONFIG = {
     "Shop No. 1, Giridhari Sadan, D.L. Vaidya Road, Dadar, Mumbai - 400028",
   officeAddressMr:
     "दुकान क्र. १, गिरिधारी सदन, डी. एल. वैद्य रोड, दादर, मुंबई - ४०००२८",
+  sameAs: [
+    "https://wa.me/918976777755",
+    "https://www.google.com/maps/search/?api=1&query=Ajinkya+Tours+Giridhari+Sadan+DL+Vaidya+Road+Dadar+Mumbai+400028",
+  ] as readonly string[],
   timezone: "Asia/Kolkata",
   currency: "INR",
   bookingRules: {

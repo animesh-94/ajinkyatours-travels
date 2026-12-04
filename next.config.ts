@@ -49,6 +49,35 @@ const nextConfig: NextConfig = {
         source: "/(admin|broker|checkout|ticket|login|api)(.*)",
         headers: [noIndexHeader],
       },
+      {
+        source: "/.well-known/mcp(.*)",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/json; charset=utf-8",
+          },
+          {
+            key: "Access-Control-Allow-Origin",
+            value: "*",
+          },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, s-maxage=3600",
+          },
+        ],
+      },
+      {
+        source: "/(about|contact|terms|privacy)",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/packages/:path*",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
     ];
   },
   webpack: (config, { isServer }) => {

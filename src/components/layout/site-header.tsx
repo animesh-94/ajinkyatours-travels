@@ -84,32 +84,32 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 shadow-sm">
-      {/* Level 1: Brand crest, inquiry helplines, and golden-saffron Login dropdown */}
-      <div className="bg-[#E84C1C] text-white">
+      {/* Level 1: Pure white brand bar showcasing the official Ajinkya Tours logo */}
+      <div className="border-b border-zinc-200 bg-white text-zinc-900">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2.5 sm:py-3">
           <BrandLogo locale={locale} />
 
-          <div className="flex items-center gap-4 lg:gap-0">
+          <div className="flex items-center gap-3 lg:gap-0">
             <div className="hidden items-center lg:flex">
-              <div className="border-l border-white/30 px-5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-white/90">
+              <div className="border-l border-zinc-200 px-5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                   MUMBAI YATRA INQUIRY
                 </p>
                 <a
                   href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
-                  className="mt-0.5 block text-sm font-bold tabular-nums text-white no-underline transition-colors hover:text-[#FFE899]"
+                  className="mt-0.5 block text-sm font-bold tabular-nums text-zinc-900 no-underline transition-colors hover:text-[#9A0606]"
                 >
                   {SITE_CONFIG.supportPhone}
                 </a>
               </div>
 
-              <div className="border-l border-white/30 px-5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-white/90">
+              <div className="border-l border-zinc-200 px-5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                   BOOKING &amp; SUPPORT DESK
                 </p>
                 <a
                   href={`tel:${SITE_CONFIG.emergencyPhone.replace(/\s+/g, "")}`}
-                  className="mt-0.5 block text-sm font-bold tabular-nums text-white no-underline transition-colors hover:text-[#FFE899]"
+                  className="mt-0.5 block text-sm font-bold tabular-nums text-zinc-900 no-underline transition-colors hover:text-[#9A0606]"
                 >
                   {SITE_CONFIG.emergencyPhone}
                 </a>
@@ -119,14 +119,14 @@ export function SiteHeader() {
             {/* LOGIN dropdown button */}
             <div
               ref={loginMenuRef}
-              className="relative lg:border-l lg:border-white/30 lg:pl-5"
+              className="relative lg:border-l lg:border-zinc-200 lg:pl-5"
             >
               <button
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={loginMenuOpen}
                 onClick={() => setLoginMenuOpen((prev) => !prev)}
-                className="btn-shimmer inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm bg-[#FFD23F] px-4 text-xs font-bold uppercase tracking-wider text-[#1C1917] shadow-xs hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm bg-[#9A0606] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#7D0505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A0606]/40"
               >
                 <span>LOGIN</span>
                 <ChevronDown
@@ -150,7 +150,7 @@ export function SiteHeader() {
                       href={item.href}
                       role="menuitem"
                       onClick={() => setLoginMenuOpen(false)}
-                      className="block px-4 py-2.5 no-underline transition-colors hover:bg-[#FFF5EC]"
+                      className="block px-4 py-2.5 no-underline transition-colors hover:bg-zinc-50"
                     >
                       <span className="block text-xs font-semibold text-zinc-900">
                         {item.label}
@@ -170,7 +170,7 @@ export function SiteHeader() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-white/35 bg-[#CC3810] text-white transition-colors hover:bg-[#B52F0C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:hidden"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-zinc-200 bg-white text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A0606]/40 md:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -182,10 +182,10 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Level 2: Clean centered navigation bar */}
+      {/* Level 2: Brand-crimson centered navigation bar matching the official wordmark */}
       <nav
         aria-label="Primary"
-        className="hidden border-t border-white/20 bg-[#CC3810] text-white md:block"
+        className="hidden bg-[#9A0606] text-white md:block"
       >
         <div className="mx-auto flex max-w-[1200px] items-center justify-center gap-8 px-4 lg:gap-12">
           {NAV_LINKS.map((item) => (
@@ -196,7 +196,7 @@ export function SiteHeader() {
               className={cn(
                 "inline-flex h-10 items-center border-b-2 px-1 text-xs font-semibold uppercase tracking-wider whitespace-nowrap no-underline transition-colors focus-visible:outline-none focus-visible:text-[#FFE899]",
                 isNavActive(item.href)
-                  ? "border-[#FFE066] text-[#FFE899]"
+                  ? "border-[#FFD23F] text-[#FFE899]"
                   : "border-transparent text-white/95 hover:border-white/60 hover:text-white",
               )}
             >
@@ -208,7 +208,7 @@ export function SiteHeader() {
 
       {/* Mobile stacked menu */}
       {mobileOpen ? (
-        <div className="border-t border-white/20 bg-[#CC3810] px-4 py-3 text-white md:hidden">
+        <div className="border-t border-zinc-200 bg-[#9A0606] px-4 py-3 text-white md:hidden">
           <nav aria-label="Mobile" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
               <Link

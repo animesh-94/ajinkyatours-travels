@@ -1,13 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, PhoneCall } from "lucide-react";
 import { MUMBAI_YATRA_PACKAGES } from "@/config/mumbai-packages";
 import { SITE_CONFIG } from "@/config/site";
 import { formatInrFromPaise } from "@/lib/money";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: `About — ${SITE_CONFIG.brandName}`,
   description:
     "Ajinkya Tours, Dadar Mumbai — scheduled 3-day 2x2 AC luxury bus yatras for Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 const FACTS = [

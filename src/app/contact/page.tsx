@@ -1,7 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { BOARDING_POINTS_DIRECTORY } from "@/config/yatra-circuit";
+
+export const metadata: Metadata = {
+  title: `Contact — ${SITE_CONFIG.brandName}`,
+  description:
+    "Contact Ajinkya Tours Dadar West, Mumbai head office for Ashtavinayak and Pandharpur Yatra bookings, boarding assistance, or travel partner onboarding.",
+  alternates: {
+    canonical: "/contact",
+  },
+};
 
 export default function ContactPage() {
   return (
@@ -14,8 +24,8 @@ export default function ContactPage() {
           Contact {SITE_CONFIG.brandName}
         </h1>
         <p className="mt-2 max-w-2xl text-base text-text-secondary">
-          Reach our Pune operations desk for group bookings, private car
-          packages, boarding assistance, or travel partner onboarding.
+          Reach our Dadar, Mumbai operations desk for group bookings, seat
+          allocations, boarding assistance, or travel partner onboarding.
         </p>
       </div>
 
@@ -86,7 +96,7 @@ export default function ContactPage() {
           />
           <div>
             <h2 className="text-base font-bold text-foreground">
-              Head Office — Swargate, Pune
+              Head Office — Dadar West, Mumbai
             </h2>
             <p className="mt-1 text-sm text-text-secondary">
               {SITE_CONFIG.officeAddressEn}
