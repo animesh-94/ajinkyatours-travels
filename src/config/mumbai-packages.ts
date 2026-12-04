@@ -96,7 +96,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     vehicleLabel: "2x2 Luxury AC Bus (49 Seats)",
     vehicleType: "LUXURY_BUS",
     pickupCorridorSummary: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    imageSrc: "/images/yatra/slide-1-morgaon.jpg",
+    imageSrc: "/images/yatra/slide-2-coach.jpg",
     imageAlt:
       "Ashtavinayak – Jejuri – Prati Balaji 3-Day 2x2 Luxury AC Bus Yatra from Mumbai",
     startingPricePaise: 600000,
@@ -211,7 +211,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     vehicleLabel: "2x2 Push-Back AC Luxury Bus (49 Seats)",
     vehicleType: "LUXURY_BUS",
     pickupCorridorSummary: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    imageSrc: "/images/yatra/slide-2-coach.jpg",
+    imageSrc: "/images/yatra/slide-3-siddhatek.jpg",
     imageAlt:
       "Pandharpur – Gangapur – Tuljapur – Akkalkot 3-Day 2x2 Push-Back AC Luxury Bus Yatra from Mumbai",
     startingPricePaise: 650000,

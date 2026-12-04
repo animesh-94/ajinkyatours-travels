@@ -1,7 +1,6 @@
 "use client";
 
 import { ASHTAVINAYAK_SPINE_STOPS } from "@/config/yatra-circuit";
-import { SITE_CONFIG } from "@/config/site";
 import type { Locale } from "@/i18n";
 
 const HERO_ANIMATION_CSS = `
@@ -90,30 +89,16 @@ export function HeroYatraAnimation({
 
       {/* Clipped animated sunrise sky, hills, passing highway boards, and road */}
       <div className="relative overflow-hidden border-b border-[#EAD9C4] bg-gradient-to-b from-[#FFF9F2] via-[#FFECD8] to-[#FAD8B4] pb-12 sm:pb-14">
-        {/* Clean Editorial Title (no decorative pills or glow blobs) */}
-        <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-8 pb-3 text-center sm:pt-10">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B83214]">
-            {locale === "mr"
-              ? "मुंबई येथून — अष्टविनायक दर्शन यात्रा"
-              : "From Mumbai — Complete 8-Temple Ashtavinayak Yatra"}
-          </p>
-
-          <h1 className="mx-auto mt-2.5 max-w-3xl font-serif text-3xl font-bold leading-tight tracking-tight text-[#1C1917] sm:text-5xl">
-            {locale === "mr"
-              ? `${SITE_CONFIG.brandNameMr} — अष्टविनायक वेळापत्रक`
-              : "Ashtavinayak Yatra, Scheduled to Every Aarti"}
+        {/* Clean Headline Only */}
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-6 pb-2 text-center sm:pt-12 sm:pb-4">
+          <h1 className="mx-auto max-w-4xl font-serif text-2xl font-bold leading-tight tracking-tight text-[#1C1917] sm:text-5xl">
+            YATRA, WITH AJINKYA TOURS
           </h1>
-
-          <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#57453A] sm:text-base">
-            {locale === "mr"
-              ? "आठही अष्टविनायक गणपती मंदिरांसाठी निश्चित वेळेनुसार लक्झरी बस आणि खाजगी कार सेवा. सर्व दर ५% जीएसटी सह."
-              : "Direct luxury coaches and family cars across all eight sacred Ganesh temples with verified boarding bays and transparent fares."}
-          </p>
         </div>
 
         {/* Highway Stage */}
         <div
-          className="hy-stage relative mx-auto mt-2 h-[220px] w-full overflow-hidden sm:h-[246px]"
+          className="hy-stage relative mx-auto mt-1 h-[185px] w-full overflow-hidden sm:mt-2 sm:h-[246px]"
           aria-label={
             locale === "mr"
               ? "अष्टविनायक यात्रा बस आणि येणारे मंदिर थांबे"
@@ -237,7 +222,7 @@ export function HeroYatraAnimation({
           >
             <svg
               viewBox="0 0 460 148"
-              className="h-[112px] w-[348px] drop-shadow-[0_14px_16px_rgba(28,25,23,0.3)] sm:h-[132px] sm:w-[410px]"
+              className="h-[88px] w-[274px] drop-shadow-[0_14px_16px_rgba(28,25,23,0.3)] sm:h-[132px] sm:w-[410px]"
               fill="none"
             >
               <defs>

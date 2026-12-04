@@ -19,7 +19,7 @@ export function BrandLogo({ locale = "en" }: { locale?: "en" | "mr" }) {
         alt={SITE_CONFIG.brandName}
         width={936}
         height={182}
-        className="h-8 w-auto object-contain transition-opacity duration-150 group-hover:opacity-90 sm:h-10"
+        className="h-7 max-w-[168px] w-auto object-contain transition-opacity duration-150 group-hover:opacity-90 sm:h-10 sm:max-w-none"
       />
     </Link>
   );

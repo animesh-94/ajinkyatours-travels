@@ -89,13 +89,13 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
                 }}
                 className="px-4 py-7 sm:px-6 sm:py-9 lg:first:pl-2 lg:last:pr-2"
               >
-                <p className="font-serif text-3xl font-bold tracking-tight tabular-nums text-[#CC3810] sm:text-4xl">
+                <p className="font-serif text-3xl font-bold tracking-tight tabular-nums text-[#9A0606] sm:text-4xl">
                   {item.value}
                 </p>
-                <p className="mt-1.5 text-sm font-bold text-[#1C1917]">
+                <p className="mt-1.5 text-base font-bold text-zinc-950">
                   {item.label}
                 </p>
-                <p className="mt-0.5 text-xs text-[#6E5D53]">{item.note}</p>
+                <p className="mt-0.5 text-sm font-medium text-zinc-800">{item.note}</p>
               </motion.div>
             ))}
           </div>
@@ -169,7 +169,7 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col lg:items-end xl:flex-row xl:items-center">
               <Link
                 href="/#mumbai-packages"
-                className="btn-shimmer group/cta inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#E84C1C] px-6 text-sm font-bold text-white no-underline shadow-xs hover:bg-[#CC3810] hover:shadow-[0_12px_28px_-8px_rgba(232,76,28,0.5)]"
+                className="btn-shimmer group/cta inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#9A0606] px-6 text-base font-bold text-white no-underline shadow-xs hover:bg-[#7D0505]"
               >
                 <span>
                   {locale === "mr"

@@ -138,7 +138,7 @@ export default async function RootLayout({
       className={`${jakartaSans.variable} ${notoDevanagari.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
-      <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
+      <body className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:border focus:border-ring focus:bg-primary focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-foreground"

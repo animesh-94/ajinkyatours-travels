@@ -86,10 +86,10 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 shadow-sm">
       {/* Level 1: Pure white brand bar showcasing the official Ajinkya Tours logo */}
       <div className="border-b border-zinc-200 bg-white text-zinc-900">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2.5 sm:py-3">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-4 sm:py-3">
           <BrandLogo locale={locale} />
 
-          <div className="flex items-center gap-3 lg:gap-0">
+          <div className="flex items-center gap-2 sm:gap-3 lg:gap-0">
             <div className="hidden items-center lg:flex">
               <div className="border-l border-zinc-200 px-5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
@@ -126,7 +126,7 @@ export function SiteHeader() {
                 aria-haspopup="menu"
                 aria-expanded={loginMenuOpen}
                 onClick={() => setLoginMenuOpen((prev) => !prev)}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm bg-[#9A0606] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#7D0505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A0606]/40"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm bg-[#9A0606] px-3 text-[11px] font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#7D0505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A0606]/40 sm:h-10 sm:gap-2 sm:px-4 sm:text-xs"
               >
                 <span>LOGIN</span>
                 <ChevronDown
@@ -142,7 +142,7 @@ export function SiteHeader() {
                 <div
                   role="menu"
                   aria-label="Portal sign-in options"
-                  className="menu-pop absolute right-0 z-50 mt-2 w-64 rounded-md border border-zinc-200 bg-white py-1.5 text-zinc-900 shadow-lg"
+                  className="menu-pop absolute right-0 z-50 mt-2 w-[min(16rem,calc(100vw-1.5rem))] rounded-md border border-zinc-200 bg-white py-1.5 text-zinc-900 shadow-lg"
                 >
                   {LOGIN_OPTIONS.map((item) => (
                     <Link
@@ -170,7 +170,7 @@ export function SiteHeader() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-zinc-200 bg-white text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A0606]/40 md:hidden"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm border border-zinc-200 bg-white text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A0606]/40 sm:h-10 sm:w-10 md:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
