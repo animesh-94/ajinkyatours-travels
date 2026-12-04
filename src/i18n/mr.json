@@ -60,8 +60,8 @@
     "maxSeatsNote": "एका बुकिंगमध्ये कमाल {max} जागा निवडता येतात.",
     "selectedSeatsLabel": "निवडलेल्या जागा",
     "noSeatsSelected": "निवडण्यासाठी उपलब्ध सीटवर टॅप करा",
-    "holdSeatsCta": "जागा राखून ठेवा ({total})",
-    "holdCarCta": "पूर्ण कार राखून ठेवा ({total})",
+    "holdSeatsCta": "आसन बुक करा ({total})",
+    "holdCarCta": "पूर्ण कार बुक करा ({total})",
     "ladiesWarning": "महिलांसाठी राखीव जागेसाठी महिला प्रवाशाचा तपशील आवश्यक आहे."
   },
   "checkout": {

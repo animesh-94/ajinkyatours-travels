@@ -37,7 +37,7 @@ const PRINCIPLES = [
   {
     num: "01",
     title: "Published Timetables & Corridor Pickups",
-    body: "Every departure operates across verified Borivali–Dadar and Dadar–Thane boarding points. Families and senior citizens receive clear reporting times ahead of departure with zero last-minute bus swaps.",
+    body: "Every departure operates across 24 timed Mumbai, Thane, and Navi Mumbai boarding points (Borivali National Park 4:45 AM through Kalamboli McDonald's 8:00 AM) with matching return drops and zero last-minute bus swaps.",
   },
   {
     num: "02",
@@ -154,7 +154,7 @@ export default function AboutPage() {
               </h2>
             </div>
             <p className="text-xs font-medium text-[#6E5E52]">
-              Pickups: Borivali–Dadar &amp; Dadar–Thane
+              24 Pickups: Borivali (4:45 AM) → Dadar → Thane → Kalamboli (8:00 AM)
             </p>
           </div>
 

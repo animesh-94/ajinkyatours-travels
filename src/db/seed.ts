@@ -300,9 +300,9 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       nameEn: "Ashtavinayak – Jejuri – Prati Balaji (3 Days)",
       nameMr: "अष्टविनायक – जेजुरी – प्रतिबालाजी (३ दिवस)",
       descriptionEn:
-        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (Borivali–Dadar & Dadar–Thane) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
+        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (24 pickup points from Borivali 4:45 AM to Kalamboli 8:00 AM) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
       descriptionMr:
-        "दर शुक्रवारी मुंबईहून (बोरिवली–दादर व दादर–ठाणे) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
+        "दर शुक्रवारी मुंबईहून (बोरिवली ते कळंबोली २४ पिकअप ठिकाणे) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
       durationHours: 60,
       distanceKm: 760,
       templeStops: TEMPLE_STOPS_TEMPLATE,
@@ -315,9 +315,9 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       nameEn: "Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)",
       nameMr: "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (३ दिवस)",
       descriptionEn:
-        "Monthly 3-Day 2x2 Push-Back AC Luxury Bus tour from Mumbai (Borivali–Dadar & Dadar–Thane) covering Solapur (1 Night stay), Akkalkot, Gangapur, Tuljapur & Pandharpur.",
+        "Monthly 3-Day 2x2 Push-Back AC Luxury Bus tour from Mumbai (24 pickup points from Borivali 4:45 AM to Kalamboli 8:00 AM) covering Solapur (1 Night stay), Akkalkot, Gangapur, Tuljapur & Pandharpur.",
       descriptionMr:
-        "दरमहा मुंबईहून (बोरिवली–दादर व दादर–ठाणे) सोलापूर मुक्कामासह अक्कलकोट, गाणगापूर, तुळजापूर व पंढरपूर दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा.",
+        "दरमहा मुंबईहून (बोरिवली ते कळंबोली २४ पिकअप ठिकाणे) सोलापूर मुक्कामासह अक्कलकोट, गाणगापूर, तुळजापूर व पंढरपूर दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा.",
       durationHours: 60,
       distanceKm: 980,
       templeStops: PANDHARPUR_TEMPLE_STOPS,

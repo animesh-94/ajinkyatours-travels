@@ -28,7 +28,7 @@ const STATS_EN = [
   {
     value: "49 Seats",
     label: "2×2 AC Luxury Coaches",
-    note: "Borivali–Dadar & Dadar–Thane pickups",
+    note: "24 Borivali–Kalamboli pickup points",
   },
 ] as const;
 
@@ -51,7 +51,7 @@ const STATS_MR = [
   {
     value: "४९ आसने",
     label: "२×२ एसी लक्झरी बस",
-    note: "बोरिवली–दादर व दादर–ठाणे पिकअप",
+    note: "बोरिवली ते कळंबोली २४ पिकअप ठिकाणे",
   },
 ] as const;
 

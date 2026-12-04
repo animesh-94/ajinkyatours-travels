@@ -149,7 +149,8 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
       {
         tier: "Schedule & Pickups",
         detail: "Departs Every Friday.",
-        highlight: "Pickups: Borivali – Dadar & Dadar – Thane",
+        highlight:
+          "24 Pickups: Borivali (4:45 AM) → Dadar (5:45 AM) → Thane (6:45 AM) → Kalamboli (8:00 AM)",
       },
     ],
     itinerary: [
@@ -157,7 +158,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         dayLabel: "Day 01",
         title: "Mumbai – Mahad – Pali – Ranjangaon – Pune",
         description:
-          "Depart early Friday morning from Mumbai across Borivali–Dadar and Dadar–Thane pickup points in our 2x2 AC Luxury Bus. Begin the yatra with darshan of Swayambhu Lord Varadavinayak at Mahad, followed by Lord Ballaleshwar at Pali and Shri Mahaganpati at Ranjangaon. Evening arrival and overnight hotel stay in Pune.",
+          "Depart early Friday morning from Mumbai across our 24 scheduled pickup points (Borivali National Park 4:45 AM through Dadar, Thane, Navi Mumbai, and Kalamboli McDonald's 8:00 AM) in our 2x2 AC Luxury Bus. Begin the yatra with darshan of Swayambhu Lord Varadavinayak at Mahad, followed by Lord Ballaleshwar at Pali and Shri Mahaganpati at Ranjangaon. Evening arrival and overnight hotel stay in Pune.",
       },
       {
         dayLabel: "Day 02",
@@ -265,7 +266,8 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
       {
         tier: "Tour Dates & Pickups",
         detail: "Monthly scheduled departures from Mumbai.",
-        highlight: "Pickup: Borivali to Dadar & Dadar to Thane",
+        highlight:
+          "24 Pickups: Borivali (4:45 AM) → Dadar (5:45 AM) → Thane (6:45 AM) → Kalamboli (8:00 AM)",
       },
     ],
     itinerary: [
@@ -273,7 +275,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         dayLabel: "Day 01",
         title: "Mumbai – Departure for Solapur",
         description:
-          "Board our 2x2 Push-Back Seat AC Luxury Bus from your selected Mumbai pickup bay across Borivali to Dadar and Dadar to Thane. Overnight comfortable highway journey towards Solapur.",
+          "Board our 2x2 Push-Back Seat AC Luxury Bus from any of our 24 scheduled Mumbai–Thane–Navi Mumbai pickup points (Borivali National Park through Dadar, Thane, and Kalamboli McDonald's). Comfortable highway journey towards Solapur.",
       },
       {
         dayLabel: "Day 02",
@@ -303,7 +305,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     terms: COMMON_TERMS,
     editorialParagraphs: [
       "Experience Maharashtra and Karnataka's most revered spiritual circuit with Ajinkya Tours' 3-Day Pandharpur – Gangapur – Tuljapur – Akkalkot Yatra departing from Mumbai on monthly scheduled tour dates.",
-      "Journey in our 2x2 push-back AC luxury coach from Borivali–Dadar and Dadar–Thane to seek blessings at Akkalkot Shri Swami Samarth, Gangapur Dattatreya Peeth, Tuljapur Shri Tulja Bhavani, and Pandharpur Shri Vitthal–Rukmini with a restful 1-night stay in Solapur.",
+      "Journey in our 2x2 push-back AC luxury coach across 24 pickup points from Borivali to Kalamboli to seek blessings at Akkalkot Shri Swami Samarth, Gangapur Dattatreya Peeth, Tuljapur Shri Tulja Bhavani, and Pandharpur Shri Vitthal–Rukmini with a restful 1-night stay in Solapur.",
       "Choose between AC Bus + Non-AC Room (₹6,500) or AC Bus + AC Room (₹6,800), select your exact seats on our official 49-seat matrix, and receive an instant 5% discount on every online booking.",
     ],
   },

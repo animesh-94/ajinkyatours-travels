@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Clock, Lock, MapPin, Search, X } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Search, X } from "lucide-react";
 import { holdSeatsAction } from "@/actions/booking";
 import { useLocale } from "@/components/layout/locale-provider";
 import { SeatMap } from "@/components/shared/seat-map";
@@ -164,12 +164,16 @@ export function TripSeatPicker({
     });
   }
 
-  const ctaLabel = formatMessage(
+  const ctaLabel =
     trip.bookingMode === "FULL_VEHICLE"
-      ? messages.seatMap.holdCarCta
-      : messages.seatMap.holdSeatsCta,
-    { total: formatInrFromPaise(totalPaise) },
-  );
+      ? formatMessage(messages.seatMap.holdCarCta, {
+          total: formatInrFromPaise(totalPaise),
+        })
+      : locale === "mr"
+        ? formatMessage(messages.seatMap.holdSeatsCta, {
+            total: formatInrFromPaise(totalPaise),
+          })
+        : `${selectedSeats.length > 1 ? "Book Seats" : "Book Seat"} (${formatInrFromPaise(totalPaise)})`;
 
   const activeBoarding = trip.boardingStops.find(
     (s) => s.id === boardingStopId,
@@ -509,16 +513,24 @@ export function TripSeatPicker({
 
             {previewNotice ? (
               <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                Selected{" "}
+                No upcoming departure is currently open for online booking on
+                this batch. Please contact{" "}
                 <strong className="font-semibold">
-                  {selectedSeats.map((s) => s.seatNumber).join(", ")}
+                  {SITE_CONFIG.brandName}
                 </strong>{" "}
-                ({formatInrFromPaise(totalPaise)}). Live checkout &amp; 7-minute
-                atomic holds activate once{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5 font-mono">
-                  DATABASE_URL
-                </code>{" "}
-                is configured.
+                at{" "}
+                <a
+                  href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
+                  className="font-semibold underline"
+                >
+                  {SITE_CONFIG.supportPhone}
+                </a>{" "}
+                to reserve{" "}
+                <strong className="font-semibold">
+                  Seat{selectedSeats.length > 1 ? "s" : ""}{" "}
+                  {selectedSeats.map((s) => s.seatNumber).join(", ")}
+                </strong>
+                .
               </div>
             ) : null}
 
@@ -528,8 +540,9 @@ export function TripSeatPicker({
               onClick={() => handleHold(selectedSeatIds)}
               className="group/cta hidden h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D84E55] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#C43C43] disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
             >
-              <Lock className="h-4 w-4 opacity-90" aria-hidden="true" />
-              <span className="tabular-nums">{ctaLabel}</span>
+              <span className="tabular-nums">
+                {isPending ? "Reserving..." : ctaLabel}
+              </span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-150 group-hover/cta:translate-x-0.5"
                 aria-hidden="true"

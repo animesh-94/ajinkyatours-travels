@@ -57,11 +57,11 @@
     "held": "Held by another traveller",
     "booked": "Booked",
     "ladiesOnly": "Ladies only",
-    "maxSeatsNote": "You can hold up to {max} seats per booking.",
+    "maxSeatsNote": "You can book up to {max} seats per booking.",
     "selectedSeatsLabel": "Selected seats",
     "noSeatsSelected": "Tap an available seat to select",
-    "holdSeatsCta": "Hold seats ({total})",
-    "holdCarCta": "Hold full car ({total})",
+    "holdSeatsCta": "Book Seat ({total})",
+    "holdCarCta": "Book Full Car ({total})",
     "ladiesWarning": "Ladies-only seats require a female passenger at checkout."
   },
   "checkout": {
