@@ -5,6 +5,7 @@ import type { OutboxPayload } from "@/db/types";
 import type { Notifier } from "./notifier";
 import { notifyOperatorAlert } from "./operator-alerts";
 import { ResendEmailNotifier } from "./resend-notifier";
+import { isSmtpConfigured, SmtpEmailNotifier } from "./smtp-notifier";
 import { StubSmsWhatsappNotifier } from "./stub-notifier";
 import { logWarn } from "@/lib/logger";
 
@@ -47,7 +48,9 @@ export async function dispatchOutboxBatch(
   },
 ): Promise<OutboxDispatchSummary> {
   const limit = options?.limit ?? 20;
-  const emailNotifier = options?.emailNotifier ?? new ResendEmailNotifier();
+  const emailNotifier =
+    options?.emailNotifier ??
+    (isSmtpConfigured() ? new SmtpEmailNotifier() : new ResendEmailNotifier());
   const smsWhatsappNotifier =
     options?.smsWhatsappNotifier ?? new StubSmsWhatsappNotifier();
   const now = new Date();
