@@ -7,6 +7,9 @@ export interface CircuitStopInfo {
   noteEn: string;
   noteMr: string;
   typicalTime: string;
+  posterImage: string;
+  chantEn: string;
+  chantMr: string;
 }
 
 export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
@@ -19,6 +22,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "First yatra darshan; morning aarti stop.",
     noteMr: "यात्रेचे पहिले दर्शन; सकाळची आरती.",
     typicalTime: "07:15",
+    posterImage: "/images/ashtavinayak/01-morgaon.jpg",
+    chantEn: "Mayureshwar Maharaj Ki Jai!",
+    chantMr: "ॐ श्री मयूरेश्वराय नमः",
   },
   {
     order: 2,
@@ -29,6 +35,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Right-trunk idol on hillock above Bhima.",
     noteMr: "भीमा नदीकाठी उजव्या सोंडेचा सिद्धिविनायक.",
     typicalTime: "10:00",
+    posterImage: "/images/ashtavinayak/02-siddhatek.jpg",
+    chantEn: "Siddhivinayak Maharaj Ki Jai!",
+    chantMr: "ॐ श्री सिद्धिविनायकाय नमः",
   },
   {
     order: 3,
@@ -39,6 +48,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Midday darshan near Mula-Mutha confluence.",
     noteMr: "दुपारचे दर्शन, मुळा-मुठा संगमाजवळ.",
     typicalTime: "13:15",
+    posterImage: "/images/ashtavinayak/03-theur.jpg",
+    chantEn: "Chintamani Maharaj Ki Jai!",
+    chantMr: "ॐ श्री चिंतामणये नमः",
   },
   {
     order: 4,
@@ -49,6 +61,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Evening darshan before overnight halt.",
     noteMr: "संध्याकाळचे दर्शन व मुक्कामाकडे प्रस्थान.",
     typicalTime: "16:30",
+    posterImage: "/images/ashtavinayak/04-ranjangaon.jpg",
+    chantEn: "Mahaganpati Bappa Morya!",
+    chantMr: "ॐ श्री महागणपतये नमः",
   },
   {
     order: 5,
@@ -59,6 +74,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Day 2 morning darshan and prasad.",
     noteMr: "दुसऱ्या दिवसाचे सकाळचे दर्शन.",
     typicalTime: "07:00",
+    posterImage: "/images/ashtavinayak/05-ozar.jpg",
+    chantEn: "Vighnahar Ganpati Bappa Morya!",
+    chantMr: "ॐ श्री विघ्नहराय नमः",
   },
   {
     order: 6,
@@ -69,6 +87,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Rock-cut cave temple; 307 stone steps.",
     noteMr: "डोंगरातील लेणी मंदिर; ३०७ पायऱ्या.",
     typicalTime: "09:15",
+    posterImage: "/images/ashtavinayak/06-lenyadri.jpg",
+    chantEn: "Girijatmaj Ganpati Bappa Morya!",
+    chantMr: "ॐ श्री गिरीजात्मजाय नमः",
   },
   {
     order: 7,
@@ -79,6 +100,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Sanctum open for direct darshan.",
     noteMr: "गाभाऱ्यात थेट दर्शन.",
     typicalTime: "14:00",
+    posterImage: "/images/ashtavinayak/07-mahad.jpg",
+    chantEn: "Varadavinayak Maharaj Ki Jai!",
+    chantMr: "ॐ श्री वरदविनायकाय नमः",
   },
   {
     order: 8,
@@ -89,6 +113,9 @@ export const ASHTAVINAYAK_SPINE_STOPS: CircuitStopInfo[] = [
     noteEn: "Concluding Ashtavinayak temple before return.",
     noteMr: "परतीच्या प्रवासापूर्वी अष्टविनायक सांगता दर्शन.",
     typicalTime: "16:45",
+    posterImage: "/images/ashtavinayak/08-pali.jpg",
+    chantEn: "Ballaleshwar Maharaj Ki Jai!",
+    chantMr: "ॐ श्री बल्लाळेश्वराय नमः",
   },
 ];
 
