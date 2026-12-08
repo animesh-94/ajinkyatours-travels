@@ -38,7 +38,7 @@ const SEAT_PALETTE: Record<
     fill: "#FFFFFF",
     armFill: "#F8FAFC",
     stroke: "#16A34A",
-    text: "#18181B",
+    text: "#09090B",
   },
   selected: {
     fill: "#16A34A",
@@ -140,8 +140,8 @@ export function RedBusChairSvg({
           textAnchor="middle"
           dominantBaseline="central"
           fill={p.text}
-          fontSize={label.length > 2 ? "9.5" : "11"}
-          fontWeight="700"
+          fontSize={label.length > 2 ? "10" : "12"}
+          fontWeight="800"
           fontFamily="var(--font-sans), system-ui, sans-serif"
         >
           {label}
@@ -373,12 +373,12 @@ export function SeatchartDeck({
                   {subCaption ? (
                     <span
                       className={cn(
-                        "mt-0.5 text-[10px] leading-tight font-semibold tabular-nums",
+                        "mt-0.5 text-xs leading-tight font-bold tabular-nums",
                         isSelected
                           ? "text-[#15803D]"
                           : isReserved
-                            ? "text-zinc-400"
-                            : "text-zinc-600",
+                            ? "text-zinc-600"
+                            : "text-zinc-900",
                       )}
                     >
                       {subCaption}

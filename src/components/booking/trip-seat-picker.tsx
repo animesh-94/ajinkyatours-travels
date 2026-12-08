@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, MapPin, Search, X } from "lucide-react";
 import { holdSeatsAction } from "@/actions/booking";
+import { triggerBusRouteLoader } from "@/components/layout/bus-route-loader";
 import { useLocale } from "@/components/layout/locale-provider";
 import { SeatMap } from "@/components/shared/seat-map";
 import { ErrorState } from "@/components/ui/error-state";
@@ -91,11 +92,6 @@ export function TripSeatPicker({
   );
   const gstPaise = totalPaise - subtotalPaise;
 
-  const availableCount = React.useMemo(
-    () => trip.seats.filter((s) => s.status === "AVAILABLE").length,
-    [trip.seats],
-  );
-
   function handleSelectBoarding(stop: RouteStopOption) {
     setBoardingStopId(stop.id);
     if (!customDropSelected) {
@@ -160,6 +156,7 @@ export function TripSeatPicker({
         return;
       }
 
+      triggerBusRouteLoader();
       router.push(`/checkout/${res.holdToken}`);
     });
   }
@@ -199,38 +196,6 @@ export function TripSeatPicker({
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left Interactive Seat Map Workspace */}
         <div className="space-y-4 lg:col-span-7">
-          {/* Quiet single-line availability & pricing note */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-xs shadow-2xs">
-            <div className="flex flex-wrap items-center gap-2 text-zinc-600">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-emerald-500"
-              />
-              <span className="font-semibold tabular-nums text-zinc-900">
-                {availableCount} of {trip.seats.length}{" "}
-                {locale === "mr" ? "जागा उपलब्ध" : "seats available"}
-              </span>
-              <span aria-hidden="true" className="text-zinc-300">
-                ·
-              </span>
-              <span>
-                {trip.bookingMode === "FULL_VEHICLE"
-                  ? locale === "mr"
-                    ? "पूर्ण वाहन पॅकेज"
-                    : "Private full vehicle"
-                  : locale === "mr"
-                    ? "७-मिनिटे सीट लॉक"
-                    : "7-min seat lock"}
-              </span>
-            </div>
-
-            <span className="font-semibold text-emerald-700">
-              {locale === "mr"
-                ? "५% ऑनलाइन सवलत समाविष्ट"
-                : "5% online discount included"}
-            </span>
-          </div>
-
           <SeatMap
             seats={trip.seats}
             rows={trip.rows}
@@ -269,10 +234,10 @@ export function TripSeatPicker({
                     setStopSearch("");
                   }}
                   className={cn(
-                    "cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors",
+                    "cursor-pointer border-b-2 pb-3 text-sm font-bold transition-colors sm:text-base",
                     pointTab === "BOARDING"
-                      ? "border-[#D84E55] text-[#D84E55]"
-                      : "border-transparent text-zinc-500 hover:text-zinc-900",
+                      ? "border-[#9A0606] text-[#9A0606]"
+                      : "border-transparent text-zinc-800 hover:text-zinc-950",
                   )}
                 >
                   {locale === "mr" ? "बोर्डिंग ठिकाण" : "Boarding Point"} (
@@ -287,10 +252,10 @@ export function TripSeatPicker({
                     setStopSearch("");
                   }}
                   className={cn(
-                    "cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors",
+                    "cursor-pointer border-b-2 pb-3 text-sm font-bold transition-colors sm:text-base",
                     pointTab === "DROPPING"
-                      ? "border-[#D84E55] text-[#D84E55]"
-                      : "border-transparent text-zinc-500 hover:text-zinc-900",
+                      ? "border-[#9A0606] text-[#9A0606]"
+                      : "border-transparent text-zinc-800 hover:text-zinc-950",
                   )}
                 >
                   {locale === "mr" ? "उतरण्याचे ठिकाण" : "Dropping Point"} (
@@ -299,9 +264,9 @@ export function TripSeatPicker({
               </div>
 
               {/* Instant Stop Search Filter for 24 Pickup Points */}
-              <div className="relative mt-3">
+              <div className="relative mt-3.5">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-700"
                   aria-hidden="true"
                 />
                 <input
@@ -317,23 +282,23 @@ export function TripSeatPicker({
                         ? "उतरण्याचे ठिकाण शोधा..."
                         : "Search return drop point..."
                   }
-                  className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 pr-8 pl-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#D84E55] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D84E55]/15"
+                  className="h-10 w-full rounded-lg border border-zinc-300 bg-white pr-9 pl-9 text-sm font-medium text-zinc-950 placeholder:text-zinc-600 focus:border-[#9A0606] focus:outline-none focus:ring-2 focus:ring-[#9A0606]/15"
                 />
                 {stopSearch ? (
                   <button
                     type="button"
                     onClick={() => setStopSearch("")}
                     aria-label="Clear stop search"
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-700"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-700 hover:text-zinc-950"
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
 
-              <div className="mt-2.5 max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
+              <div className="light-scrollbar mt-3 max-h-[275px] space-y-2 overflow-y-auto pr-1.5">
                 {visibleStops.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-zinc-500">
+                  <p className="py-6 text-center text-sm font-medium text-zinc-700">
                     No matching pickup point found for &ldquo;{stopSearch}&rdquo;.
                   </p>
                 ) : (
@@ -357,9 +322,9 @@ export function TripSeatPicker({
                             : handleSelectDropping(stop)
                         }
                         className={cn(
-                          "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                          "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border px-3.5 py-3 text-left transition-colors",
                           selected
-                            ? "border-[#D84E55] bg-[#FEF2F2]"
+                            ? "border-[#9A0606] bg-[#FEF2F2]"
                             : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50",
                         )}
                       >
@@ -368,19 +333,19 @@ export function TripSeatPicker({
                             aria-hidden="true"
                             className={cn(
                               "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
-                              selected ? "border-[#D84E55]" : "border-zinc-300",
+                              selected ? "border-[#9A0606]" : "border-zinc-400",
                             )}
                           >
                             {selected ? (
-                              <span className="h-2 w-2 rounded-full bg-[#D84E55]" />
+                              <span className="h-2 w-2 rounded-full bg-[#9A0606]" />
                             ) : null}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-zinc-900">
+                            <p className="truncate text-sm font-bold text-zinc-950">
                               {parsed.name}
                             </p>
                             {stop.cityName ? (
-                              <p className="text-[11px] text-zinc-500">
+                              <p className="text-xs font-semibold text-zinc-700">
                                 {stop.cityName}
                               </p>
                             ) : null}
@@ -390,14 +355,14 @@ export function TripSeatPicker({
                         {timeBadge ? (
                           <span
                             className={cn(
-                              "inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums",
+                              "inline-flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 font-mono text-xs font-bold tabular-nums",
                               selected
-                                ? "border-[#D84E55]/30 bg-white text-[#C43C43]"
-                                : "border-zinc-200 bg-zinc-50 text-zinc-700",
+                                ? "border-[#9A0606]/35 bg-white text-[#9A0606]"
+                                : "border-zinc-300 bg-zinc-50 text-zinc-900",
                             )}
                           >
                             <Clock
-                              className="h-2.5 w-2.5 opacity-70"
+                              className="h-3 w-3 opacity-80"
                               aria-hidden="true"
                             />
                             {timeBadge}
@@ -409,16 +374,16 @@ export function TripSeatPicker({
                 )}
               </div>
 
-              <div className="mt-3 space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-[11px]">
+              <div className="mt-3.5 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-800">
                     <MapPin
-                      className="h-3 w-3 shrink-0 text-emerald-600"
+                      className="h-3.5 w-3.5 shrink-0 text-emerald-700"
                       aria-hidden="true"
                     />
                     Boarding
                   </span>
-                  <span className="truncate font-semibold text-zinc-900">
+                  <span className="truncate font-bold text-zinc-950">
                     {activeBoarding
                       ? locale === "mr"
                         ? activeBoarding.labelMr
@@ -427,14 +392,14 @@ export function TripSeatPicker({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-800">
                     <MapPin
-                      className="h-3 w-3 shrink-0 text-[#D84E55]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#9A0606]"
                       aria-hidden="true"
                     />
                     Return Drop
                   </span>
-                  <span className="truncate font-medium text-zinc-700">
+                  <span className="truncate font-bold text-zinc-950">
                     {activeDropping
                       ? locale === "mr"
                         ? activeDropping.labelMr
@@ -446,12 +411,12 @@ export function TripSeatPicker({
             </div>
 
             {/* Selected Seats */}
-            <div className="border-t border-zinc-100 pt-4">
+            <div className="border-t border-zinc-200 pt-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-zinc-600">
+                <p className="text-sm font-bold text-zinc-950">
                   {messages.seatMap.selectedSeatsLabel}
                 </p>
-                <span className="text-xs font-medium tabular-nums text-zinc-500">
+                <span className="text-sm font-bold tabular-nums text-zinc-800">
                   {selectedSeats.length} /{" "}
                   {trip.bookingMode === "FULL_VEHICLE"
                     ? trip.seats.length
@@ -464,7 +429,7 @@ export function TripSeatPicker({
                   {selectedSeats.map((s) => (
                     <span
                       key={s.id}
-                      className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-emerald-800"
+                      className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-mono text-sm font-bold tabular-nums text-emerald-900"
                     >
                       <span>{s.seatNumber}</span>
                       {trip.bookingMode === "PER_SEAT" ? (
@@ -472,61 +437,61 @@ export function TripSeatPicker({
                           type="button"
                           onClick={() => removeSeat(s.id)}
                           aria-label={`Remove seat ${s.seatNumber}`}
-                          className="cursor-pointer rounded-full p-0.5 text-emerald-700 hover:bg-emerald-100"
+                          className="cursor-pointer rounded-full p-0.5 text-emerald-800 hover:bg-emerald-100"
                         >
-                          <X className="h-3 w-3" aria-hidden="true" />
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       ) : null}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="mt-1.5 text-xs text-zinc-500">
+                <p className="mt-1.5 text-sm font-medium text-zinc-700">
                   {messages.seatMap.noSeatsSelected}
                 </p>
               )}
             </div>
 
             {/* Fare Breakdown */}
-            <div className="space-y-2 border-t border-zinc-100 pt-4 text-sm">
-              <div className="flex justify-between text-zinc-600">
+            <div className="space-y-2.5 border-t border-zinc-200 pt-4 text-base">
+              <div className="flex justify-between font-medium text-zinc-800">
                 <span>{messages.checkout.subtotal}</span>
-                <span className="font-medium tabular-nums text-zinc-900">
+                <span className="font-bold tabular-nums text-zinc-950">
                   {formatInrFromPaise(subtotalPaise)}
                 </span>
               </div>
-              <div className="flex justify-between text-zinc-600">
+              <div className="flex justify-between font-medium text-zinc-800">
                 <span>{messages.checkout.gst}</span>
-                <span className="font-medium tabular-nums text-zinc-900">
+                <span className="font-bold tabular-nums text-zinc-950">
                   {formatInrFromPaise(gstPaise)}
                 </span>
               </div>
-              <div className="flex items-baseline justify-between border-t border-dashed border-zinc-200 pt-3">
-                <span className="text-sm font-bold text-zinc-950">
+              <div className="flex items-baseline justify-between border-t border-dashed border-zinc-300 pt-3">
+                <span className="text-base font-bold text-zinc-950">
                   {messages.checkout.totalPayable}
                 </span>
-                <span className="text-xl font-bold tracking-tight tabular-nums text-zinc-950">
+                <span className="text-2xl font-extrabold tracking-tight tabular-nums text-zinc-950">
                   {formatInrFromPaise(totalPaise)}
                 </span>
               </div>
             </div>
 
             {previewNotice ? (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-sm leading-relaxed font-medium text-amber-950">
                 No upcoming departure is currently open for online booking on
                 this batch. Please contact{" "}
-                <strong className="font-semibold">
+                <strong className="font-bold">
                   {SITE_CONFIG.brandName}
                 </strong>{" "}
                 at{" "}
                 <a
                   href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
-                  className="font-semibold underline"
+                  className="font-bold underline"
                 >
                   {SITE_CONFIG.supportPhone}
                 </a>{" "}
                 to reserve{" "}
-                <strong className="font-semibold">
+                <strong className="font-bold">
                   Seat{selectedSeats.length > 1 ? "s" : ""}{" "}
                   {selectedSeats.map((s) => s.seatNumber).join(", ")}
                 </strong>
@@ -538,7 +503,7 @@ export function TripSeatPicker({
               type="button"
               disabled={selectedSeats.length === 0 || isPending}
               onClick={() => handleHold(selectedSeatIds)}
-              className="group/cta hidden h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D84E55] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#C43C43] disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
+              className="group/cta hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#9A0606] px-5 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#7D0505] disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
             >
               <span className="tabular-nums">
                 {isPending ? "Reserving..." : ctaLabel}
@@ -555,12 +520,12 @@ export function TripSeatPicker({
       {/* Sticky mobile action bar */}
       <div className="fixed right-0 bottom-0 left-0 z-30 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 shadow-lg lg:hidden">
         <div>
-          <p className="text-xs font-medium text-zinc-500">
+          <p className="text-sm font-semibold text-zinc-800">
             {selectedSeats.length > 0
               ? `Seats: ${selectedSeats.map((s) => s.seatNumber).join(", ")}`
               : messages.seatMap.noSeatsSelected}
           </p>
-          <p className="text-lg font-bold tracking-tight tabular-nums text-zinc-950">
+          <p className="text-xl font-extrabold tracking-tight tabular-nums text-zinc-950">
             {formatInrFromPaise(totalPaise)}
           </p>
         </div>
@@ -568,7 +533,7 @@ export function TripSeatPicker({
           type="button"
           disabled={selectedSeats.length === 0 || isPending}
           onClick={() => handleHold(selectedSeatIds)}
-          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#D84E55] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#C43C43] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#9A0606] px-5 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#7D0505] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span className="tabular-nums">{ctaLabel}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

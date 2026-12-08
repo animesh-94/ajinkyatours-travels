@@ -33,7 +33,7 @@ function SteeringWheelIcon() {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className="text-zinc-500"
+      className="text-zinc-800"
     >
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
       <circle cx="12" cy="12" r="2.2" fill="currentColor" />
@@ -108,30 +108,28 @@ export function SeatMap({
 
     return (
       <div className="rounded-[20px] border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
-        {/* RedBus-style Bus Cabin Front Header (Right-Hand-Drive Steering Wheel) */}
-        <div className="mb-3 flex items-center justify-between border-b border-dashed border-zinc-200 pb-3">
+        {/* Bus Cabin Front Header (Right-Hand-Drive Steering Wheel) */}
+        <div className="mb-3 flex items-center justify-between border-b border-dashed border-zinc-300 pb-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-zinc-900">
-              {title}
-            </p>
-            <p className="text-[11px] tabular-nums text-zinc-500">
+            <p className="text-base font-bold text-zinc-950">{title}</p>
+            <p className="text-sm font-semibold tabular-nums text-zinc-800">
               {availableCount} available · {deckSeats.length} total seats
             </p>
           </div>
           {deck === "LOWER" ? (
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-800">
                 Front
               </span>
               <span
                 title="Driver"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 bg-zinc-50"
               >
                 <SteeringWheelIcon />
               </span>
             </div>
           ) : (
-            <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            <span className="rounded-md border border-zinc-300 bg-zinc-50 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-zinc-800">
               Upper Berth
             </span>
           )}
@@ -157,17 +155,17 @@ export function SeatMap({
       {/* Seat Price Filter Bar */}
       {distinctPrices.length > 1 ? (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 shadow-2xs">
-          <span className="mr-1 text-xs font-semibold text-zinc-500">
+          <span className="mr-1 text-sm font-bold text-zinc-800">
             Seat Price:
           </span>
           <button
             type="button"
             onClick={() => setPriceFilterPaise("ALL")}
             className={cn(
-              "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
+              "cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors",
               priceFilterPaise === "ALL"
-                ? "border-[#D84E55] bg-[#FEF2F2] text-[#C43C43]"
-                : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white",
+                ? "border-[#9A0606] bg-[#FEF2F2] text-[#9A0606]"
+                : "border-zinc-300 bg-zinc-50 text-zinc-900 hover:bg-white",
             )}
           >
             All ({seats.filter((s) => s.status === "AVAILABLE").length})
@@ -180,10 +178,10 @@ export function SeatMap({
                 setPriceFilterPaise(priceFilterPaise === price ? "ALL" : price)
               }
               className={cn(
-                "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors",
+                "cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-bold tabular-nums transition-colors",
                 priceFilterPaise === price
-                  ? "border-[#D84E55] bg-[#FEF2F2] text-[#C43C43]"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white",
+                  ? "border-[#9A0606] bg-[#FEF2F2] text-[#9A0606]"
+                  : "border-zinc-300 bg-zinc-50 text-zinc-900 hover:bg-white",
               )}
             >
               {formatInrFromPaise(price)}
@@ -253,17 +251,15 @@ export function SeatMap({
             "LOWER",
             bookingMode === "FULL_VEHICLE"
               ? messages.seatMap.fullCarTitle
-              : messages.seatMap.lowerDeck,
+              : "Select Your Seats",
           )}
         </div>
       )}
 
-      {/* RedBus-style Know Your Seat Status Legend */}
+      {/* Seat Status Legend */}
       <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-2xs">
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-          Know your seat status
-        </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-zinc-700">
+        <p className="mb-3 text-sm font-bold text-zinc-950">Seat Status</p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-semibold text-zinc-900">
           <span className="inline-flex items-center gap-2">
             <RedBusChairSvg tone="available" size="sm" />
             {messages.seatMap.available}

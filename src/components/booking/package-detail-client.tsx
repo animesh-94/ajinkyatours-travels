@@ -106,6 +106,55 @@ export function PackageDetailClient({
 
       {/* Main Content */}
       <div className="mx-auto max-w-[1080px] space-y-6 px-4 pt-6 sm:space-y-8 sm:pt-8">
+        {/* Route Overview Banner */}
+        <section
+          aria-label="About This Route"
+          className="overflow-hidden rounded-xl border border-zinc-300 bg-white shadow-sm"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-12">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900 md:col-span-5 md:aspect-auto md:min-h-[220px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={pkg.imageSrc}
+                alt={pkg.imageAlt}
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute top-3 left-3 rounded-md bg-[#9A0606] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm">
+                {pkg.routeCode === "MUM-ASHTA-01"
+                  ? isMr
+                    ? "मार्ग १"
+                    : "Route 1"
+                  : isMr
+                    ? "मार्ग २"
+                    : "Route 2"}
+              </span>
+            </div>
+
+            <div className="flex flex-col justify-center space-y-3 p-5 sm:p-6 md:col-span-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#9A0606]">
+                {schedule} · {pkg.durationLabel}
+              </p>
+              <h2 className="text-xl font-bold leading-snug text-zinc-950 sm:text-2xl">
+                {title}
+              </h2>
+              <p className="text-sm leading-relaxed text-zinc-900 sm:text-base">
+                {shrines}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold text-zinc-900 sm:text-sm">
+                <span className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1">
+                  {pkg.vehicleLabel}
+                </span>
+                <span className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1">
+                  Stay: {pkg.hotelStaySummary}
+                </span>
+                <span className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1">
+                  {pkg.pickupCorridorSummary}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Tour Cost Section */}
         <section
           id="tour-cost"

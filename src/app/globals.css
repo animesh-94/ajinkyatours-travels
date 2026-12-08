@@ -6,6 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --background: #fbf7ee;
   --surface: #ffffff;
   --surface-raised: #f4ede0;
@@ -47,6 +48,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #090d16;
   --surface: #111827;
   --surface-raised: #192234;
@@ -352,4 +354,31 @@
   color: transparent;
   pointer-events: none;
   width: 34px;
+}
+
+/* Bright website-matching scrollbar for light cards & pickup lists */
+.light-scrollbar {
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: #d69e9e #faf5f5;
+}
+
+.light-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.light-scrollbar::-webkit-scrollbar-track {
+  background: #faf5f5;
+  border-radius: 9999px;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb {
+  background: #d69e9e;
+  border-radius: 9999px;
+  border: 1.5px solid #faf5f5;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9a0606;
 }
