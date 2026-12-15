@@ -24,11 +24,11 @@ export function buildOrganizationNode() {
     },
     image: `${baseUrl}/images/yatra/slide-1-morgaon.jpg`,
     description:
-      "Scheduled 3-day 2x2 Push-Back AC Luxury Bus pilgrimage tours from Mumbai, Thane, and Navi Mumbai covering Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot.",
+      "Scheduled 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours from Mumbai, Thane, and Navi Mumbai covering Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days).",
     telephone: SITE_CONFIG.supportPhone,
     email: SITE_CONFIG.supportEmail,
     taxID: SITE_CONFIG.gstNumber,
-    priceRange: "₹6,000 - ₹6,800",
+    priceRange: "₹4,700 - ₹7,500",
     currenciesAccepted: "INR",
     paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, Razorpay",
     address: {
@@ -148,7 +148,7 @@ export function buildHomepageJsonLd() {
         url: baseUrl,
         name: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
         description:
-          "Book 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot Yatra packages from Mumbai across 24 pickup points with 5% instant online discount.",
+          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai across 24 pickup points with 5% instant online discount.",
         isPartOf: {
           "@id": `${baseUrl}/#website`,
         },

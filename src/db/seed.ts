@@ -113,46 +113,137 @@ const TEMPLE_STOPS_TEMPLATE = [
   },
 ];
 
-const PANDHARPUR_TEMPLE_STOPS = [
+const SHASTROKTA_TEMPLE_STOPS = [
   {
-    cityName: "Solapur",
-    stopNameEn: "Solapur — Hotel Stay (1 Night)",
-    stopNameMr: "सोलापूर — हॉटेल निवास (१ रात्र)",
-    templeNameEn: "Solapur Stay",
-    templeNameMr: "सोलापूर मुक्काम",
-    offsetMinutes: 600,
+    cityName: "Morgaon",
+    stopNameEn: "Morgaon — Shri Mayureshwar (Start)",
+    stopNameMr: "मोरगाव — श्री मयूरेश्वर (प्रारंभ)",
+    templeNameEn: "Mayureshwar (Morgaon)",
+    templeNameMr: "मयूरेश्वर (मोरगाव)",
+    offsetMinutes: 240,
   },
   {
-    cityName: "Akkalkot",
-    stopNameEn: "Akkalkot — Shri Swami Samarth Mandir",
-    stopNameMr: "अक्कलकोट — श्री स्वामी समर्थ मंदिर",
-    templeNameEn: "Shri Swami Samarth (Akkalkot)",
-    templeNameMr: "श्री स्वामी समर्थ (अक्कलकोट)",
-    offsetMinutes: 780,
+    cityName: "Siddhatek",
+    stopNameEn: "Siddhatek — Shri Siddhivinayak Temple",
+    stopNameMr: "सिद्धटेक — श्री सिद्धिविनायक मंदिर",
+    templeNameEn: "Siddhivinayak (Siddhatek)",
+    templeNameMr: "सिद्धिविनायक (सिद्धटेक)",
+    offsetMinutes: 450,
   },
   {
-    cityName: "Gangapur",
-    stopNameEn: "Gangapur — Shri Dattatreya Nirgun Paduka",
-    stopNameMr: "गाणगापूर — श्री दत्तात्रेय निर्गुण पादुका",
-    templeNameEn: "Shri Dattatreya (Gangapur)",
-    templeNameMr: "श्री दत्तात्रेय (गाणगापूर)",
-    offsetMinutes: 1080,
+    cityName: "Pali",
+    stopNameEn: "Pali — Shri Ballaleshwar Temple",
+    stopNameMr: "पाली — श्री बल्लाळेश्वर मंदिर",
+    templeNameEn: "Ballaleshwar (Pali)",
+    templeNameMr: "बल्लाळेश्वर (पाली)",
+    offsetMinutes: 1320,
   },
   {
-    cityName: "Tuljapur",
-    stopNameEn: "Tuljapur — Shri Tulja Bhavani Mandir",
-    stopNameMr: "तुळजापूर — श्री तुळजाभवानी मंदिर",
-    templeNameEn: "Tulja Bhavani (Tuljapur)",
-    templeNameMr: "तुळजाभवानी (तुळजापूर)",
+    cityName: "Mahad",
+    stopNameEn: "Mahad — Shri Varadavinayak Temple",
+    stopNameMr: "महड — श्री वरदविनायक मंदिर",
+    templeNameEn: "Varadavinayak (Mahad)",
+    templeNameMr: "वरदविनायक (महड)",
+    offsetMinutes: 1470,
+  },
+  {
+    cityName: "Theur",
+    stopNameEn: "Theur — Shri Chintamani Temple",
+    stopNameMr: "थेऊर — श्री चिंतामणी मंदिर",
+    templeNameEn: "Chintamani (Theur)",
+    templeNameMr: "चिंतामणी (थेऊर)",
+    offsetMinutes: 1710,
+  },
+  {
+    cityName: "Lenyadri",
+    stopNameEn: "Lenyadri — Shri Girijatmaj Caves",
+    stopNameMr: "लेण्याद्री — श्री गिरिजात्मज लेणी",
+    templeNameEn: "Girijatmaj (Lenyadri)",
+    templeNameMr: "गिरिजात्मज (लेण्याद्री)",
+    offsetMinutes: 2520,
+  },
+  {
+    cityName: "Ozar",
+    stopNameEn: "Ozar — Shri Vighnahar Temple",
+    stopNameMr: "ओझर — श्री विघ्नहर मंदिर",
+    templeNameEn: "Vighnahar (Ozar)",
+    templeNameMr: "विघ्नहर (ओझर)",
+    offsetMinutes: 2670,
+  },
+  {
+    cityName: "Ranjangaon",
+    stopNameEn: "Ranjangaon — Shri Mahaganpati Temple",
+    stopNameMr: "रांजणगाव — श्री महागणपती मंदिर",
+    templeNameEn: "Mahaganpati (Ranjangaon)",
+    templeNameMr: "महागणपती (रांजणगाव)",
+    offsetMinutes: 2880,
+  },
+];
+
+const ASHTA_2D_TEMPLE_STOPS = [
+  {
+    cityName: "Mahad",
+    stopNameEn: "Mahad — Shri Varadavinayak Temple",
+    stopNameMr: "महड — श्री वरदविनायक मंदिर",
+    templeNameEn: "Varadavinayak (Mahad)",
+    templeNameMr: "वरदविनायक (महड)",
+    offsetMinutes: 210,
+  },
+  {
+    cityName: "Pali",
+    stopNameEn: "Pali — Shri Ballaleshwar Temple",
+    stopNameMr: "पाली — श्री बल्लाळेश्वर मंदिर",
+    templeNameEn: "Ballaleshwar (Pali)",
+    templeNameMr: "बल्लाळेश्वर (पाली)",
+    offsetMinutes: 330,
+  },
+  {
+    cityName: "Ozar",
+    stopNameEn: "Ozar — Shri Vighnahar Temple",
+    stopNameMr: "ओझर — श्री विघ्नहर मंदिर",
+    templeNameEn: "Vighnahar (Ozar)",
+    templeNameMr: "विघ्नहर (ओझर)",
+    offsetMinutes: 630,
+  },
+  {
+    cityName: "Lenyadri",
+    stopNameEn: "Lenyadri — Shri Girijatmaj Caves",
+    stopNameMr: "लेण्याद्री — श्री गिरिजात्मज लेणी",
+    templeNameEn: "Girijatmaj (Lenyadri)",
+    templeNameMr: "गिरिजात्मज (लेण्याद्री)",
+    offsetMinutes: 750,
+  },
+  {
+    cityName: "Ranjangaon",
+    stopNameEn: "Ranjangaon — Shri Mahaganpati Temple",
+    stopNameMr: "रांजणगाव — श्री महागणपती मंदिर",
+    templeNameEn: "Mahaganpati (Ranjangaon)",
+    templeNameMr: "महागणपती (रांजणगाव)",
+    offsetMinutes: 1470,
+  },
+  {
+    cityName: "Theur",
+    stopNameEn: "Theur — Shri Chintamani Temple",
+    stopNameMr: "थेऊर — श्री चिंतामणी मंदिर",
+    templeNameEn: "Chintamani (Theur)",
+    templeNameMr: "चिंतामणी (थेऊर)",
+    offsetMinutes: 1620,
+  },
+  {
+    cityName: "Siddhatek",
+    stopNameEn: "Siddhatek — Shri Siddhivinayak Temple",
+    stopNameMr: "सिद्धटेक — श्री सिद्धिविनायक मंदिर",
+    templeNameEn: "Siddhivinayak (Siddhatek)",
+    templeNameMr: "सिद्धिविनायक (सिद्धटेक)",
+    offsetMinutes: 1830,
+  },
+  {
+    cityName: "Morgaon",
+    stopNameEn: "Morgaon — Shri Mayureshwar Temple",
+    stopNameMr: "मोरगाव — श्री मयूरेश्वर मंदिर",
+    templeNameEn: "Mayureshwar (Morgaon)",
+    templeNameMr: "मयूरेश्वर (मोरगाव)",
     offsetMinutes: 1980,
-  },
-  {
-    cityName: "Pandharpur",
-    stopNameEn: "Pandharpur — Shri Vitthal–Rukmini Mandir",
-    stopNameMr: "पंढरपूर — श्री विठ्ठल-रुक्मिणी मंदिर",
-    templeNameEn: "Shri Vitthal–Rukmini (Pandharpur)",
-    templeNameMr: "श्री विठ्ठल-रुक्मिणी (पंढरपूर)",
-    offsetMinutes: 2340,
   },
 ];
 
@@ -292,13 +383,13 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       .onConflictDoNothing();
   }
 
-  // 4. Routes & Ordered Route Stops (Two Official Mumbai Yatra Circuits)
+  // 4. Routes & Ordered Route Stops (Three Official Mumbai Ashtavinayak Circuits)
   const routeDefs = [
     {
       code: "MUM-ASHTA-01",
       originCity: "MUMBAI" as const,
-      nameEn: "Ashtavinayak – Jejuri – Prati Balaji (3 Days)",
-      nameMr: "अष्टविनायक – जेजुरी – प्रतिबालाजी (३ दिवस)",
+      nameEn: "Ashtavinayak – Jejuri – Balaji (3 Days)",
+      nameMr: "अष्टविनायक – जेजुरी – बालाजी (३ दिवस)",
       descriptionEn:
         "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (24 pickup points from Borivali 4:45 AM to Kalamboli 8:00 AM) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
       descriptionMr:
@@ -310,19 +401,34 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       dropping: buildDroppingRouteStops(3400),
     },
     {
-      code: "MUM-PANDH-01",
+      code: "MUM-SHASTROKTA-01",
       originCity: "MUMBAI" as const,
-      nameEn: "Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)",
-      nameMr: "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (३ दिवस)",
+      nameEn: "Shastrokta Ashtavinayak (3 Days)",
+      nameMr: "शास्त्रोक्त अष्टविनायक (३ दिवस)",
       descriptionEn:
-        "Monthly 3-Day 2x2 Push-Back AC Luxury Bus tour from Mumbai (24 pickup points from Borivali 4:45 AM to Kalamboli 8:00 AM) covering Solapur (1 Night stay), Akkalkot, Gangapur, Tuljapur & Pandharpur.",
+        "Every Friday 3-Day 2x2 Push-Back AC Luxury Bus tour following the traditional Shastrokta sequence (Morgaon – Siddhatek – Pali – Mahad – Theur – Lenyadri – Ozar – Ranjangaon – Morgaon) with 2 Nights Pune hotel stay.",
       descriptionMr:
-        "दरमहा मुंबईहून (बोरिवली ते कळंबोली २४ पिकअप ठिकाणे) सोलापूर मुक्कामासह अक्कलकोट, गाणगापूर, तुळजापूर व पंढरपूर दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा.",
+        "दर शुक्रवारी मुंबईहून पारंपरिक शास्त्रोक्त क्रमाने (मोरगावपासून प्रारंभ व मोरगावला सांगता) ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
       durationHours: 60,
-      distanceKm: 980,
-      templeStops: PANDHARPUR_TEMPLE_STOPS,
+      distanceKm: 840,
+      templeStops: SHASTROKTA_TEMPLE_STOPS,
       boarding: buildBoardingRouteStops(true),
       dropping: buildDroppingRouteStops(3400),
+    },
+    {
+      code: "MUM-ASHTA-2D",
+      originCity: "MUMBAI" as const,
+      nameEn: "Ashtavinayak (2 Days)",
+      nameMr: "अष्टविनायक (२ दिवस)",
+      descriptionEn:
+        "Monthly 2-Day 2x2 AC Luxury Bus Ashtavinayak tour from Mumbai covering Mahad, Pali, Ozar, Lenyadri, Ranjangaon, Theur, Siddhatek & Morgaon with 1 Night hotel stay at Ozar / Narayangaon.",
+      descriptionMr:
+        "दरमहा मुंबईहून २ दिवसांची २x२ एसी लक्झरी बस अष्टविनायक यात्रा (ओझर/नारायणगाव १ रात्र मुक्काम).",
+      durationHours: 40,
+      distanceKm: 680,
+      templeStops: ASHTA_2D_TEMPLE_STOPS,
+      boarding: buildBoardingRouteStops(true),
+      dropping: buildDroppingRouteStops(2200),
     },
   ];
 
@@ -511,18 +617,31 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       daysFromNow: 9,
       baseFarePaise: 650000, // ₹6,500 AC Bus + AC Room
     },
-    // Route 2: Pandharpur – Gangapur – Tuljapur – Akkalkot (Monthly Schedule)
+    // Route 2: Shastrokta Ashtavinayak (Every Friday)
     {
-      routeCode: "MUM-PANDH-01",
+      routeCode: "MUM-SHASTROKTA-01",
       reg: "MH12AT1001",
-      daysFromNow: 5,
-      baseFarePaise: 650000, // ₹6,500 AC Bus + Non-AC Room
+      daysFromNow: 3,
+      baseFarePaise: 700000, // ₹7,000 AC Bus + Non-AC Room
     },
     {
-      routeCode: "MUM-PANDH-01",
+      routeCode: "MUM-SHASTROKTA-01",
+      reg: "MH12AT2002",
+      daysFromNow: 10,
+      baseFarePaise: 750000, // ₹7,500 AC Bus + AC Room
+    },
+    // Route 3: Ashtavinayak (2 Days — Monthly)
+    {
+      routeCode: "MUM-ASHTA-2D",
+      reg: "MH12AT1001",
+      daysFromNow: 5,
+      baseFarePaise: 470000, // ₹4,700 AC Bus + Non-AC Room
+    },
+    {
+      routeCode: "MUM-ASHTA-2D",
       reg: "MH12AT2002",
       daysFromNow: 12,
-      baseFarePaise: 680000, // ₹6,800 AC Bus + AC Room
+      baseFarePaise: 490000, // ₹4,900 AC Bus + AC Room
     },
   ];
 

@@ -10,6 +10,7 @@ const MARKDOWN_ELIGIBLE_EXACT = new Set([
   "/contact",
   "/terms",
   "/privacy",
+  "/cancellation-policy",
 ]);
 
 function prefersMarkdown(request: NextRequest): boolean {
@@ -70,6 +71,7 @@ export const config = {
     "/contact",
     "/terms",
     "/privacy",
+    "/cancellation-policy",
     "/packages/:path*",
     "/broker/:path*",
     "/admin/:path*",

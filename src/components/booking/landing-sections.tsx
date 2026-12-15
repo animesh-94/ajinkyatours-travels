@@ -16,9 +16,9 @@ const STATS_EN = [
     note: "Weekly & monthly Mumbai batches",
   },
   {
-    value: "2 Circuits",
-    label: "Official 3-Day Routes",
-    note: "Ashtavinayak & Pandharpur–Akkalkot",
+    value: "3 Routes",
+    label: "Official Ashtavinayak Tours",
+    note: "Jejuri–Balaji (3D), Shastrokta (3D) & 2-Day",
   },
   {
     value: "5% Off",
@@ -39,9 +39,9 @@ const STATS_MR = [
     note: "मुंबईतून नियमित प्रस्थान फेऱ्या",
   },
   {
-    value: "२ मार्ग",
-    label: "अधिकृत ३ दिवसीय यात्रा",
-    note: "अष्टविनायक व पंढरपूर–अक्कलकोट",
+    value: "३ मार्ग",
+    label: "अधिकृत अष्टविनायक यात्रा",
+    note: "जेजुरी–बालाजी (३ दि.), शास्त्रोक्त (३ दि.) व २ दिवस",
   },
   {
     value: "५% सवलत",

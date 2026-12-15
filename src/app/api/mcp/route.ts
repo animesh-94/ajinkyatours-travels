@@ -36,7 +36,7 @@ const TOOLS = [
         slug: {
           type: "string",
           description:
-            "Package slug: 'ashtavinayak-jejuri-pratibalaji' or 'pandharpur-gangapur-tuljapur-akkalkot'.",
+            "Package slug: 'ashtavinayak-jejuri-pratibalaji', 'shastrokta-ashtavinayak', or 'ashtavinayak-2-days'.",
         },
       },
       required: ["slug"],
@@ -108,8 +108,12 @@ function buildPublicPackagesPayload() {
       id: t.id,
       name: t.name,
       perAdultInr: Math.round(t.perAdultPaise / 100),
-      thirdPersonInr: Math.round(t.thirdPersonPaise / 100),
-      child3To8Inr: Math.round(t.child3To8Paise / 100),
+      ...(typeof t.thirdPersonPaise === "number"
+        ? { thirdPersonInr: Math.round(t.thirdPersonPaise / 100) }
+        : {}),
+      ...(typeof t.child3To8Paise === "number"
+        ? { child3To8Inr: Math.round(t.child3To8Paise / 100) }
+        : {}),
     })),
   }));
 }
@@ -304,8 +308,12 @@ export async function POST(request: NextRequest) {
                   id: t.id,
                   name: t.name,
                   perAdultInr: Math.round(t.perAdultPaise / 100),
-                  thirdPersonInr: Math.round(t.thirdPersonPaise / 100),
-                  child3To8Inr: Math.round(t.child3To8Paise / 100),
+                  ...(typeof t.thirdPersonPaise === "number"
+                    ? { thirdPersonInr: Math.round(t.thirdPersonPaise / 100) }
+                    : {}),
+                  ...(typeof t.child3To8Paise === "number"
+                    ? { child3To8Inr: Math.round(t.child3To8Paise / 100) }
+                    : {}),
                   staySummary: t.staySummary,
                 })),
                 itinerary: pkg.itinerary,

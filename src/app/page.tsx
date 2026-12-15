@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
   description:
-    "Book 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak–Jejuri–Prati Balaji (every Friday) and Pandharpur–Gangapur–Tuljapur–Akkalkot pilgrimage tours from Mumbai across 24 pickup points with 5% instant online discount.",
+    "Book 2x2 Push-Back AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) tours from Mumbai across 24 pickup points with 5% instant online discount.",
   alternates: {
     canonical: "/",
   },

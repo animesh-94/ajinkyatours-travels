@@ -30,6 +30,7 @@ const LOGIN_OPTIONS = [
 const NAV_LINKS = [
   { href: "/", label: "HOME" },
   { href: "/about", label: "ABOUT" },
+  { href: "/cancellation-policy", label: "CANCELLATION POLICY" },
   { href: "/contact", label: "CONTACT US" },
 ] as const;
 

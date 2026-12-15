@@ -29,8 +29,8 @@ export default async function BrokerRatesPage() {
           Partner Rate &amp; Commission Sheet
         </h1>
         <p className="text-sm text-muted-foreground">
-          Official tariffs for both Mumbai 3-day yatra routes. Every booking
-          receives a{" "}
+          Official tariffs for all 3 Mumbai Ashtavinayak yatra routes. Every
+          booking receives a{" "}
           <span className="font-semibold text-foreground">
             5% instant discount
           </span>{" "}
@@ -44,8 +44,8 @@ export default async function BrokerRatesPage() {
         </p>
       </div>
 
-      {/* Official Two-Route Brochure Tariff Cards */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/* Official Three-Route Brochure Tariff Cards */}
+      <div className="grid gap-4 lg:grid-cols-3">
         {MUMBAI_YATRA_PACKAGES.map((pkg) => (
           <section
             key={pkg.slug}
@@ -90,10 +90,14 @@ export default async function BrokerRatesPage() {
                         {formatInrFromPaise(tier.perAdultPaise)}
                       </td>
                       <td className="py-2 px-2 text-right text-text-secondary">
-                        {formatInrFromPaise(tier.thirdPersonPaise)}
+                        {typeof tier.thirdPersonPaise === "number"
+                          ? formatInrFromPaise(tier.thirdPersonPaise)
+                          : "—"}
                       </td>
                       <td className="py-2 pl-2 text-right text-text-secondary">
-                        {formatInrFromPaise(tier.child3To8Paise)}
+                        {typeof tier.child3To8Paise === "number"
+                          ? formatInrFromPaise(tier.child3To8Paise)
+                          : "—"}
                       </td>
                     </tr>
                   ))}
@@ -101,16 +105,18 @@ export default async function BrokerRatesPage() {
               </table>
             </div>
 
-            <div className="space-y-1 rounded-sm bg-surface-raised p-2.5 text-xs text-text-secondary">
-              {pkg.extraPolicies.map((pol) => (
-                <div key={pol.label} className="flex justify-between gap-2">
-                  <span>{pol.label}</span>
-                  <span className="font-mono font-semibold tabular-nums text-foreground">
-                    {formatInrFromPaise(pol.amountPaise)}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {pkg.extraPolicies.length > 0 ? (
+              <div className="space-y-1 rounded-sm bg-surface-raised p-2.5 text-xs text-text-secondary">
+                {pkg.extraPolicies.map((pol) => (
+                  <div key={pol.label} className="flex justify-between gap-2">
+                    <span>{pol.label}</span>
+                    <span className="font-mono font-semibold tabular-nums text-foreground">
+                      {formatInrFromPaise(pol.amountPaise)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </section>
         ))}
       </div>

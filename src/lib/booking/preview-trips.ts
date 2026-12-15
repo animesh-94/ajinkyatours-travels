@@ -6,7 +6,7 @@ import type { TripDetailData } from "./queries";
 
 interface PreviewSeed {
   id: string;
-  routeCode: "MUM-ASHTA-01" | "MUM-PANDH-01";
+  routeCode: "MUM-ASHTA-01" | "MUM-SHASTROKTA-01" | "MUM-ASHTA-2D";
   city: CityOption;
   routeNameEn: string;
   routeNameMr: string;
@@ -83,14 +83,12 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     finalPriceInclusivePaise: 648375, // ₹6,500 - 5% discount + 5% GST
   },
   {
-    id: "preview-mumbai-pandharpur-nonac",
-    routeCode: "MUM-PANDH-01",
+    id: "preview-mumbai-shastrokta-nonac",
+    routeCode: "MUM-SHASTROKTA-01",
     city: "MUMBAI",
-    routeNameEn:
-      "Pandharpur – Gangapur – Tuljapur – Akkalkot (AC Bus · Non-AC Room)",
-    routeNameMr:
-      "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (एसी बस · नॉन-एसी रूम)",
-    depHourIst: 20,
+    routeNameEn: "Shastrokta Ashtavinayak (AC Bus · Non-AC Room)",
+    routeNameMr: "शास्त्रोक्त अष्टविनायक (एसी बस · नॉन-एसी रूम)",
+    depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 3600,
     boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
@@ -99,26 +97,25 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
-    includedRooms: 1,
+    includedRooms: 2,
     packagePersonCount: null,
     amenities: [
       "2x2 Push-Back AC Bus",
-      "Solapur 1 Night Non-AC Room",
+      "Pune 2 Nights Non-AC Room",
       "Breakfast, Lunch & Dinner",
       "GPS Tracking",
     ],
     totalSeats: 49,
     seatsAvailable: 39,
-    finalPriceInclusivePaise: 648375, // ₹6,500 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 698250, // ₹7,000 - 5% discount + 5% GST
   },
   {
-    id: "preview-mumbai-pandharpur-ac",
-    routeCode: "MUM-PANDH-01",
+    id: "preview-mumbai-shastrokta-ac",
+    routeCode: "MUM-SHASTROKTA-01",
     city: "MUMBAI",
-    routeNameEn:
-      "Pandharpur – Gangapur – Tuljapur – Akkalkot (AC Bus · AC Room)",
-    routeNameMr: "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (एसी बस · एसी रूम)",
-    depHourIst: 20,
+    routeNameEn: "Shastrokta Ashtavinayak (AC Bus · AC Room)",
+    routeNameMr: "शास्त्रोक्त अष्टविनायक (एसी बस · एसी रूम)",
+    depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 3600,
     boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
@@ -127,17 +124,71 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
-    includedRooms: 1,
+    includedRooms: 2,
     packagePersonCount: null,
     amenities: [
       "2x2 Push-Back AC Bus",
-      "Solapur 1 Night AC Room",
+      "Pune 2 Nights AC Room",
       "Breakfast, Lunch & Dinner",
       "GPS Tracking",
     ],
     totalSeats: 49,
     seatsAvailable: 36,
-    finalPriceInclusivePaise: 678300, // ₹6,800 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 748125, // ₹7,500 - 5% discount + 5% GST
+  },
+  {
+    id: "preview-mumbai-ashta2d-nonac",
+    routeCode: "MUM-ASHTA-2D",
+    city: "MUMBAI",
+    routeNameEn: "Ashtavinayak 2 Days (AC Bus · Non-AC Room)",
+    routeNameMr: "अष्टविनायक २ दिवस (एसी बस · नॉन-एसी रूम)",
+    depHourIst: 4,
+    depMinuteIst: 30,
+    durationMinutes: 2400,
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
+    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
+    vehicleName: "Ajinkya 2x2 AC Luxury Bus (49-Seater)",
+    vehicleType: "LUXURY_BUS",
+    acType: "AC",
+    bookingMode: "PER_SEAT",
+    includedRooms: 1,
+    packagePersonCount: null,
+    amenities: [
+      "2x2 AC Luxury Bus",
+      "Ozar/Narayangaon 1 Night Non-AC Room",
+      "3x Tea + Veg Meals",
+      "GPS Tracking",
+    ],
+    totalSeats: 49,
+    seatsAvailable: 41,
+    finalPriceInclusivePaise: 468825, // ₹4,700 - 5% discount + 5% GST
+  },
+  {
+    id: "preview-mumbai-ashta2d-ac",
+    routeCode: "MUM-ASHTA-2D",
+    city: "MUMBAI",
+    routeNameEn: "Ashtavinayak 2 Days (AC Bus · AC Room)",
+    routeNameMr: "अष्टविनायक २ दिवस (एसी बस · एसी रूम)",
+    depHourIst: 4,
+    depMinuteIst: 30,
+    durationMinutes: 2400,
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
+    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
+    vehicleName: "Ajinkya 2x2 AC Luxury Bus (49-Seater)",
+    vehicleType: "LUXURY_BUS",
+    acType: "AC",
+    bookingMode: "PER_SEAT",
+    includedRooms: 1,
+    packagePersonCount: null,
+    amenities: [
+      "2x2 AC Luxury Bus",
+      "Ozar/Narayangaon 1 Night AC Room",
+      "3x Tea + Veg Meals",
+      "GPS Tracking",
+    ],
+    totalSeats: 49,
+    seatsAvailable: 38,
+    finalPriceInclusivePaise: 488775, // ₹4,900 - 5% discount + 5% GST
   },
 ];
 
@@ -146,6 +197,8 @@ const LEGACY_PREVIEW_ID_MAP: Record<string, string> = {
   "preview-mumbai-sleeper": "preview-mumbai-ashta-ac",
   "preview-mumbai-innova": "preview-mumbai-ashta-ac",
   "preview-mumbai-nonac": "preview-mumbai-ashta-nonac",
+  "preview-mumbai-pandharpur-nonac": "preview-mumbai-shastrokta-nonac",
+  "preview-mumbai-pandharpur-ac": "preview-mumbai-shastrokta-ac",
 };
 
 function buildIstIso(

@@ -17,7 +17,7 @@ function renderPackageMarkdown(pkg: MumbaiYatraPackage): string {
   const tierRows = pkg.tiers
     .map(
       (t) =>
-        `| ${t.name} | ${formatInr(t.perAdultPaise)} | ${formatInr(t.thirdPersonPaise)} | ${formatInr(t.child3To8Paise)} |`,
+        `| ${t.name} | ${formatInr(t.perAdultPaise)} | ${typeof t.thirdPersonPaise === "number" ? formatInr(t.thirdPersonPaise) : "—"} | ${typeof t.child3To8Paise === "number" ? formatInr(t.child3To8Paise) : "—"} |`,
     )
     .join("\n");
 
@@ -106,13 +106,13 @@ export function renderMarkdownForPath(rawPath: string): string | null {
     return `---
 title: "${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}"
 url: "${baseUrl}/"
-description: "Scheduled 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot pilgrimage tours from Mumbai across 24 pickup points."
+description: "Scheduled 2-day and 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji, Shastrokta Ashtavinayak, and Ashtavinayak (2 Days) tours from Mumbai across 24 pickup points."
 content-signal: "search=yes, ai-input=yes, ai-train=no"
 ---
 
 # ${SITE_CONFIG.brandName}
 
-> ${SITE_CONFIG.legalEntityName} operates dedicated 3-day 2x2 Push-Back AC Luxury Bus pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai with verified hotel stays, daily vegetarian meals, exact 49-seat coach map selection, and an automatic 5% instant online discount.
+> ${SITE_CONFIG.legalEntityName} operates dedicated 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai with verified hotel stays, daily vegetarian meals, exact 49-seat coach map selection, and an automatic 5% instant online discount.
 
 ## Official Mumbai Yatra Packages
 
@@ -134,6 +134,7 @@ First pickup: **01. Borivali – National Park (4:45 AM)** → Dadar – Veer Ko
 
 - [About Ajinkya Tours](${baseUrl}/about)
 - [Contact & Helpdesk](${baseUrl}/contact)
+- [Cancellation & Refund Policy](${baseUrl}/cancellation-policy)
 - [Terms & Conditions](${baseUrl}/terms)
 - [Privacy Policy](${baseUrl}/privacy)
 - [LLM Summary (llms.txt)](${baseUrl}/llms.txt)
@@ -156,11 +157,11 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 
 # About ${SITE_CONFIG.brandName}
 
-Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName} organizes dedicated 3-day 2x2 push-back AC luxury bus pilgrimage tours from Mumbai.
+Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName} organizes dedicated 2-day and 3-day 2x2 push-back AC luxury bus Ashtavinayak pilgrimage tours from Mumbai.
 
 ## Key Operational Facts
 
-- **2 Official Circuits:** Ashtavinayak–Jejuri–Prati Balaji (Every Friday) & Pandharpur–Gangapur–Tuljapur–Akkalkot (Monthly Scheduled Departures)
+- **3 Official Circuits:** Ashtavinayak–Jejuri–Balaji (3 Days, Every Friday), Shastrokta Ashtavinayak (3 Days, Every Friday), & Ashtavinayak (2 Days, Every Month)
 - **Coach Standard:** Official 49-seat 2x2 Push-Back AC Luxury Bus (Seats A–N & 1–35)
 - **Pickup Corridor:** 24 timed Mumbai, Thane & Navi Mumbai boarding stops (Borivali 4:45 AM through Kalamboli 8:00 AM) with matching return drops
 - **Online Discount:** Automatic 5% instant online discount before 5% GST with 7-minute checkout seat hold
@@ -203,6 +204,23 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 3. **Reporting & Photo ID:** Report 15 minutes prior to your selected pickup stop time (Borivali 4:45 AM – Kalamboli 8:00 AM) with a valid government photo ID.
 4. **Cancellations & Refunds:** Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours before departure are eligible for a refund processed via Razorpay within 5–7 business days.
 5. **Contact:** ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.supportEmail}.
+`;
+  }
+
+  if (normalized === "/cancellation-policy") {
+    return `---
+title: "Cancellation & Refund Policy — ${SITE_CONFIG.brandName}"
+url: "${baseUrl}/cancellation-policy"
+content-signal: "search=yes, ai-input=yes, ai-train=no"
+---
+
+# Cancellation & Refund Policy — ${SITE_CONFIG.legalEntityName}
+
+1. **24+ Hours Before Departure:** Eligible for refund back to your original Razorpay payment source within 5–7 business days.
+2. **Less Than 24 Hours / No-Show:** Non-refundable once bus seats and hotel rooms are confirmed for the batch.
+3. **Date Rescheduling (48+ Hours Prior):** Transferable to the next available Friday or monthly batch subject to seat availability.
+4. **Operator Cancellation:** 100% full refund or free shift to the next departure date.
+5. **Cancellation Desk:** Call ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.emergencyPhone} or email ${SITE_CONFIG.supportEmail}.
 `;
   }
 

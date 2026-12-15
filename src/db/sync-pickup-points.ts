@@ -8,7 +8,11 @@ import { bookings, routeStops, routes, seatHolds } from "./schema";
 
 async function syncMumbaiPickupPoints() {
   const db = getDb();
-  const targetCodes = ["MUM-ASHTA-01", "MUM-PANDH-01"] as const;
+  const targetCodes = [
+    "MUM-ASHTA-01",
+    "MUM-SHASTROKTA-01",
+    "MUM-ASHTA-2D",
+  ] as const;
 
   const targetRoutes = await db
     .select()
@@ -16,7 +20,7 @@ async function syncMumbaiPickupPoints() {
     .where(inArray(routes.code, [...targetCodes]));
 
   if (targetRoutes.length === 0) {
-    process.stdout.write("No MUM-ASHTA-01 or MUM-PANDH-01 routes found.\n");
+    process.stdout.write("No official Mumbai Ashtavinayak routes found.\n");
     return;
   }
 

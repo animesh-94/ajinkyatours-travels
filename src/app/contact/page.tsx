@@ -7,7 +7,7 @@ import { BOARDING_POINTS_DIRECTORY } from "@/config/yatra-circuit";
 export const metadata: Metadata = {
   title: `Contact — ${SITE_CONFIG.brandName}`,
   description:
-    "Contact Ajinkya Tours Dadar West, Mumbai head office for Ashtavinayak and Pandharpur Yatra bookings, boarding assistance, or travel partner onboarding.",
+    "Contact Ajinkya Tours Dadar West, Mumbai head office for Ashtavinayak–Jejuri–Balaji, Shastrokta Ashtavinayak, and 2-Day Ashtavinayak bookings, boarding assistance, or travel partner onboarding.",
   alternates: {
     canonical: "/contact",
   },

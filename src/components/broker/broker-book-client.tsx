@@ -96,7 +96,7 @@ export function BrokerBookClient({
   const router = useRouter();
   const [trips, setTrips] = React.useState<TripCardItem[]>(initialTrips);
   const [routeFilter, setRouteFilter] = React.useState<
-    "ALL" | "MUM-ASHTA-01" | "MUM-PANDH-01"
+    "ALL" | "MUM-ASHTA-01" | "MUM-SHASTROKTA-01" | "MUM-ASHTA-2D"
   >("ALL");
   const [activeTrip, setActiveTrip] = React.useState<TripDetailData | null>(null);
   const [selectedSeatIds, setSelectedSeatIds] = React.useState<string[]>([]);
@@ -349,11 +349,15 @@ export function BrokerBookClient({
                 { id: "ALL", label: "All Mumbai Routes" },
                 {
                   id: "MUM-ASHTA-01",
-                  label: "Ashtavinayak – Jejuri – Prati Balaji",
+                  label: "Ashtavinayak – Jejuri – Balaji (3D)",
                 },
                 {
-                  id: "MUM-PANDH-01",
-                  label: "Pandharpur – Gangapur – Tuljapur – Akkalkot",
+                  id: "MUM-SHASTROKTA-01",
+                  label: "Shastrokta Ashtavinayak (3D)",
+                },
+                {
+                  id: "MUM-ASHTA-2D",
+                  label: "Ashtavinayak (2 Days)",
                 },
               ] as const
             ).map((tab) => (
@@ -392,7 +396,7 @@ export function BrokerBookClient({
                         {trip.routeCode ? (
                           <Badge
                             tone={
-                              trip.routeCode === "MUM-PANDH-01"
+                              trip.routeCode === "MUM-SHASTROKTA-01"
                                 ? "amber"
                                 : "emerald"
                             }

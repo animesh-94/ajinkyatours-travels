@@ -32,15 +32,19 @@ export function SiteFooter() {
       links: [
         {
           label: isMr
-            ? "अष्टविनायक – जेजुरी – प्रतिबालाजी (३ दिवस)"
-            : "Ashtavinayak – Jejuri – Prati Balaji (3 Days)",
+            ? "अष्टविनायक – जेजुरी – बालाजी (३ दिवस)"
+            : "Ashtavinayak – Jejuri – Balaji (3 Days)",
           href: "/packages/ashtavinayak-jejuri-pratibalaji",
         },
         {
           label: isMr
-            ? "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (३ दिवस)"
-            : "Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)",
-          href: "/packages/pandharpur-gangapur-tuljapur-akkalkot",
+            ? "शास्त्रोक्त अष्टविनायक (३ दिवस)"
+            : "Shastrokta Ashtavinayak (3 Days)",
+          href: "/packages/shastrokta-ashtavinayak",
+        },
+        {
+          label: isMr ? "अष्टविनायक (२ दिवस)" : "Ashtavinayak (2 Days)",
+          href: "/packages/ashtavinayak-2-days",
         },
         {
           label: isMr ? "सर्व मुंबई पॅकेजेस" : "View all routes",
@@ -79,6 +83,10 @@ export function SiteFooter() {
           href: "/broker/register",
         },
         {
+          label: isMr ? "रद्द व परतावा धोरण" : "Cancellation Policy",
+          href: "/cancellation-policy",
+        },
+        {
           label: isMr ? "अटी व शर्ती" : "Terms & Conditions",
           href: "/terms",
         },
@@ -97,6 +105,10 @@ export function SiteFooter() {
   const bottomLinks: DuneHaulLink[] = [
     { label: isMr ? "आमच्याबद्दल" : "About", href: "/about" },
     { label: isMr ? "संपर्क" : "Contact", href: "/contact" },
+    {
+      label: isMr ? "रद्द धोरण" : "Cancellation Policy",
+      href: "/cancellation-policy",
+    },
     { label: isMr ? "अटी व शर्ती" : "Terms", href: "/terms" },
     { label: isMr ? "गोपनीयता" : "Privacy", href: "/privacy" },
   ];

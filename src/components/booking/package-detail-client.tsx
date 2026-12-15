@@ -34,7 +34,11 @@ const TABS: Array<{ id: DetailTab; label: string; labelMr: string }> = [
     labelMr: "समाविष्ट / वगळलेले",
   },
   { id: "PICKUP", label: "Pickup / Drop", labelMr: "पिकअप / ड्रॉप" },
-  { id: "TERMS", label: "Terms & Conditions", labelMr: "अटी व शर्ती" },
+  {
+    id: "TERMS",
+    label: "Terms & Cancellation",
+    labelMr: "अटी व रद्द धोरण",
+  },
 ];
 
 export function PackageDetailClient({
@@ -50,8 +54,14 @@ export function PackageDetailClient({
   const title = isMr ? pkg.cardTitleMr : pkg.cardTitle;
   const schedule = isMr ? pkg.scheduleBadgeMr : pkg.scheduleBadge;
   const shrines = isMr ? pkg.shrinesSubtitleMr : pkg.shrinesSubtitle;
+  const hasThirdPersonPricing = pkg.tiers.some(
+    (t) => typeof t.thirdPersonPaise === "number",
+  );
+  const hasChildPricing = pkg.tiers.some(
+    (t) => typeof t.child3To8Paise === "number",
+  );
   const childSubLabel =
-    pkg.routeCode === "MUM-PANDH-01" ? "(Without Bed)" : "(With Bus Seat)";
+    pkg.routeCode === "MUM-SHASTROKTA-01" ? "(Without Bed)" : "(With Bus Seat)";
 
   return (
     <div className="min-h-[calc(100vh-5rem)] bg-[#F5F5F7] pb-14 text-zinc-950 sm:pb-16">
@@ -120,13 +130,7 @@ export function PackageDetailClient({
                 className="h-full w-full object-cover"
               />
               <span className="absolute top-3 left-3 rounded-md bg-[#9A0606] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm">
-                {pkg.routeCode === "MUM-ASHTA-01"
-                  ? isMr
-                    ? "मार्ग १"
-                    : "Route 1"
-                  : isMr
-                    ? "मार्ग २"
-                    : "Route 2"}
+                {isMr ? `मार्ग ${pkg.routeNumber}` : `Route ${pkg.routeNumber}`}
               </span>
             </div>
 
@@ -210,33 +214,37 @@ export function PackageDetailClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 py-3">
-                      <div>
-                        <p className="text-sm font-bold text-zinc-950">
-                          Third Person
-                        </p>
-                        <p className="text-xs font-medium text-zinc-700">
-                          Same Room
+                    {typeof tier.thirdPersonPaise === "number" ? (
+                      <div className="flex items-center justify-between gap-3 py-3">
+                        <div>
+                          <p className="text-sm font-bold text-zinc-950">
+                            Third Person
+                          </p>
+                          <p className="text-xs font-medium text-zinc-700">
+                            Same Room
+                          </p>
+                        </div>
+                        <p className="text-base font-bold tabular-nums text-zinc-950">
+                          {formatInrFromPaise(tier.thirdPersonPaise)}
                         </p>
                       </div>
-                      <p className="text-base font-bold tabular-nums text-zinc-950">
-                        {formatInrFromPaise(tier.thirdPersonPaise)}
-                      </p>
-                    </div>
+                    ) : null}
 
-                    <div className="flex items-center justify-between gap-3 py-3">
-                      <div>
-                        <p className="text-sm font-bold text-zinc-950">
-                          Child (3 to 8 yrs)
-                        </p>
-                        <p className="text-xs font-medium text-zinc-700">
-                          {childSubLabel.replace(/[()]/g, "")}
+                    {typeof tier.child3To8Paise === "number" ? (
+                      <div className="flex items-center justify-between gap-3 py-3">
+                        <div>
+                          <p className="text-sm font-bold text-zinc-950">
+                            Child (3 to 8 yrs)
+                          </p>
+                          <p className="text-xs font-medium text-zinc-700">
+                            {childSubLabel.replace(/[()]/g, "")}
+                          </p>
+                        </div>
+                        <p className="text-base font-bold tabular-nums text-zinc-950">
+                          {formatInrFromPaise(tier.child3To8Paise)}
                         </p>
                       </div>
-                      <p className="text-base font-bold tabular-nums text-zinc-950">
-                        {formatInrFromPaise(tier.child3To8Paise)}
-                      </p>
-                    </div>
+                    ) : null}
                   </div>
 
                   <div className="border-t border-zinc-200 bg-zinc-50 p-3.5">
@@ -292,39 +300,47 @@ export function PackageDetailClient({
                     ))}
                   </tr>
 
-                  <tr className="bg-zinc-50/80">
-                    <td className="px-6 py-4 font-bold text-zinc-950">
-                      Third Person
-                      <span className="block text-sm font-medium text-zinc-800">
-                        (Same Room)
-                      </span>
-                    </td>
-                    {pkg.tiers.map((tier) => (
-                      <td
-                        key={tier.id}
-                        className="px-6 py-4 text-center text-lg font-bold tabular-nums text-zinc-950"
-                      >
-                        {formatInrFromPaise(tier.thirdPersonPaise)}
+                  {hasThirdPersonPricing ? (
+                    <tr className="bg-zinc-50/80">
+                      <td className="px-6 py-4 font-bold text-zinc-950">
+                        Third Person
+                        <span className="block text-sm font-medium text-zinc-800">
+                          (Same Room)
+                        </span>
                       </td>
-                    ))}
-                  </tr>
+                      {pkg.tiers.map((tier) => (
+                        <td
+                          key={tier.id}
+                          className="px-6 py-4 text-center text-lg font-bold tabular-nums text-zinc-950"
+                        >
+                          {typeof tier.thirdPersonPaise === "number"
+                            ? formatInrFromPaise(tier.thirdPersonPaise)
+                            : "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  ) : null}
 
-                  <tr>
-                    <td className="px-6 py-4 font-bold text-zinc-950">
-                      Child (3 to 8 yrs)
-                      <span className="block text-sm font-medium text-zinc-800">
-                        {childSubLabel}
-                      </span>
-                    </td>
-                    {pkg.tiers.map((tier) => (
-                      <td
-                        key={tier.id}
-                        className="px-6 py-4 text-center text-lg font-bold tabular-nums text-zinc-950"
-                      >
-                        {formatInrFromPaise(tier.child3To8Paise)}
+                  {hasChildPricing ? (
+                    <tr>
+                      <td className="px-6 py-4 font-bold text-zinc-950">
+                        Child (3 to 8 yrs)
+                        <span className="block text-sm font-medium text-zinc-800">
+                          {childSubLabel}
+                        </span>
                       </td>
-                    ))}
-                  </tr>
+                      {pkg.tiers.map((tier) => (
+                        <td
+                          key={tier.id}
+                          className="px-6 py-4 text-center text-lg font-bold tabular-nums text-zinc-950"
+                        >
+                          {typeof tier.child3To8Paise === "number"
+                            ? formatInrFromPaise(tier.child3To8Paise)
+                            : "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  ) : null}
 
                   <tr className="bg-zinc-50/80">
                     <td className="px-6 py-4 font-bold text-zinc-950">
@@ -346,23 +362,25 @@ export function PackageDetailClient({
             </div>
 
             {/* Child & Single Room Extra Strip */}
-            <div className="border-t border-zinc-200 bg-zinc-50 px-4 py-3.5 sm:px-5 sm:py-4">
-              <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
-                {pkg.extraPolicies.map((policy) => (
-                  <div
-                    key={policy.label}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm sm:px-4 sm:py-3 sm:text-base"
-                  >
-                    <span className="font-semibold text-zinc-900">
-                      {policy.label}
-                    </span>
-                    <span className="shrink-0 font-bold tabular-nums text-zinc-950">
-                      {formatInrFromPaise(policy.amountPaise)}
-                    </span>
-                  </div>
-                ))}
+            {pkg.extraPolicies.length > 0 ? (
+              <div className="border-t border-zinc-200 bg-zinc-50 px-4 py-3.5 sm:px-5 sm:py-4">
+                <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  {pkg.extraPolicies.map((policy) => (
+                    <div
+                      key={policy.label}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm sm:px-4 sm:py-3 sm:text-base"
+                    >
+                      <span className="font-semibold text-zinc-900">
+                        {policy.label}
+                      </span>
+                      <span className="shrink-0 font-bold tabular-nums text-zinc-950">
+                        {formatInrFromPaise(policy.amountPaise)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
 
           {/* Simple High-Contrast Package Tier & Pickup Bullets */}
@@ -555,22 +573,64 @@ export function PackageDetailClient({
             </div>
           ) : null}
 
-          {/* Terms & Conditions */}
+          {/* Terms & Cancellation Policy */}
           {activeTab === "TERMS" ? (
-            <div className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6">
-              <h3 className="text-base font-bold text-zinc-950 sm:text-lg">
-                Booking Terms &amp; Guidelines
-              </h3>
-              <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:mt-4 sm:space-y-3 sm:text-base">
-                {pkg.terms.map((term, i) => (
-                  <li key={term} className="flex items-start gap-2.5 sm:gap-3">
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#9A0606] font-mono text-[11px] font-bold text-white sm:h-6 sm:w-6 sm:text-xs">
-                      {i + 1}
-                    </span>
-                    <span>{term}</span>
+            <div className="space-y-4">
+              <div className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6">
+                <h3 className="text-base font-bold text-zinc-950 sm:text-lg">
+                  Booking Terms &amp; Guidelines
+                </h3>
+                <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:mt-4 sm:space-y-3 sm:text-base">
+                  {pkg.terms.map((term, i) => (
+                    <li
+                      key={term}
+                      className="flex items-start gap-2.5 sm:gap-3"
+                    >
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#9A0606] font-mono text-[11px] font-bold text-white sm:h-6 sm:w-6 sm:text-xs">
+                        {i + 1}
+                      </span>
+                      <span>{term}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-[#9A0606]/30 bg-white p-4 shadow-sm sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-[#9A0606] sm:text-lg">
+                    Cancellation &amp; Refund Policy
+                  </h3>
+                  <Link
+                    href="/cancellation-policy"
+                    className="text-sm font-bold text-[#9A0606] underline hover:text-[#7D0505]"
+                  >
+                    Read Full Policy →
+                  </Link>
+                </div>
+                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-900 sm:text-base">
+                  <li>
+                    <strong className="font-bold text-zinc-950">
+                      24+ hours before departure:
+                    </strong>{" "}
+                    Eligible for refund back to your original Razorpay payment
+                    method within 5–7 business days.
                   </li>
-                ))}
-              </ul>
+                  <li>
+                    <strong className="font-bold text-zinc-950">
+                      Within 24 hours / No-show:
+                    </strong>{" "}
+                    Non-refundable once coach seating and hotel rooms are locked
+                    for your departure batch.
+                  </li>
+                  <li>
+                    <strong className="font-bold text-zinc-950">
+                      Date Transfer (48+ hours prior):
+                    </strong>{" "}
+                    Call {SITE_CONFIG.supportPhone} to shift your booking to the
+                    next available batch subject to seat availability.
+                  </li>
+                </ul>
+              </div>
             </div>
           ) : null}
         </section>

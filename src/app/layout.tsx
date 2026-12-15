@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.brandName}`,
   },
   description:
-    "Book scheduled 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot pilgrimage tours from Mumbai across 24 pickup points with 5% instant online discount.",
+    "Book scheduled 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) tours from Mumbai across 24 pickup points with 5% instant online discount.",
   alternates: {
     canonical: "/",
   },
@@ -110,7 +110,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/yatra/slide-1-morgaon.jpg",
-        alt: "Ajinkya Tours Ashtavinayak and Pandharpur Yatra from Mumbai",
+        alt: "Ajinkya Tours Ashtavinayak Yatra from Mumbai",
       },
     ],
   },
@@ -118,7 +118,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
     description:
-      "3-day 2x2 AC Luxury Bus pilgrimage tours from Mumbai across 24 scheduled pickup points with 5% instant online discount.",
+      "2-day and 3-day 2x2 AC Luxury Bus Ashtavinayak pilgrimage tours from Mumbai across 24 scheduled pickup points with 5% instant online discount.",
     images: ["/images/yatra/slide-1-morgaon.jpg"],
   },
 };

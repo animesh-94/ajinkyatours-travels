@@ -1,13 +1,18 @@
 import { OFFICIAL_MUMBAI_PICKUP_POINTS } from "./pickup-points";
 
+export type MumbaiRouteCode =
+  | "MUM-ASHTA-01"
+  | "MUM-SHASTROKTA-01"
+  | "MUM-ASHTA-2D";
+
 export interface PackageTierPricing {
   id: string;
   name: string;
   roomTypeLabel: string;
   perAdultPaise: number;
-  thirdPersonPaise: number;
-  child3To8Paise: number;
-  childColumnHint: string;
+  thirdPersonPaise?: number;
+  child3To8Paise?: number;
+  childColumnHint?: string;
   staySummary: string;
   previewTripId: string;
   preferredVehicleType: "LUXURY_BUS" | "PRIVATE_CAR";
@@ -26,7 +31,8 @@ export interface PackageItineraryDay {
 
 export interface MumbaiYatraPackage {
   slug: string;
-  routeCode: "MUM-ASHTA-01" | "MUM-PANDH-01";
+  routeCode: MumbaiRouteCode;
+  routeNumber: 1 | 2 | 3;
   cardTitle: string;
   cardTitleMr: string;
   detailTitle: string;
@@ -74,15 +80,17 @@ const COMMON_TERMS = [
   "Every booking automatically receives a 5% instant online discount before 5% GST at checkout.",
   "Bus seating follows Ajinkya Tours' official 49-seat 2x2 push-back AC luxury coach matrix (Seats A–N & 1–35).",
   "Seat numbers selected on the coach map are held exclusively for 7 minutes during checkout.",
-  "For group bookings or assistance, call Ajinkya Tours Dadar office on +91 89767 77755 / +91 99306 68755.",
+  "Cancellations requested at least 24 hours before scheduled departure are eligible for a refund processed via Razorpay within 5–7 business days. Cancellations within 24 hours or no-shows are non-refundable.",
+  "For group bookings, cancellations, or assistance, call Ajinkya Tours Dadar office on +91 89767 77755 / +91 99306 68755.",
 ];
 
 export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
   {
     slug: "ashtavinayak-jejuri-pratibalaji",
     routeCode: "MUM-ASHTA-01",
-    cardTitle: "Ashtavinayak – Jejuri – Prati Balaji (3 Days)",
-    cardTitleMr: "अष्टविनायक – जेजुरी – प्रतिबालाजी (३ दिवस)",
+    routeNumber: 1,
+    cardTitle: "Ashtavinayak – Jejuri – Balaji (3 Days)",
+    cardTitleMr: "अष्टविनायक – जेजुरी – बालाजी (३ दिवस)",
     detailTitle: "ASHTAVINAYAK – JEJURI – PRATI BALAJI",
     detailTitleMr: "अष्टविनायक – जेजुरी – प्रतिबालाजी यात्रा (३ दिवस)",
     shrinesSubtitle:
@@ -108,7 +116,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         perAdultPaise: 600000,
         thirdPersonPaise: 580000,
         child3To8Paise: 570000,
-        childColumnHint: "Child between 3 to 8 yrs.",
+        childColumnHint: "Child between 3 to 8 yrs. (With Bus Seat)",
         staySummary: "2x2 AC Luxury Bus & Non-AC Hotel Room (Pune 2 Nights)",
         previewTripId: "preview-mumbai-ashta-nonac",
         preferredVehicleType: "LUXURY_BUS",
@@ -120,7 +128,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         perAdultPaise: 650000,
         thirdPersonPaise: 630000,
         child3To8Paise: 620000,
-        childColumnHint: "Child between 3 to 8 yrs.",
+        childColumnHint: "Child between 3 to 8 yrs. (With Bus Seat)",
         staySummary: "2x2 AC Luxury Bus & AC Hotel Room (Pune 2 Nights)",
         previewTripId: "preview-mumbai-ashta-ac",
         preferredVehicleType: "LUXURY_BUS",
@@ -194,69 +202,70 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     ],
   },
   {
-    slug: "pandharpur-gangapur-tuljapur-akkalkot",
-    routeCode: "MUM-PANDH-01",
-    cardTitle: "Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)",
-    cardTitleMr: "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट (३ दिवस)",
-    detailTitle: "PANDHARPUR – GANGAPUR – TULJAPUR – AKKALKOT",
-    detailTitleMr: "पंढरपूर – गाणगापूर – तुळजापूर – अक्कलकोट यात्रा (३ दिवस)",
+    slug: "shastrokta-ashtavinayak",
+    routeCode: "MUM-SHASTROKTA-01",
+    routeNumber: 2,
+    cardTitle: "Shastrokta Ashtavinayak (3 Days)",
+    cardTitleMr: "शास्त्रोक्त अष्टविनायक (३ दिवस)",
+    detailTitle: "SHASTROKTA ASHTAVINAYAK",
+    detailTitleMr: "शास्त्रोक्त अष्टविनायक यात्रा (३ दिवस)",
     shrinesSubtitle:
-      "Solapur, Akkalkot (Shri Swami Samarth), Gangapur (Shri Dattatreya), Tuljapur (Tulja Bhavani) and Pandharpur (Shri Vitthal–Rukmini)",
+      "Morgaon – Siddhatek – Pali – Mahad – Theur – Lenyadri – Ozar – Ranjangaon – Morgaon",
     shrinesSubtitleMr:
-      "सोलापूर, अक्कलकोट (श्री स्वामी समर्थ), गाणगापूर (श्री दत्तात्रेय), तुळजापूर (तुळजाभवानी) आणि पंढरपूर (श्री विठ्ठल-रुक्मिणी)",
-    scheduleBadge: "Monthly Scheduled Departures",
-    scheduleBadgeMr: "दरमहा नियोजित प्रस्थान तारखा",
-    durationLabel: "3 Days · 1 Night Solapur Stay",
-    hotelStaySummary: "Solapur (1 Night)",
+      "मोरगाव – सिद्धटेक – पाली – महड – थेऊर – लेण्याद्री – ओझर – रांजणगाव – मोरगाव",
+    scheduleBadge: "Every Friday",
+    scheduleBadgeMr: "दर शुक्रवारी प्रस्थान",
+    durationLabel: "3 Days · 2 Nights Pune Stay",
+    hotelStaySummary: "Pune (2 Nights)",
     vehicleLabel: "2x2 Push-Back AC Luxury Bus (49 Seats)",
     vehicleType: "LUXURY_BUS",
-    pickupCorridorSummary: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    imageSrc: "/images/yatra/slide-3-siddhatek.jpg",
+    pickupCorridorSummary: "Borivali to Dadar · Dadar to Thane (24 Pickups)",
+    imageSrc: "/images/yatra/slide-1-morgaon.jpg",
     imageAlt:
-      "Pandharpur – Gangapur – Tuljapur – Akkalkot 3-Day 2x2 Push-Back AC Luxury Bus Yatra from Mumbai",
-    startingPricePaise: 650000,
+      "Shastrokta Ashtavinayak 3-Day Traditional Sequence Yatra starting and concluding at Morgaon",
+    startingPricePaise: 700000,
     tiers: [
       {
         id: "ac-bus-non-ac-room",
         name: "AC Bus + Non-AC Room",
         roomTypeLabel: "AC Bus · Non-AC Room",
-        perAdultPaise: 650000,
-        thirdPersonPaise: 630000,
-        child3To8Paise: 600000,
+        perAdultPaise: 700000,
+        thirdPersonPaise: 680000,
+        child3To8Paise: 670000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
-          "2x2 Push-Back AC Luxury Bus & Non-AC Hotel Room (Solapur 1 Night)",
-        previewTripId: "preview-mumbai-pandharpur-nonac",
+          "2x2 Push-Back Seat AC Luxury Bus & Non-AC Room (Pune 2 Nights)",
+        previewTripId: "preview-mumbai-shastrokta-nonac",
         preferredVehicleType: "LUXURY_BUS",
       },
       {
         id: "ac-bus-ac-room",
         name: "AC Bus + AC Room",
         roomTypeLabel: "AC Bus · AC Room",
-        perAdultPaise: 680000,
-        thirdPersonPaise: 660000,
-        child3To8Paise: 630000,
+        perAdultPaise: 750000,
+        thirdPersonPaise: 730000,
+        child3To8Paise: 720000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
-          "2x2 Push-Back AC Luxury Bus & AC Hotel Room (Solapur 1 Night)",
-        previewTripId: "preview-mumbai-pandharpur-ac",
+          "2x2 Push-Back Seat AC Luxury Bus & AC Room (Pune 2 Nights)",
+        previewTripId: "preview-mumbai-shastrokta-ac",
         preferredVehicleType: "LUXURY_BUS",
       },
     ],
     extraPolicies: [
       {
         label: "3 to 5 years child without seat & bed",
-        amountPaise: 100000,
+        amountPaise: 200000,
       },
       {
         label: "Single person (Non-AC separate room) extra",
-        amountPaise: 80000,
+        amountPaise: 200000,
       },
     ],
     accommodationNotes: [
       {
         tier: "Hotel Stay",
-        detail: "Solapur (1 Night) — Clean family hotel accommodation.",
+        detail: "Pune (2 Nights) — Clean twin-sharing hotel rooms.",
       },
       {
         tier: "Bus",
@@ -265,56 +274,151 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
       },
       {
         tier: "Tour Dates & Pickups",
-        detail: "Monthly scheduled departures from Mumbai.",
-        highlight:
-          "24 Pickups: Borivali (4:45 AM) → Dadar (5:45 AM) → Thane (6:45 AM) → Kalamboli (8:00 AM)",
+        detail: "Departs Every Friday.",
+        highlight: "Pick up: Borivali to Dadar, Dadar to Thane (24 Stops)",
       },
     ],
     itinerary: [
       {
         dayLabel: "Day 01",
-        title: "Mumbai – Departure for Solapur",
+        title: "Mumbai – Morgaon – Siddhatek – Pune",
         description:
-          "Board our 2x2 Push-Back Seat AC Luxury Bus from any of our 24 scheduled Mumbai–Thane–Navi Mumbai pickup points (Borivali National Park through Dadar, Thane, and Kalamboli McDonald's). Comfortable highway journey towards Solapur.",
+          "Depart Friday morning from Mumbai across Borivali to Dadar and Dadar to Thane pickup points in our 2x2 Push-Back AC Luxury Bus. Begin the authentic Shastrokta sequence with first darshan of Shri Mayureshwar at Morgaon, followed by Shri Siddhivinayak at Siddhatek. Evening arrival and overnight hotel stay in Pune.",
       },
       {
         dayLabel: "Day 02",
-        title: "Solapur – Akkalkot – Gangapur and Solapur Stay",
+        title: "Pune – Pali – Mahad – Theur – Pune",
         description:
-          "Arrive in Solapur, freshen up and enjoy breakfast before proceeding to Akkalkot for sacred darshan of Shri Swami Samarth Maharaj. Continue onwards to Gangapur (Ganagapur) for Shri Narasimha Saraswati / Dattatreya darshan. Return to Solapur for dinner and overnight hotel stay.",
+          "After morning breakfast, proceed for darshan of Shri Ballaleshwar at Pali, Swayambhu Shri Varadavinayak at Mahad, and Shri Chintamani at Theur. Return to your Pune hotel in the evening for dinner and second night stay.",
       },
       {
         dayLabel: "Day 03",
-        title: "Solapur – Tuljapur – Pandharpur – Departure for Mumbai",
+        title: "Pune – Lenyadri – Ozar – Ranjangaon – Morgaon – Mumbai",
         description:
-          "After early morning breakfast, visit Tuljapur for Shri Tulja Bhavani Mata darshan, followed by Pandharpur for auspicious darshan of Shri Vitthal–Rukmini on the banks of the Chandrabhaga river. Begin return journey to Mumbai; arrival at Mumbai concludes the yatra with blessings.",
+          "Check out from Pune after breakfast for darshan of Shri Girijatmaj at Lenyadri, Shri Vighnahar at Ozar, and Shri Mahaganpati at Ranjangaon, then conclude the Shastrokta pilgrimage back at Shri Mayureshwar, Morgaon before returning to Mumbai drop points.",
       },
     ],
     inclusions: [
       "Transportation in 2x2 Push-Back Seat AC Luxury Bus (Mumbai to Mumbai)",
-      "Accommodation in Solapur (1 Night — Non-AC or AC Room as selected)",
+      "Hotel accommodation in Pune for 2 Nights (Non-AC or AC Room as selected)",
       "Breakfast, lunch & dinner during the yatra",
       "5% instant online discount automatically applied at checkout",
     ],
     exclusions: [
-      "First day's and last day's dinner is not included in the tour cost",
-      "Personal VIP darshan passes, temple pooja samagri, or dakshina",
-      "Mineral water, laundry, room service, or personal expenses",
+      "Third day's dinner is not included in the tour cost",
+      "Personal temple VIP passes, abhishek dakshina, or Lenyadri doli/ropeway charges",
+      "Mineral water bottles, laundry, room service, or personal expenses",
     ],
     pickupPoints: [...MUMBAI_PICKUP_BAYS],
     terms: COMMON_TERMS,
     editorialParagraphs: [
-      "Experience Maharashtra and Karnataka's most revered spiritual circuit with Ajinkya Tours' 3-Day Pandharpur – Gangapur – Tuljapur – Akkalkot Yatra departing from Mumbai on monthly scheduled tour dates.",
-      "Journey in our 2x2 push-back AC luxury coach across 24 pickup points from Borivali to Kalamboli to seek blessings at Akkalkot Shri Swami Samarth, Gangapur Dattatreya Peeth, Tuljapur Shri Tulja Bhavani, and Pandharpur Shri Vitthal–Rukmini with a restful 1-night stay in Solapur.",
-      "Choose between AC Bus + Non-AC Room (₹6,500) or AC Bus + AC Room (₹6,800), select your exact seats on our official 49-seat matrix, and receive an instant 5% discount on every online booking.",
+      "Perform the traditional Shastrokta Ashtavinayak Yatra in the sacred scriptural sequence — beginning and concluding at Shri Mayureshwar, Morgaon — departing every Friday from Mumbai with Ajinkya Tours.",
+      "Cover Morgaon, Siddhatek, Pali, Mahad, Theur, Lenyadri, Ozar, Ranjangaon, and back to Morgaon over 3 comfortable days with 2 nights hotel stay in Pune, 2x2 Push-Back AC Luxury Bus travel, and daily vegetarian meals.",
+      "Choose AC Bus + Non-AC Room (₹7,000) or AC Bus + AC Room (₹7,500), select your preferred seat numbers on our 49-seat coach map, and get an automatic 5% instant online discount.",
+    ],
+  },
+  {
+    slug: "ashtavinayak-2-days",
+    routeCode: "MUM-ASHTA-2D",
+    routeNumber: 3,
+    cardTitle: "Ashtavinayak (2 Days)",
+    cardTitleMr: "अष्टविनायक (२ दिवस)",
+    detailTitle: "ASHTAVINAYAK (2 DAYS)",
+    detailTitleMr: "अष्टविनायक यात्रा (२ दिवस)",
+    shrinesSubtitle:
+      "Mahad, Pali, Lenyadri, Ozar, Ranjangaon, Theur, Siddhatek and Morgaon",
+    shrinesSubtitleMr:
+      "महड, पाली, लेण्याद्री, ओझर, रांजणगाव, थेऊर, सिध्दटेक, मोरगाव",
+    scheduleBadge: "Every Month",
+    scheduleBadgeMr: "प्रत्येक महिन्यात",
+    durationLabel: "2 Days · 1 Night Ozar / Narayangaon Stay",
+    hotelStaySummary: "Ozar / Narayangaon (1 Night)",
+    vehicleLabel: "2x2 AC Luxury Bus (49 Seats)",
+    vehicleType: "LUXURY_BUS",
+    pickupCorridorSummary: "Borivali to Dadar · Dadar to Thane (24 Pickups)",
+    imageSrc: "/images/yatra/slide-4-lenyadri.jpg",
+    imageAlt:
+      "Ashtavinayak 2-Day Express 2x2 AC Luxury Bus Yatra from Mumbai with Ozar/Narayangaon stay",
+    startingPricePaise: 470000,
+    tiers: [
+      {
+        id: "ac-bus-non-ac-room",
+        name: "AC Bus + Non-AC Room",
+        roomTypeLabel: "AC Bus · Non-AC Room",
+        perAdultPaise: 470000,
+        staySummary:
+          "2x2 AC Luxury Bus & Non-AC Room (Ozar / Narayangaon 1 Night)",
+        previewTripId: "preview-mumbai-ashta2d-nonac",
+        preferredVehicleType: "LUXURY_BUS",
+      },
+      {
+        id: "ac-bus-ac-room",
+        name: "AC Bus + AC Room",
+        roomTypeLabel: "AC Bus · AC Room",
+        perAdultPaise: 490000,
+        staySummary: "2x2 AC Luxury Bus & AC Room (Ozar / Narayangaon 1 Night)",
+        previewTripId: "preview-mumbai-ashta2d-ac",
+        preferredVehicleType: "LUXURY_BUS",
+      },
+    ],
+    extraPolicies: [],
+    accommodationNotes: [
+      {
+        tier: "Hotel Stay",
+        detail: "Ozar / Narayangaon (1 Night) — Clean hotel accommodation.",
+      },
+      {
+        tier: "Bus Journey",
+        detail:
+          "2x2 AC Luxury Bus (Official 49-seat layout: A–N & 1–35).",
+      },
+      {
+        tier: "Tour Dates & Pickups",
+        detail: "Scheduled departures every month.",
+        highlight: "Pickups: Borivali to Dadar, Dadar to Thane (24 Stops)",
+      },
+    ],
+    itinerary: [
+      {
+        dayLabel: "Day 01",
+        title: "Mumbai – Mahad – Pali – Ozar – Lenyadri – Ozar / Narayangaon",
+        description:
+          "Depart early morning from Mumbai across Borivali to Dadar and Dadar to Thane pickup points in our 2x2 AC Luxury Bus. Complete darshan of Shri Varadavinayak (Mahad), Shri Ballaleshwar (Pali), Shri Vighnahar (Ozar), and Shri Girijatmaj (Lenyadri). Overnight hotel stay and dinner at Ozar / Narayangaon.",
+      },
+      {
+        dayLabel: "Day 02",
+        title:
+          "Ozar / Narayangaon – Ranjangaon – Theur – Siddhatek – Morgaon – Mumbai",
+        description:
+          "Check out after morning tea and breakfast for darshan of Shri Mahaganpati (Ranjangaon), Shri Chintamani (Theur), Shri Siddhivinayak (Siddhatek), and Shri Mayureshwar (Morgaon). Complete all eight sacred Ashtavinayak shrines and return comfortably to Mumbai drop points.",
+      },
+    ],
+    inclusions: [
+      "Travel in 2x2 AC Luxury Bus (Mumbai to Mumbai)",
+      "Hotel stay at Ozar / Narayangaon for 1 Night (Non-AC or AC Room as selected)",
+      "Tea three times a day during the yatra",
+      "Morning breakfast (limited) & two pure vegetarian meals (lunch & dinner)",
+      "5% instant online discount automatically applied at checkout",
+    ],
+    exclusions: [
+      "Second day's night dinner is not included in the tour cost",
+      "Personal temple VIP passes, abhishek dakshina, or Lenyadri doli/ropeway charges",
+      "Mineral water bottles, laundry, room service, or personal expenses",
+    ],
+    pickupPoints: [...MUMBAI_PICKUP_BAYS],
+    terms: COMMON_TERMS,
+    editorialParagraphs: [
+      "Complete all eight sacred Ashtavinayak temples in a compact 2-Day weekend pilgrimage departing every month from Mumbai with Ajinkya Tours.",
+      "Visit Mahad, Pali, Ozar, Lenyadri, Ranjangaon, Theur, Siddhatek, and Morgaon in a 2x2 AC Luxury Bus with a comfortable 1-night hotel stay at Ozar/Narayangaon, 3-time daily tea, morning breakfast, and pure vegetarian meals.",
+      "Published per-adult tariffs are ₹4,700 (AC Bus + Non-AC Room) and ₹4,900 (AC Bus + AC Room), with an automatic 5% instant online discount and exact seat selection.",
     ],
   },
 ];
 
 const LEGACY_SLUG_MAP: Record<string, string> = {
   "ashtavinayak-bus-2n3d": "ashtavinayak-jejuri-pratibalaji",
-  "shastrokta-bus-2n3d": "ashtavinayak-jejuri-pratibalaji",
-  "ashtavinayak-bus-1n2d": "ashtavinayak-jejuri-pratibalaji",
+  "shastrokta-bus-2n3d": "shastrokta-ashtavinayak",
+  "ashtavinayak-bus-1n2d": "ashtavinayak-2-days",
   "ashtavinayak-car": "ashtavinayak-jejuri-pratibalaji",
 };
 

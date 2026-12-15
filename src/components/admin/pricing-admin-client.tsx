@@ -295,10 +295,12 @@ export function PricingAdminClient({
               5% universal instant discount + 5% GST apply automatically on top of base fares; fixed ₹500 broker split via Razorpay Route.
             </p>
           </div>
-          <Badge tone="emerald">2 Active Routes</Badge>
+          <Badge tone="emerald">
+            {MUMBAI_YATRA_PACKAGES.length} Active Routes
+          </Badge>
         </div>
 
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
           {MUMBAI_YATRA_PACKAGES.map((pkg) => {
             const matchedRoute = routes.find((r) => r.code === pkg.routeCode);
             return (
@@ -330,10 +332,23 @@ export function PricingAdminClient({
                         <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-foreground">
                           {formatInrFromPaise(tier.perAdultPaise)}
                         </p>
-                        <p className="text-[10px] tabular-nums text-muted-foreground">
-                          3rd: {formatInrFromPaise(tier.thirdPersonPaise)} · Child:{" "}
-                          {formatInrFromPaise(tier.child3To8Paise)}
-                        </p>
+                        {typeof tier.thirdPersonPaise === "number" ||
+                        typeof tier.child3To8Paise === "number" ? (
+                          <p className="text-[10px] tabular-nums text-muted-foreground">
+                            3rd:{" "}
+                            {typeof tier.thirdPersonPaise === "number"
+                              ? formatInrFromPaise(tier.thirdPersonPaise)
+                              : "—"}{" "}
+                            · Child:{" "}
+                            {typeof tier.child3To8Paise === "number"
+                              ? formatInrFromPaise(tier.child3To8Paise)
+                              : "—"}
+                          </p>
+                        ) : (
+                          <p className="text-[10px] text-muted-foreground">
+                            Per adult rate
+                          </p>
+                        )}
                       </div>
                       <Button
                         type="button"

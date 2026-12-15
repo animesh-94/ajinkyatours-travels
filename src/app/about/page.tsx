@@ -8,7 +8,7 @@ import { formatInrFromPaise } from "@/lib/money";
 export const metadata: Metadata = {
   title: `About — ${SITE_CONFIG.brandName}`,
   description:
-    "Ajinkya Tours, Dadar Mumbai — scheduled 3-day 2x2 AC luxury bus yatras for Ashtavinayak–Jejuri–Prati Balaji and Pandharpur–Gangapur–Tuljapur–Akkalkot.",
+    "Ajinkya Tours, Dadar Mumbai — scheduled 2x2 AC luxury bus Ashtavinayak yatras: Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days).",
   alternates: {
     canonical: "/about",
   },
@@ -16,9 +16,10 @@ export const metadata: Metadata = {
 
 const FACTS = [
   {
-    value: "2 Circuits",
-    label: "Official Mumbai Yatra Routes",
-    detail: "Ashtavinayak–Jejuri–Prati Balaji & Pandharpur–Gangapur–Tuljapur–Akkalkot",
+    value: "3 Routes",
+    label: "Official Ashtavinayak Tours",
+    detail:
+      "Ashtavinayak–Jejuri–Balaji (3D), Shastrokta Ashtavinayak (3D) & Ashtavinayak (2D)",
   },
   {
     value: "49 Seats",
@@ -46,7 +47,7 @@ const PRINCIPLES = [
   {
     num: "02",
     title: "Planned Hotel Stays & Vegetarian Meals",
-    body: "Two nights in Pune for our Friday Ashtavinayak–Jejuri–Prati Balaji tour and one night in Solapur for Pandharpur–Gangapur–Tuljapur–Akkalkot, paired with wholesome daily vegetarian meals and tea.",
+    body: "Two nights in Pune for our Friday 3-Day Ashtavinayak–Jejuri–Balaji and Shastrokta Ashtavinayak tours, and one night at Ozar/Narayangaon for our 2-Day Ashtavinayak tour, paired with wholesome daily vegetarian meals and tea.",
   },
   {
     num: "03",
@@ -73,10 +74,10 @@ export default function AboutPage() {
               <strong className="font-semibold text-[#1A1614]">
                 {SITE_CONFIG.officeAddressEn}
               </strong>
-              , {SITE_CONFIG.brandName} organizes dedicated 3-day{" "}
-              2×2 push-back AC luxury bus tours from Mumbai. We focus deeply on
-              two sacred circuits so every shrine halt, hotel check-in, and meal
-              runs smoothly for families and elders.
+              , {SITE_CONFIG.brandName} organizes dedicated 2-day and 3-day{" "}
+              2×2 push-back AC luxury bus Ashtavinayak tours from Mumbai. We
+              focus deeply on three official circuits so every shrine halt,
+              hotel check-in, and meal runs smoothly for families and elders.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -84,7 +85,7 @@ export default function AboutPage() {
                 href="/#mumbai-packages"
                 className="group/cta inline-flex min-h-[46px] items-center gap-2.5 bg-[#1A1614] px-6 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#9A3412]"
               >
-                <span>Explore Both Yatra Routes</span>
+                <span>Explore All 3 Yatra Routes</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1"
                   aria-hidden="true"
@@ -269,7 +270,8 @@ export default function AboutPage() {
             </h2>
             <p className="text-sm text-white/75">
               Speak directly with our booking desk for group seat allocations,
-              senior-citizen seating preferences, or monthly Pandharpur dates.
+              senior-citizen seating preferences, or monthly 2-Day Ashtavinayak
+              departure dates.
             </p>
           </div>
 

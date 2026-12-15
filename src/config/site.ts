@@ -4,9 +4,9 @@ export const SITE_CONFIG = {
   brandNameMr: "अजिंक्य टूर्स",
   legalEntityName: "Ajinkya Tours & Travels",
   taglineEn:
-    "Ashtavinayak–Jejuri–Prati Balaji & Pandharpur–Gangapur–Tuljapur–Akkalkot Yatra",
+    "Ashtavinayak–Jejuri–Balaji, Shastrokta Ashtavinayak & 2-Day Ashtavinayak Yatra",
   taglineMr:
-    "अष्टविनायक–जेजुरी–प्रतिबालाजी व पंढरपूर–गाणगापूर–तुळजापूर–अक्कलकोट यात्रा",
+    "अष्टविनायक–जेजुरी–बालाजी, शास्त्रोक्त अष्टविनायक व २ दिवसीय अष्टविनायक यात्रा",
   gstNumber: "27AABCA4921K1Z5",
   supportPhone: "+91 89767 77755",
   emergencyPhone: "+91 99306 68755",

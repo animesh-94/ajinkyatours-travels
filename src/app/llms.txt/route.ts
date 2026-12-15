@@ -25,7 +25,7 @@ export function GET() {
 
   const body = `# ${SITE_CONFIG.brandName}
 
-> ${SITE_CONFIG.legalEntityName} operates scheduled 3-day 2x2 Push-Back AC Luxury Bus pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai across Maharashtra and Karnataka — covering Ashtavinayak–Jejuri–Prati Balaji (every Friday) and Pandharpur–Gangapur–Tuljapur–Akkalkot (monthly scheduled departures).
+> ${SITE_CONFIG.legalEntityName} operates scheduled 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai — covering Ashtavinayak–Jejuri–Balaji (3 Days, every Friday), Shastrokta Ashtavinayak (3 Days, every Friday), and Ashtavinayak (2 Days, every month).
 
 ## Business Details
 - Legal Entity: ${SITE_CONFIG.legalEntityName}
@@ -40,12 +40,14 @@ export function GET() {
 ${packageLines}
 
 ## Key Pages
-- [Home & Upcoming Departures](${baseUrl}/): Overview of both Mumbai pilgrimage circuits, departure dates, and instant seat booking.
-- [Ashtavinayak – Jejuri – Prati Balaji (3 Days)](${baseUrl}/packages/ashtavinayak-jejuri-pratibalaji): Full 3-day itinerary, Pune 2-night hotel tiers, inclusions, exclusions, and Friday departures.
-- [Pandharpur – Gangapur – Tuljapur – Akkalkot (3 Days)](${baseUrl}/packages/pandharpur-gangapur-tuljapur-akkalkot): Full 3-day itinerary, Solapur 1-night hotel tiers, inclusions, exclusions, and monthly dates.
+- [Home & Upcoming Departures](${baseUrl}/): Overview of all 3 Mumbai Ashtavinayak pilgrimage circuits, departure dates, and instant seat booking.
+- [Ashtavinayak – Jejuri – Balaji (3 Days)](${baseUrl}/packages/ashtavinayak-jejuri-pratibalaji): Full 3-day itinerary, Pune 2-night hotel tiers, inclusions, exclusions, and Friday departures.
+- [Shastrokta Ashtavinayak (3 Days)](${baseUrl}/packages/shastrokta-ashtavinayak): Traditional scriptural sequence starting and concluding at Morgaon, Pune 2-night stay, Friday departures.
+- [Ashtavinayak (2 Days)](${baseUrl}/packages/ashtavinayak-2-days): Express 2-day all-8-temples yatra with 1-night Ozar/Narayangaon stay, monthly departures.
+- [Cancellation & Refund Policy](${baseUrl}/cancellation-policy): 24-hour cancellation window, 48-hour batch transfer, operator cancellation rules, and 5–7 business day Razorpay refunds.
 - [About Ajinkya Tours](${baseUrl}/about): Company overview, operational standards, fleet details, and Dadar head office.
 - [Contact & Helpdesk](${baseUrl}/contact): Booking helpline, 24x7 on-route support, Dadar office address, and email.
-- [Terms & Conditions](${baseUrl}/terms): Booking rules, reporting times, 5% online discount, 5% GST, and 24-hour cancellation/refund policy.
+- [Terms & Conditions](${baseUrl}/terms): Booking rules, reporting times, 5% online discount, 5% GST, and cancellation policy.
 - [Privacy Policy](${baseUrl}/privacy): Passenger data handling, Razorpay payment security, and transactional notifications.
 
 ## Official Mumbai → Thane → Navi Mumbai Pickup Corridor (24 Stops)
@@ -56,7 +58,7 @@ ${pickupLines}
 - [Robots & Content Signals](${baseUrl}/robots.txt)
 - [MCP Server Card (SEP-1649)](${baseUrl}/.well-known/mcp/server-card.json)
 - [MCP Server Endpoint (Streamable HTTP JSON-RPC 2.0)](${baseUrl}/api/mcp)
-- Markdown Negotiation: Send \`Accept: text/markdown\` to \`/\`, \`/packages/{slug}\`, \`/about\`, \`/contact\`, \`/terms\`, or \`/privacy\` for token-efficient Markdown representations.
+- Markdown Negotiation: Send \`Accept: text/markdown\` to \`/\`, \`/packages/{slug}\`, \`/about\`, \`/contact\`, \`/cancellation-policy\`, \`/terms\`, or \`/privacy\` for token-efficient Markdown representations.
 `;
 
   return new Response(body, {

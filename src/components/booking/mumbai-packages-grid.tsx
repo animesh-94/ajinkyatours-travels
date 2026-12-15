@@ -4,7 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import type { TripCardItem } from "@/components/shared/types";
-import { MUMBAI_YATRA_PACKAGES } from "@/config/mumbai-packages";
+import {
+  MUMBAI_YATRA_PACKAGES,
+  type MumbaiRouteCode,
+} from "@/config/mumbai-packages";
 import type { Locale } from "@/i18n";
 
 interface MumbaiPackagesGridProps {
@@ -12,16 +15,24 @@ interface MumbaiPackagesGridProps {
   liveTrips?: TripCardItem[];
 }
 
-const ROUTE_VISUALS: Record<string, { src: string; objectPosition: string; durationTag: string }> = {
+const ROUTE_VISUALS: Record<
+  MumbaiRouteCode,
+  { src: string; objectPosition: string; durationTag: string }
+> = {
   "MUM-ASHTA-01": {
     src: "/images/yatra/slide-2-coach.jpg",
     objectPosition: "50% 72%",
     durationTag: "(2N / 3D)",
   },
-  "MUM-PANDH-01": {
-    src: "/images/yatra/slide-3-siddhatek.jpg",
+  "MUM-SHASTROKTA-01": {
+    src: "/images/yatra/slide-1-morgaon.jpg",
     objectPosition: "50% 45%",
-    durationTag: "(1N / 3D)",
+    durationTag: "(2N / 3D)",
+  },
+  "MUM-ASHTA-2D": {
+    src: "/images/yatra/slide-4-lenyadri.jpg",
+    objectPosition: "50% 42%",
+    durationTag: "(1N / 2D)",
   },
 };
 
@@ -38,15 +49,18 @@ export function MumbaiPackagesGrid({
       className="border-b border-zinc-200 bg-[#F5F5F7] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        {/* Both Route 1 & Route 2 Cards Side by Side in One Container */}
-        <div className="flex flex-col items-center justify-center gap-6 md:flex-row md:items-stretch md:gap-8">
+        {/* All 3 Official Ashtavinayak Windows Side by Side */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
           {MUMBAI_YATRA_PACKAGES.map((pkg, idx) => {
-            const routeNumber = idx + 1;
+            const routeNumber = pkg.routeNumber;
             const routeLabel = isMr
               ? `मार्ग ${routeNumber}`
               : `Route ${routeNumber}`;
             const rawTitle = isMr ? pkg.cardTitleMr : pkg.cardTitle;
-            const title = rawTitle.replace(/\s*\((3 Days|३ दिवस)\)\s*$/u, "");
+            const title = rawTitle.replace(
+              /\s*\((2 Days|3 Days|२ दिवस|३ दिवस)\)\s*$/u,
+              "",
+            );
             const visual = ROUTE_VISUALS[pkg.routeCode] ?? {
               src: pkg.imageSrc,
               objectPosition: "50% 50%",
@@ -56,7 +70,7 @@ export function MumbaiPackagesGrid({
             return (
               <motion.div
                 key={pkg.slug}
-                className="w-full max-w-[380px] md:w-[380px]"
+                className="mx-auto w-full max-w-[400px] md:max-w-none"
                 initial={
                   reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
                 }

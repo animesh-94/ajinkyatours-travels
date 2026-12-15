@@ -23,7 +23,7 @@ const SECTIONS = [
   {
     title: "2. Fares, Online Discount & GST",
     points: [
-      "Published per-adult tariffs cover 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for Ashtavinayak; Solapur 1 Night for Pandharpur), and meals as listed on each package page.",
+      "Published per-adult tariffs cover 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and meals as listed on each package page.",
       `Every online transaction automatically receives a ${SITE_CONFIG.bookingRules.universalDiscountBps / 100}% instant online discount applied before ${SITE_CONFIG.bookingRules.gstRateBps / 100}% GST.`,
       `All confirmed online bookings receive a GST-compliant digital ticket issued under ${SITE_CONFIG.legalEntityName} (GSTIN: ${SITE_CONFIG.gstNumber}).`,
     ],
@@ -114,6 +114,12 @@ export default function TermsPage() {
             .
           </p>
           <div className="flex items-center gap-4">
+            <Link
+              href="/cancellation-policy"
+              className="text-[#9A3412] underline"
+            >
+              Cancellation Policy
+            </Link>
             <Link href="/privacy" className="text-[#9A3412] underline">
               Privacy Policy
             </Link>
