@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { HeroYatraAnimation } from "@/components/booking/hero-yatra-animation";
+import { HeroYatraSlider } from "@/components/booking/hero-yatra-slider";
 import { LandingSections } from "@/components/booking/landing-sections";
 import { MumbaiPackagesGrid } from "@/components/booking/mumbai-packages-grid";
 import type { TripCardItem } from "@/components/shared/types";
@@ -61,7 +61,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HeroYatraAnimation locale={locale} />
+      <HeroYatraSlider locale={locale} />
       <MumbaiPackagesGrid locale={locale} liveTrips={liveTrips} />
       <LandingSections locale={locale} />
     </>
