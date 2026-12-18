@@ -9,17 +9,58 @@ import type {
   PaymentGateway,
 } from "./gateway";
 
+function cleanEnvSecret(raw: string | undefined): string {
+  if (!raw) return "";
+  return raw.trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
+function toRazorpayError(err: unknown, fallback: string): Error {
+  if (err instanceof Error) {
+    return err;
+  }
+  if (err && typeof err === "object") {
+    const obj = err as {
+      statusCode?: unknown;
+      description?: unknown;
+      message?: unknown;
+      error?: {
+        code?: unknown;
+        description?: unknown;
+        reason?: unknown;
+      };
+    };
+    const status =
+      typeof obj.statusCode === "number" ? ` (${obj.statusCode})` : "";
+    const description =
+      typeof obj.error?.description === "string" && obj.error.description.trim()
+        ? obj.error.description.trim()
+        : typeof obj.description === "string" && obj.description.trim()
+          ? obj.description.trim()
+          : typeof obj.message === "string" && obj.message.trim()
+            ? obj.message.trim()
+            : typeof obj.error?.reason === "string" && obj.error.reason.trim()
+              ? obj.error.reason.trim()
+              : typeof obj.error?.code === "string" && obj.error.code.trim()
+                ? obj.error.code.trim()
+                : "";
+    if (description) {
+      return new Error(`Razorpay${status}: ${description}`);
+    }
+  }
+  return new Error(fallback);
+}
+
 function getRazorpayCredentials(): {
   keyId: string;
   keySecret: string;
   webhookSecret: string;
 } {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET ?? "";
+  const keyId = cleanEnvSecret(process.env.RAZORPAY_KEY_ID);
+  const keySecret = cleanEnvSecret(process.env.RAZORPAY_KEY_SECRET);
+  const webhookSecret = cleanEnvSecret(process.env.RAZORPAY_WEBHOOK_SECRET);
   if (!keyId || !keySecret) {
     throw new Error(
-      "Razorpay test credentials (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET) are not configured",
+      "Razorpay credentials (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET) are not configured.",
     );
   }
   return { keyId, keySecret, webhookSecret };
@@ -60,24 +101,28 @@ export class RazorpayGateway implements PaymentGateway {
           notes: input.notes,
         };
 
-    const order = await client.orders.create(orderPayload);
-    const orderWithTransfers = order as typeof order & {
-      transfers?: Array<{ id?: string }>;
-    };
-    const routeTransferIds = Array.isArray(orderWithTransfers.transfers)
-      ? orderWithTransfers.transfers
-          .map((t) => t.id)
-          .filter((id): id is string => typeof id === "string" && id.length > 0)
-      : undefined;
+    try {
+      const order = await client.orders.create(orderPayload);
+      const orderWithTransfers = order as typeof order & {
+        transfers?: Array<{ id?: string }>;
+      };
+      const routeTransferIds = Array.isArray(orderWithTransfers.transfers)
+        ? orderWithTransfers.transfers
+            .map((t) => t.id)
+            .filter((id): id is string => typeof id === "string" && id.length > 0)
+        : undefined;
 
-    return {
-      gatewayName: this.name,
-      orderId: order.id,
-      amountPaise: Number(order.amount),
-      currency: order.currency,
-      publicKeyId: keyId,
-      routeTransferIds,
-    };
+      return {
+        gatewayName: this.name,
+        orderId: order.id,
+        amountPaise: Number(order.amount),
+        currency: order.currency,
+        publicKeyId: keyId,
+        routeTransferIds,
+      };
+    } catch (err) {
+      throw toRazorpayError(err, "Payment gateway order creation failed.");
+    }
   }
 
   verifyCheckoutSignature(payload: GatewaySignaturePayload): boolean {
@@ -116,16 +161,20 @@ export class RazorpayGateway implements PaymentGateway {
       key_secret: keySecret,
     });
 
-    const refund = await client.payments.refund(input.paymentId, {
-      amount: input.amountPaise,
-      receipt: input.receipt.slice(0, 40),
-      notes: input.notes,
-    });
+    try {
+      const refund = await client.payments.refund(input.paymentId, {
+        amount: input.amountPaise,
+        receipt: input.receipt.slice(0, 40),
+        notes: input.notes,
+      });
 
-    return {
-      refundId: refund.id,
-      status: refund.status,
-    };
+      return {
+        refundId: refund.id,
+        status: refund.status,
+      };
+    } catch (err) {
+      throw toRazorpayError(err, "Payment gateway refund request failed.");
+    }
   }
 }
 

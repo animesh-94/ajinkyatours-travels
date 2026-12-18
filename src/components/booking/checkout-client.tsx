@@ -243,6 +243,12 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
         );
       });
       rzp.open();
+    } catch (err) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : "Unable to initiate payment right now. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }

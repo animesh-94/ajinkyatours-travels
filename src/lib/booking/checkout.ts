@@ -111,7 +111,9 @@ export async function createPendingBookingAndOrder(
         pnr: prior.booking.pnr,
         orderId: prior.payment.gatewayOrderId,
         amountPaise: prior.booking.totalAmountPaise,
-        publicKeyId: process.env.RAZORPAY_KEY_ID ?? "",
+        publicKeyId: (process.env.RAZORPAY_KEY_ID ?? "")
+          .trim()
+          .replace(/^["']+|["']+$/g, ""),
         gatewayName: prior.payment.gatewayName,
       };
     }
@@ -135,30 +137,48 @@ export async function createPendingBookingAndOrder(
           ]
         : undefined;
 
-    const order = await gateway.createOrder({
-      amountPaise: prior.booking.totalAmountPaise,
-      receipt: prior.booking.pnr,
-      notes: { bookingId: prior.booking.id, pnr: prior.booking.pnr },
-      transfers: retryTransfers,
-    });
-    await db
-      .update(payments)
-      .set({
-        gatewayOrderId: order.orderId,
-        routeTransferId: order.routeTransferIds?.[0] ?? prior.payment.routeTransferId,
-        updatedAt: new Date(),
-      })
-      .where(eq(payments.id, prior.payment.id));
+    try {
+      const order = await gateway.createOrder({
+        amountPaise: prior.booking.totalAmountPaise,
+        receipt: prior.booking.pnr,
+        notes: { bookingId: prior.booking.id, pnr: prior.booking.pnr },
+        transfers: retryTransfers,
+      });
+      await db
+        .update(payments)
+        .set({
+          gatewayOrderId: order.orderId,
+          routeTransferId:
+            order.routeTransferIds?.[0] ?? prior.payment.routeTransferId,
+          updatedAt: new Date(),
+        })
+        .where(eq(payments.id, prior.payment.id));
 
-    return {
-      ok: true,
-      bookingId: prior.booking.id,
-      pnr: prior.booking.pnr,
-      orderId: order.orderId,
-      amountPaise: prior.booking.totalAmountPaise,
-      publicKeyId: order.publicKeyId,
-      gatewayName: order.gatewayName,
-    };
+      return {
+        ok: true,
+        bookingId: prior.booking.id,
+        pnr: prior.booking.pnr,
+        orderId: order.orderId,
+        amountPaise: prior.booking.totalAmountPaise,
+        publicKeyId: order.publicKeyId,
+        gatewayName: order.gatewayName,
+      };
+    } catch (err) {
+      logError("checkout_gateway_order_retry_failed", err, {
+        pnr: prior.booking.pnr,
+        tripId: prior.booking.tripId,
+        amountPaise: prior.booking.totalAmountPaise,
+        channel: prior.booking.channel,
+      });
+      return {
+        ok: false,
+        code: "GATEWAY_ERROR",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Payment gateway order creation failed.",
+      };
+    }
   }
 
   const now = new Date();
