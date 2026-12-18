@@ -10,7 +10,7 @@
   },
   "search": {
     "fromCity": "Boarding City",
-    "cityPlaceholder": "Select Mumbai, Pune, or Nashik",
+    "cityPlaceholder": "Mumbai (Borivali – Dadar – Thane – Kalamboli)",
     "travelDate": "Departure Date",
     "vehicleType": "Vehicle",
     "allVehicles": "All Vehicles",

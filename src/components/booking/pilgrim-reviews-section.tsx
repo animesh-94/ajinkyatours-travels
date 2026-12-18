@@ -20,74 +20,74 @@ const REVIEWS: PilgrimReview[] = [
   {
     id: "rev-1",
     name: "Suresh Deshpande",
-    city: "Pune · Swargate Batch",
+    city: "Mumbai · Borivali Pickup",
     vehicle: "LUXURY_BUS",
-    vehicleLabel: "Volvo 9600 AC",
+    vehicleLabel: "2×2 AC Luxury Bus",
     rating: 5,
     quoteEn:
-      "Booked 4 seats from Swargate Gate 3 for our parents. Every temple darshan followed exact timings, and the conductor coordinated Lenyadri steps calmly.",
+      "Booked 4 seats from Borivali National Park (4:45 AM) for our parents on the Friday Ashtavinayak – Jejuri – Balaji tour. Every temple darshan followed exact timings, and the tour manager coordinated Lenyadri steps calmly.",
     quoteMr:
-      "स्वारगेट येथून आई-वडिलांसाठी ४ आसने बुक केली. प्रत्येक मंदिराचे दर्शन वेळेवर झाले आणि लेण्याद्री येथे उत्तम मदत मिळाली.",
+      "बोरिवली नॅशनल पार्क येथून आई-वडिलांसाठी ४ आसने बुक केली. प्रत्येक मंदिराचे दर्शन वेळेवर झाले आणि लेण्याद्री येथे उत्तम मदत मिळाली.",
   },
   {
     id: "rev-2",
     name: "Meenakshi Joshi",
-    city: "Mumbai · Dadar Batch",
+    city: "Mumbai · Dadar West",
     vehicle: "PRIVATE_CAR",
-    vehicleLabel: "Innova Crysta (6 Pax)",
+    vehicleLabel: "Customized Family Tour",
     rating: 5,
     quoteEn:
-      "Reserved the full Innova package with two rooms included. Transparent 5% GST billing with zero surprise driver extras at any toll or temple halt.",
+      "Booked a customized family Ashtavinayak package from Dadar with verified rooms included. Transparent 5% GST billing with zero surprise extras at any toll or temple halt.",
     quoteMr:
-      "इनोव्हा कार पॅकेज घेतले होते. २ खोल्यांसह संपूर्ण प्रवास अत्यंत आरामदायी झाला आणि एकही अतिरिक्त शुल्क आकारले गेले नाही.",
+      "दादर येथून कुटुंबासाठी अष्टविनायक पॅकेज घेतले होते. स्वच्छ हॉटेल निवासासह संपूर्ण प्रवास अत्यंत आरामदायी झाला आणि एकही अतिरिक्त शुल्क आकारले गेले नाही.",
   },
   {
     id: "rev-3",
     name: "Prakash Patil",
-    city: "Nashik · CBS Batch",
+    city: "Mumbai · Kandivali Pickup",
     vehicle: "LUXURY_BUS",
-    vehicleLabel: "BharatBenz Sleeper",
+    vehicleLabel: "2×2 AC Luxury Bus",
     rating: 5,
     quoteEn:
-      "Clean seats, punctual departure from Mumbai, and instant PDF e-ticket right after payment.",
+      "Clean push-back seats, punctual morning departure from Mumbai, wholesome vegetarian meals, and instant e-ticket right after online payment.",
     quoteMr:
-      "स्वच्छ आसने, मुंबईहून वेळेवर प्रस्थान आणि पेमेंटनंतर त्वरित ई-तिकीट मिळाले.",
+      "स्वच्छ पुश-बॅक आसने, मुंबईहून वेळेवर प्रस्थान, स्वादिष्ट शाकाहारी जेवण आणि ऑनलाइन पेमेंटनंतर त्वरित ई-तिकीट मिळाले.",
   },
   {
     id: "rev-4",
     name: "Anjali Kulkarni",
-    city: "Pune · Family Yatra",
+    city: "Navi Mumbai · Nerul Pickup",
     vehicle: "PRIVATE_CAR",
-    vehicleLabel: "Maruti Ertiga AC",
+    vehicleLabel: "Shastrokta 3-Day Tour",
     rating: 5,
     quoteEn:
-      "With toddlers and elders in our family, having our own Ertiga made all eight Ashtavinayak stops peaceful without rushing.",
+      "With toddlers and elders in our family, completing the Shastrokta Ashtavinayak sequence from Morgaon to Morgaon with Ajinkya Tours was peaceful and well-paced.",
     quoteMr:
-      "लहान मुले आणि ज्येष्ठ नागरिकांसाठी खाजगी अर्टिगा गाडीमुळे अष्टविनायक दर्शन अत्यंत शांतपणे व वेळेत पूर्ण झाले.",
+      "लहान मुले आणि ज्येष्ठ नागरिकांसह अजिंक्य टूर्सच्या शास्त्रोक्त अष्टविनायक यात्रेत सर्व आठ मंदिरांचे दर्शन अत्यंत शांतपणे व वेळेत पूर्ण झाले.",
   },
   {
     id: "rev-5",
     name: "Vikas Shinde",
-    city: "Mumbai · Thane Pickup",
+    city: "Thane · Teen Haath Naka",
     vehicle: "LUXURY_BUS",
-    vehicleLabel: "Semi-Sleeper Express",
+    vehicleLabel: "2×2 AC Luxury Bus",
     rating: 5,
     quoteEn:
-      "Used the 7-minute seat lock to confirm seats for six relatives together. Boarding team at Teen Hath Naka called 15 minutes early.",
+      "Used the 7-minute seat lock to confirm seats for six relatives together on the 2×2 coach map. Boarding team at Thane Teen Haath Naka called 15 minutes early.",
     quoteMr:
-      "६ नातेवाईकांसाठी एकत्र सीट निवडल्या. ठाणे येथे वेळेच्या १५ मिनिटे आधीच बोर्डिंग टीमचा फोन आला.",
+      "६ नातेवाईकांसाठी एकत्र सीट निवडल्या. ठाणे तीन हात नाका येथे वेळेच्या १५ मिनिटे आधीच बोर्डिंग टीमचा फोन आला.",
   },
   {
     id: "rev-6",
     name: "Neha Gokhale",
-    city: "Pune · Shivajinagar",
+    city: "Mumbai · Mulund / Sion Batch",
     vehicle: "LUXURY_BUS",
-    vehicleLabel: "Volvo 9600 AC",
+    vehicleLabel: "Ashtavinayak (2 Days)",
     rating: 5,
     quoteEn:
-      "Had to reschedule one passenger seat 36 hours ahead and the online cancellation processed cleanly without chasing phone lines.",
+      "Joined the 2-Day Ashtavinayak monthly batch from Mumbai with clean Ozar stay and timely return drop. Had to adjust one passenger booking 36 hours ahead and the Dadar desk handled it smoothly.",
     quoteMr:
-      "३६ तास आधी एक तिकीट रद्द करावे लागले आणि ऑनलाइन रद्द प्रक्रिया अत्यंत सहज पार पडली.",
+      "मुंबईहून २ दिवसीय अष्टविनायक यात्रेत सहभागी झालो. ओझर मुक्काम आणि परतीचा प्रवास अत्यंत सुटसुटीत झाला. दादर कार्यालयाने उत्तम सहकार्य केले.",
   },
 ];
 

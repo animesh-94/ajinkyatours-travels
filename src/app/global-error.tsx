@@ -27,7 +27,7 @@ export default function GlobalError({
           </h1>
           <p className="mt-2 text-sm text-[#57453A]">
             Our technical team has been notified automatically. You can retry or
-            reach Swargate dispatch on{" "}
+            reach our Dadar, Mumbai dispatch desk on{" "}
             <a
               href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
               className="font-semibold text-[#B83214] underline"

@@ -21,26 +21,26 @@ const YATRA_SLIDES: GallerySlide[] = [
   {
     id: "morgaon",
     image: "/images/yatra/slide-1-morgaon.jpg",
-    kickerEn: "PUNE · FIRST SHRINE",
-    kickerMr: "पुणे · पहिले स्थान",
+    kickerEn: "MUMBAI DEPARTURE · FIRST SHRINE",
+    kickerMr: "मुंबईहून प्रस्थान · प्रथम स्थान",
     titleEn: "Morgaon Shrine",
     titleMr: "मोरगाव मयूरेश्वर",
     descEn:
-      "Every Ashtavinayak batch begins at Swargate and reaches Mayureshwar in time for crisp dawn darshan before highway crowds arrive.",
+      "Every Ashtavinayak batch departs from Mumbai across Borivali, Dadar, Thane & Navi Mumbai and reaches Mayureshwar for peaceful darshan.",
     descMr:
-      "स्वारगेट येथून सुटणारी प्रत्येक फेरी सकाळच्या शांत वेळेत मोरगावच्या मयूरेश्वराचे दर्शन घडवून यात्रेची सुरुवात करते.",
+      "मुंबईतून (बोरिवली, दादर, ठाणे व नवी मुंबई) सुटणारी प्रत्येक फेरी मोरगावच्या मयूरेश्वराचे शांत व वेळेवर दर्शन घडवते.",
   },
   {
     id: "coach",
     image: "/images/yatra/slide-2-coach.jpg",
-    kickerEn: "FLEET · LUXURY COACHES",
-    kickerMr: "ताफा · लक्झरी बस",
-    titleEn: "Sahyadri Express",
-    titleMr: "सह्याद्री एक्सप्रेस",
+    kickerEn: "FLEET · 2×2 AC LUXURY BUS",
+    kickerMr: "ताफा · २×२ एसी लक्झरी बस",
+    titleEn: "Ajinkya Express",
+    titleMr: "अजिंक्य एक्सप्रेस",
     descEn:
-      "Dedicated Volvo 9600 AC Seater and BharatBenz Sleeper coaches built for ghat climbs, with pushback comfort and 7-minute seat lock booking.",
+      "Official 49-seat 2×2 Push-Back AC Luxury Coaches built for ghat climbs, with reclining comfort and 7-minute seat lock booking.",
     descMr:
-      "घाट चढण्यासाठी सक्षम व्होल्वो एसी सीटर आणि भारतबेंझ स्लीपर बसेस, आरामदायी आसनांसह ७ मिनिटांच्या सीट लॉक सुविधेसह.",
+      "घाट चढण्यासाठी सक्षम ४९ आसनी २×२ पुश-बॅक एसी लक्झरी बसेस, आरामदायी आसनांसह ७ मिनिटांच्या सीट लॉक सुविधेसह.",
   },
   {
     id: "siddhatek",
@@ -69,14 +69,14 @@ const YATRA_SLIDES: GallerySlide[] = [
   {
     id: "theur",
     image: "/images/yatra/slide-5-theur.jpg",
-    kickerEn: "HAVELI · PUNE HERITAGE",
-    kickerMr: "हवेली · पुणे परंपरा",
+    kickerEn: "THEUR · SHRI CHINTAMANI",
+    kickerMr: "थेऊर · श्री चिंतामणी",
     titleEn: "Theur Mandapam",
     titleMr: "थेऊर चिंतामणी",
     descEn:
-      "Crafted around temple aarti hours from Swargate — fixed reporting bays, transparent 5% GST fares, and zero surprise halts.",
+      "Crafted around temple aarti hours departing from Mumbai — 24 fixed pickup bays from Borivali to Kalamboli, transparent 5% GST fares, and zero surprise halts.",
     descMr:
-      "स्वारगेट मुख्यालयातून आरतीच्या वेळेनुसार आखलेला प्रवास — निश्चित पिकअप ठिकाणे आणि ५% जीएसटी सह पारदर्शक दर.",
+      "मुंबईहून आरतीच्या वेळेनुसार आखलेला प्रवास — बोरिवली ते कळंबोली २४ निश्चित पिकअप ठिकाणे आणि ५% जीएसटी सह पारदर्शक दर.",
   },
   {
     id: "pali",

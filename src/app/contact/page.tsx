@@ -121,7 +121,7 @@ export default function ContactPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-foreground">
-          City Reporting &amp; Boarding Bays
+          Mumbai, Thane &amp; Navi Mumbai Boarding Hubs
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           {BOARDING_POINTS_DIRECTORY.map((bp) => (

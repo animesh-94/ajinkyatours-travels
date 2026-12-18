@@ -16,9 +16,11 @@ export interface SearchQueryValues {
 }
 
 const CITY_ITEMS: { value: CityOption; labelEn: string; labelMr: string }[] = [
-  { value: "PUNE", labelEn: "Pune (Swargate / Shivajinagar)", labelMr: "पुणे (स्वारगेट / शिवाजीनगर)" },
-  { value: "MUMBAI", labelEn: "Mumbai (Dadar / Borivali / Thane)", labelMr: "मुंबई (दादर / बोरिवली / ठाणे)" },
-  { value: "NASHIK", labelEn: "Nashik (CBS / Dwarka Circle)", labelMr: "नाशिक (सीबीएस / द्वारका सर्कल)" },
+  {
+    value: "MUMBAI",
+    labelEn: "Mumbai (Borivali / Dadar / Thane / Navi Mumbai)",
+    labelMr: "मुंबई (बोरिवली / दादर / ठाणे / नवी मुंबई)",
+  },
 ];
 
 export function SearchBar({

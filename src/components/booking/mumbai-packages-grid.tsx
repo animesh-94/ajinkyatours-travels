@@ -46,9 +46,51 @@ export function MumbaiPackagesGrid({
     <section
       id="mumbai-packages"
       aria-label={isMr ? "मुंबई यात्रा मार्ग" : "Mumbai Yatra Routes"}
-      className="border-b border-zinc-200 bg-[#F5F5F7] py-12 sm:py-16"
+      className="border-b border-zinc-200 bg-[#F5F5F7] pt-10 pb-14 sm:pt-12 sm:pb-16"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        {/* Centered Editorial Head Texts Directly Below the Hero Carousel */}
+        <div className="mx-auto mb-9 max-w-3xl text-center sm:mb-11">
+          <h1 className="font-serif text-3xl font-bold tracking-tight text-[#9A0606] sm:text-4xl lg:text-[42px]">
+            {isMr
+              ? "मुंबईहून मंगलमय अष्टविनायक यात्रा"
+              : "Sacred Ashtavinayak Yatra from Mumbai"}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed font-medium text-zinc-800 sm:text-lg">
+            {isMr
+              ? "२×२ पुश-बॅक एसी लक्झरी बस, स्वच्छ हॉटेल निवास, स्वादिष्ट शाकाहारी भोजन आणि मुंबई–ठाणे–नवी मुंबईतील २४ सोयीस्कर पिकअप ठिकाणांसह संपूर्ण अष्टविनायक दर्शनाचा आनंद घ्या."
+              : "Travel comfortably in our 2×2 push-back AC luxury coaches across all eight revered Ganpati shrines — with verified hotel stays, wholesome vegetarian meals, 24 convenient Mumbai–Thane–Navi Mumbai pickups, and transparent fares."}
+          </p>
+          <p className="mt-3.5 text-sm font-bold text-zinc-950 sm:text-base">
+            {isMr ? (
+              <>
+                दर शुक्रवारी व दरमहा नियोजित प्रस्थान · ऑनलाइन बुकिंगवर{" "}
+                <span className="text-[#9A0606]">५% थेट सवलत</span> —{" "}
+                <Link
+                  href="/packages/ashtavinayak-jejuri-pratibalaji"
+                  className="text-[#9A0606] underline decoration-[#9A0606]/60 underline-offset-4 hover:text-[#7D0505]"
+                >
+                  आता बुक करा
+                </Link>
+              </>
+            ) : (
+              <>
+                Every Friday &amp; Monthly Departures from Mumbai ·{" "}
+                <span className="text-[#9A0606]">
+                  5% Instant Online Discount
+                </span>{" "}
+                on All 3 Routes —{" "}
+                <Link
+                  href="/packages/ashtavinayak-jejuri-pratibalaji"
+                  className="text-[#9A0606] underline decoration-[#9A0606]/60 underline-offset-4 hover:text-[#7D0505]"
+                >
+                  Book Now
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
+
         {/* All 3 Official Ashtavinayak Windows Side by Side */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
           {MUMBAI_YATRA_PACKAGES.map((pkg, idx) => {

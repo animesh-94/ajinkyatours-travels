@@ -372,9 +372,6 @@ export function HeroYatraSlider({ locale = "en" }: { locale?: Locale }) {
       onMouseLeave={() => setPaused(false)}
       className="relative z-0 w-full overflow-hidden border-b border-amber-300/60 bg-[#FCE26C] select-none"
     >
-      {/* Hidden accessible H1 for SEO & screen readers */}
-      <h1 className="sr-only">Ashtavinayak Yatra with Ajinkya Tours</h1>
-
       {/* Horizontal Sliding Track matching ashtavinayakyatra.in */}
       <div
         className="flex h-[240px] w-full transition-transform duration-700 ease-in-out sm:h-[290px] md:h-[320px] lg:h-[350px]"

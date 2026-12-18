@@ -197,8 +197,6 @@ const LEGACY_PREVIEW_ID_MAP: Record<string, string> = {
   "preview-mumbai-sleeper": "preview-mumbai-ashta-ac",
   "preview-mumbai-innova": "preview-mumbai-ashta-ac",
   "preview-mumbai-nonac": "preview-mumbai-ashta-nonac",
-  "preview-mumbai-pandharpur-nonac": "preview-mumbai-shastrokta-nonac",
-  "preview-mumbai-pandharpur-ac": "preview-mumbai-shastrokta-ac",
 };
 
 function buildIstIso(

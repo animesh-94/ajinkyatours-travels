@@ -35,7 +35,7 @@ const FLEET_COACHES: readonly FleetCoachCard[] = [
   {
     id: "tourismo-hero",
     src: "/images/fleet/bus-2.jpg",
-    alt: "Silver executive AC luxury highway coach for Mumbai to Pune pilgrimage routes",
+    alt: "Silver executive AC luxury highway coach for Mumbai Ashtavinayak pilgrimage routes",
     objectPosition: "48% 52%",
     tag: "Executive Touring Coach",
     slot: "center-right",

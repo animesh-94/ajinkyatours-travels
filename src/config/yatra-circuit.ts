@@ -104,31 +104,35 @@ export interface BoardingPointDirectoryItem {
 
 export const BOARDING_POINTS_DIRECTORY: BoardingPointDirectoryItem[] = [
   {
-    cityEn: "Pune",
-    cityMr: "पुणे",
-    stopEn: "Swargate ST Stand Gate 2",
-    stopMr: "स्वारगेट एसटी स्टँड गेट २",
-    addressEn: "Near Sarasbaug Footover Bridge, Swargate, Pune 411042",
-    addressMr: "सारसबाग पादचारी पुलाजवळ, स्वारगेट, पुणे ४११०४२",
-    reportingTime: "05:15 IST",
-  },
-  {
-    cityEn: "Mumbai",
-    cityMr: "मुंबई",
-    stopEn: "Dadar TT Circle (Asiad Bay)",
-    stopMr: "दादर टीटी सर्कल (एशियाड थांबा)",
-    addressEn: "Opposite Swaminarayan Mandir, Dadar East, Mumbai 400014",
-    addressMr: "स्वामीनारायण मंदिरासमोर, दादर पूर्व, मुंबई ४०००१४",
+    cityEn: "Western Suburbs",
+    cityMr: "पश्चिम उपनगर",
+    stopEn: "Borivali – National Park",
+    stopMr: "बोरिवली – नॅशनल पार्क",
+    addressEn: "Sanjay Gandhi National Park Main Gate, Borivali East, Mumbai",
+    addressMr: "संजय गांधी नॅशनल पार्क मुख्य प्रवेशद्वार, बोरिवली पूर्व, मुंबई",
     reportingTime: "04:45 IST",
   },
   {
-    cityEn: "Nashik",
-    cityMr: "नाशिक",
-    stopEn: "Dwarka Circle Highway Bay",
-    stopMr: "द्वारका सर्कल महामार्ग थांबा",
-    addressEn: "Pune Highway Flyover Slip Road, Dwarka, Nashik 422011",
-    addressMr: "पुणे महामार्ग उड्डाणपूल सर्व्हिस रोड, द्वारका, नाशिक ४२२०११",
-    reportingTime: "05:00 IST",
+    cityEn: "Central Mumbai",
+    cityMr: "मध्य मुंबई (दादर)",
+    stopEn: "Dadar – Veer Kotwal Udyan (Plaza)",
+    stopMr: "दादर – वीर कोतवाल उद्यान (प्लाझा)",
+    addressEn:
+      "Near Shop No. 1, Giridhari Sadan, D.L. Vaidya Road, Dadar West, Mumbai 400028",
+    addressMr:
+      "दुकान क्र. १, गिरिधारी सदन जवळ, डी. एल. वैद्य रोड, दादर पश्चिम, मुंबई ४०००२८",
+    reportingTime: "05:45 IST",
+  },
+  {
+    cityEn: "Thane & Navi Mumbai",
+    cityMr: "ठाणे व नवी मुंबई",
+    stopEn: "Thane Teen Haath Naka → Kalamboli",
+    stopMr: "ठाणे तीन हात नाका → कळंबोली",
+    addressEn:
+      "Teen Haath Naka (6:45 AM), Airoli, Vashi, Nerul LP, CBD Belapur & Kalamboli McDonald's (8:00 AM)",
+    addressMr:
+      "तीन हात नाका (६:४५), ऐरोली, वाशी, नेरूळ एलपी, सीबीडी बेलापूर ते कळंबोली मॅकडोनाल्ड्स (८:००)",
+    reportingTime: "06:45 – 08:00 IST",
   },
 ];
 
