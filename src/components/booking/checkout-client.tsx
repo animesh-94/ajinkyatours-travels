@@ -66,8 +66,23 @@ interface RazorpayCheckoutOptions {
   };
 }
 
+interface RazorpayFailedResponse {
+  error?: {
+    description?: string;
+    reason?: string;
+  };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on?: (
+    event: "payment.failed",
+    handler: (response: RazorpayFailedResponse) => void,
+  ) => void;
+}
+
 interface WindowWithRazorpay extends Window {
-  Razorpay?: new (options: RazorpayCheckoutOptions) => { open: () => void };
+  Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayInstance;
 }
 
 function loadRazorpayScript(): Promise<boolean> {
@@ -218,6 +233,14 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
             setIsSubmitting(false);
           },
         },
+      });
+      rzp.on?.("payment.failed", (failedRes) => {
+        setPaymentOverlayPhase(null);
+        setIsSubmitting(false);
+        setServerError(
+          failedRes.error?.description ??
+            "Payment failed or was declined. Please try another payment method.",
+        );
       });
       rzp.open();
     } finally {
