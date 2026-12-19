@@ -183,13 +183,26 @@ export function RegisterWizard() {
         method: "POST",
         body,
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
+      const json = (await res
+        .json()
+        .catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        setStepError(json.error ?? "Registration failed. Please try again.");
+        setStepError(
+          json.error ??
+            (res.status === 413
+              ? "KYC files are too large. Ensure each file is under 5 MB."
+              : "Registration failed. Please try again."),
+        );
         return;
       }
       window.localStorage.removeItem(DRAFT_STORAGE_KEY);
       router.push("/login?callbackUrl=%2Fbroker&registered=1");
+    } catch (err) {
+      setStepError(
+        err instanceof Error
+          ? err.message
+          : "Network error while submitting KYC. Please check your connection and retry.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -414,7 +427,7 @@ export function RegisterWizard() {
                 value={draft.address}
                 onChange={(e) => updateField("address", e.target.value)}
                 className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
-                placeholder="Shop 12, Tilak Road, Sadashiv Peth, Pune 411030"
+                placeholder="Shop 12, Gokhale Road North, Dadar West, Mumbai 400028"
               />
             </div>
 

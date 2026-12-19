@@ -13,9 +13,11 @@ import { loginSchema, type LoginInput } from "@/lib/validation/broker";
 export function LoginForm({
   callbackUrl,
   mode = "BROKER",
+  registered = false,
 }: {
   callbackUrl?: string;
   mode?: "BROKER" | "ADMIN";
+  registered?: boolean;
 }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = React.useState(false);
@@ -33,13 +35,30 @@ export function LoginForm({
   function onSubmit(values: LoginInput) {
     setServerError(null);
     startTransition(async () => {
-      const res = await loginAction(values);
-      if (!res.ok) {
-        setServerError(res.message);
-        return;
+      try {
+        const res = await loginAction(values);
+        if (!res.ok) {
+          setServerError(res.message);
+          return;
+        }
+        const safeTarget =
+          callbackUrl &&
+          callbackUrl.startsWith("/") &&
+          !callbackUrl.startsWith("//") &&
+          !callbackUrl.includes("\\")
+            ? callbackUrl
+            : isAdmin
+              ? "/admin"
+              : "/broker";
+        router.push(safeTarget);
+        router.refresh();
+      } catch (err) {
+        setServerError(
+          err instanceof Error
+            ? err.message
+            : "Unable to sign in right now. Please try again.",
+        );
       }
-      router.push(callbackUrl || (isAdmin ? "/admin" : "/broker"));
-      router.refresh();
     });
   }
 
@@ -55,6 +74,17 @@ export function LoginForm({
             : "Use your registered travel agency credentials."}
         </p>
       </div>
+
+      {registered && !serverError ? (
+        <div
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-900"
+        >
+          <strong className="font-semibold">Application submitted.</strong> Your
+          agency KYC documents are under review — sign in below to view your
+          approval status.
+        </div>
+      ) : null}
 
       {serverError ? (
         <ErrorState title="Sign in failed" description={serverError} />

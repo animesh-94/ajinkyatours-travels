@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 export function GET() {
   const body = [
     "# Ajinkya Tours — Crawler & Content Signals Policy",
-    "# https://ajinkyatours.com",
+    `# ${SITE_CONFIG.siteUrl}`,
     "",
     "User-agent: *",
     "Content-Signal: search=yes, ai-input=yes, ai-train=no",
@@ -15,6 +15,7 @@ export function GET() {
     "Allow: /contact",
     "Allow: /terms",
     "Allow: /privacy",
+    "Allow: /cancellation-policy",
     "Allow: /llms.txt",
     "Allow: /.well-known/",
     "Allow: /api/mcp",

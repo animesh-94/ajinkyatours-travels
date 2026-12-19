@@ -1,5 +1,5 @@
 export const SITE_CONFIG = {
-  siteUrl: "https://ajinkyatours.com",
+  siteUrl: "https://bookashtavinayakyatra.com",
   brandName: "Ajinkya Tours",
   brandNameMr: "अजिंक्य टूर्स",
   legalEntityName: "Ajinkya Tours & Travels",

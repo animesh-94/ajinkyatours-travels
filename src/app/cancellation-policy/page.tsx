@@ -69,7 +69,7 @@ export default function CancellationPolicyPage() {
             </strong>{" "}
             on{" "}
             <Link href="/" className="font-semibold text-[#9A0606] underline">
-              ajinkyatours.com
+              bookashtavinayakyatra.com
             </Link>
             .
           </p>

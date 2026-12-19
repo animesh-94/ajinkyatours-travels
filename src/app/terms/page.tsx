@@ -71,7 +71,7 @@ export default function TermsPage() {
             </strong>{" "}
             on{" "}
             <Link href="/" className="text-[#9A3412] underline">
-              ajinkyatours.com
+              bookashtavinayakyatra.com
             </Link>
             .
           </p>

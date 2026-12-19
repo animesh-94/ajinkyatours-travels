@@ -73,12 +73,9 @@ export const authConfig: NextAuthConfig = {
         if (auth.user.role === "ADMIN") {
           return NextResponse.redirect(new URL("/admin", request.url));
         }
-        if (
-          pathname !== "/broker" &&
-          auth.user.brokerStatus !== "APPROVED"
-        ) {
-          return NextResponse.redirect(new URL("/broker", request.url));
-        }
+        // Live DB status (APPROVED vs PENDING/REJECTED/SUSPENDED) is enforced
+        // by requireBrokerPage / requireApprovedBrokerPage so newly approved
+        // brokers don't get stuck in a stale JWT redirect loop.
         return true;
       }
 

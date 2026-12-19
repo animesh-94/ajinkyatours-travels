@@ -37,7 +37,7 @@ export default function PrivacyPage() {
               1. Information We Collect
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-700">
-              When you reserve seats on ajinkyatours.com, we collect only the
+              When you reserve seats on bookashtavinayakyatra.com, we collect only the
               information required to issue your pilgrimage ticket, coordinate
               pickup boarding, and reserve hotel rooms: lead passenger name,
               mobile number, email address, passenger names/ages, selected seat

@@ -39,6 +39,14 @@ interface RazorpayHandlerResponse {
   razorpay_signature: string;
 }
 
+interface RazorpayFailureResponse {
+  error?: {
+    code?: string;
+    description?: string;
+    reason?: string;
+  };
+}
+
 interface WindowWithRazorpay extends Window {
   Razorpay?: new (options: {
     key: string;
@@ -49,7 +57,14 @@ interface WindowWithRazorpay extends Window {
     order_id: string;
     prefill: { name: string; email: string; contact: string };
     handler: (res: RazorpayHandlerResponse) => void;
-  }) => { open: () => void };
+    modal?: { ondismiss?: () => void };
+  }) => {
+    open: () => void;
+    on?: (
+      event: "payment.failed",
+      cb: (res: RazorpayFailureResponse) => void,
+    ) => void;
+  };
 }
 
 function loadRazorpay(): Promise<boolean> {
@@ -285,8 +300,29 @@ export function BrokerBookClient({
             );
           }, 1150);
         },
+        modal: {
+          ondismiss: () => {
+            setCheckoutBusy(false);
+          },
+        },
+      });
+      rzp.on?.("payment.failed", (failedRes) => {
+        setConfirmOpen(false);
+        setPaymentOverlayPhase(null);
+        setCheckoutBusy(false);
+        setErrorMsg(
+          failedRes.error?.description ??
+            "Payment failed or was declined. Please try another payment method.",
+        );
       });
       rzp.open();
+    } catch (err) {
+      setConfirmOpen(false);
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Unable to initiate payment right now. Please try again.",
+      );
     } finally {
       setCheckoutBusy(false);
     }

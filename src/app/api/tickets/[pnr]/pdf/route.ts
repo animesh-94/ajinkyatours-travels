@@ -2,7 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { generateTicketPdf } from "@/lib/booking/pdf";
 import { getBookingTicket } from "@/lib/booking/queries";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { trackBookingInputSchema } from "@/lib/validation/booking";
+
+function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0]?.trim() || "unknown";
+  }
+  return request.headers.get("x-real-ip") ?? "unknown";
+}
 
 export async function GET(
   request: NextRequest,
@@ -20,6 +29,19 @@ export async function GET(
   }
 
   const db = getDb();
+  const rl = await checkRateLimit(db, {
+    bucket: "ticket_pdf",
+    identifier: getClientIp(request),
+    limit: 20,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many ticket download attempts. Wait one minute and retry." },
+      { status: 429 },
+    );
+  }
+
   const ticket = await getBookingTicket(db, parsed.data.pnr, parsed.data.phone);
   if (!ticket) {
     return NextResponse.json(

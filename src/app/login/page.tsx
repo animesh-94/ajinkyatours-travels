@@ -7,6 +7,15 @@ import { auth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
+function sanitizeCallbackUrl(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return undefined;
+  }
+  return trimmed;
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
@@ -18,8 +27,8 @@ export default async function LoginPage({
   }
 
   const raw = await searchParams;
-  const callbackUrl =
-    typeof raw.callbackUrl === "string" ? raw.callbackUrl : undefined;
+  const callbackUrl = sanitizeCallbackUrl(raw.callbackUrl);
+  const registered = raw.registered === "1";
   const isAdmin = Boolean(callbackUrl?.startsWith("/admin"));
 
   return (
@@ -81,6 +90,7 @@ export default async function LoginPage({
           <LoginForm
             callbackUrl={callbackUrl}
             mode={isAdmin ? "ADMIN" : "BROKER"}
+            registered={registered}
           />
         </div>
       </div>
