@@ -31,11 +31,16 @@ export class SupabaseFileStorage implements FileStorage {
   }
 
   private authHeaders(extra?: Record<string, string>): Record<string, string> {
-    return {
-      Authorization: `Bearer ${this.serviceRoleKey}`,
+    const headers: Record<string, string> = {
       apikey: this.serviceRoleKey,
       ...extra,
     };
+    // Modern Supabase `sb_secret_*` keys are opaque API keys (not JWTs) and
+    // must be sent via `apikey` only; legacy `eyJ*` JWT keys also use Bearer.
+    if (!this.serviceRoleKey.startsWith("sb_secret_")) {
+      headers.Authorization = `Bearer ${this.serviceRoleKey}`;
+    }
+    return headers;
   }
 
   private async ensureBucket(): Promise<void> {
