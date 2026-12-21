@@ -65,9 +65,9 @@ export function PackageDetailClient({
 
   return (
     <div className="min-h-[calc(100vh-5rem)] bg-[#F5F5F7] pb-14 text-zinc-950 sm:pb-16">
-      {/* Simple Centered Header — Mobile-First */}
+      {/* Compact Breadcrumb + Direct Desk Phone Bar */}
       <div className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto max-w-[1080px] px-4 py-5 sm:py-9">
+        <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <Link
             href="/#mumbai-packages"
             className="group/back inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-800 no-underline transition-colors hover:text-[#9A0606]"
@@ -81,42 +81,22 @@ export function PackageDetailClient({
             </span>
           </Link>
 
-          <div className="mt-4 flex flex-col items-center text-center">
-            <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#9A0606] sm:text-4xl">
-              {title}
-            </h1>
-            <p className="mt-2 text-sm font-bold text-zinc-950 sm:text-base">
-              {schedule} · {pkg.durationLabel} · {pkg.vehicleLabel}
-            </p>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-800 sm:text-base">
-              {shrines}
-            </p>
-
-            <div className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3">
-              <Link
-                href={primaryBookHref}
-                className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#9A0606] px-8 text-base font-bold text-white no-underline shadow-xs transition-colors hover:bg-[#7D0505] sm:h-12 sm:w-auto sm:min-w-[180px]"
-              >
-                {isMr ? "आता बुक करा" : "Book Now"}
-              </Link>
-              <a
-                href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 text-sm font-bold tabular-nums text-zinc-900 no-underline transition-colors hover:border-zinc-500 hover:bg-zinc-50 sm:h-12 sm:w-auto sm:text-base"
-              >
-                <PhoneCall
-                  className="h-4 w-4 text-[#9A0606]"
-                  aria-hidden="true"
-                />
-                <span>{SITE_CONFIG.supportPhone}</span>
-              </a>
-            </div>
-          </div>
+          <a
+            href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
+            className="inline-flex items-center gap-1.5 text-sm font-bold tabular-nums text-zinc-900 no-underline transition-colors hover:text-[#9A0606]"
+          >
+            <PhoneCall
+              className="h-4 w-4 text-[#9A0606]"
+              aria-hidden="true"
+            />
+            <span>{SITE_CONFIG.supportPhone}</span>
+          </a>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="mx-auto max-w-[1080px] space-y-6 px-4 pt-6 sm:space-y-8 sm:pt-8">
-        {/* Route Overview Banner */}
+      <div className="mx-auto max-w-[1080px] space-y-6 px-4 pt-6 sm:space-y-7 sm:pt-7">
+        {/* Card 1 (Top): Route Overview Banner */}
         <section
           aria-label="About This Route"
           className="overflow-hidden rounded-xl border border-zinc-300 bg-white shadow-sm"
@@ -138,10 +118,10 @@ export function PackageDetailClient({
               <p className="text-xs font-bold uppercase tracking-wider text-[#9A0606]">
                 {schedule} · {pkg.durationLabel}
               </p>
-              <h2 className="text-xl font-bold leading-snug text-zinc-950 sm:text-2xl">
+              <h1 className="text-2xl font-bold leading-snug tracking-tight text-zinc-950 sm:text-3xl">
                 {title}
-              </h2>
-              <p className="text-sm leading-relaxed text-zinc-900 sm:text-base">
+              </h1>
+              <p className="text-sm leading-relaxed text-zinc-800 sm:text-base">
                 {shrines}
               </p>
               <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold text-zinc-900 sm:text-sm">
@@ -159,12 +139,8 @@ export function PackageDetailClient({
           </div>
         </section>
 
-        {/* Tour Cost Section */}
-        <section
-          id="tour-cost"
-          aria-label="Official Tour Cost"
-          className="space-y-4 sm:space-y-5"
-        >
+        {/* Card 2 (Second from Top): Official Tour Cost Table */}
+        <section id="tour-cost" aria-label="Official Tour Cost">
           <div className="overflow-hidden rounded-xl border border-zinc-300 bg-white shadow-sm">
             {/* Crimson Tab Header Bar */}
             <div className="flex flex-col items-start justify-between gap-2 border-b-2 border-[#9A0606] bg-white px-4 py-3.5 sm:flex-row sm:items-center sm:px-5 sm:pt-4 sm:pb-3">
@@ -178,7 +154,7 @@ export function PackageDetailClient({
               </span>
             </div>
 
-            {/* MOBILE VIEW (<768px): Stacked Vertical Package Cards — Zero Horizontal Scroll */}
+            {/* MOBILE VIEW (<768px): Stacked Vertical Package Cards */}
             <div className="space-y-4 p-4 md:hidden">
               {pkg.tiers.map((tier) => (
                 <div
@@ -186,10 +162,10 @@ export function PackageDetailClient({
                   className="overflow-hidden rounded-xl border border-zinc-300 bg-white"
                 >
                   <div className="border-b border-zinc-200 bg-zinc-50 px-4 py-3">
-                    <h3 className="text-base font-bold text-zinc-950">
+                    <h2 className="text-base font-bold text-zinc-950">
                       {tier.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs font-medium text-zinc-800">
+                    </h2>
+                    <p className="mt-0.5 text-xs font-medium text-zinc-700">
                       {tier.staySummary}
                     </p>
                   </div>
@@ -252,7 +228,7 @@ export function PackageDetailClient({
                       href={tierBookingHrefs[tier.id] ?? primaryBookHref}
                       className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#9A0606] px-6 text-sm font-bold text-white no-underline shadow-xs transition-colors hover:bg-[#7D0505]"
                     >
-                      {isMr ? "आता बुक करा" : "Book Now"}
+                      {isMr ? "तारीख व सीट निवडा" : "Book Now"}
                     </Link>
                   </div>
                 </div>
@@ -382,50 +358,13 @@ export function PackageDetailClient({
               </div>
             ) : null}
           </div>
-
-          {/* Simple High-Contrast Package Tier & Pickup Bullets */}
-          <ul className="space-y-2.5 rounded-xl border border-zinc-300 bg-white px-4 py-4 text-sm leading-relaxed text-zinc-900 shadow-sm sm:px-6 sm:py-5 sm:text-base">
-            {pkg.tiers.map((tier) => (
-              <li key={tier.id} className="flex items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#9A0606]"
-                />
-                <span>
-                  <strong className="font-bold text-zinc-950">
-                    {tier.name}:
-                  </strong>{" "}
-                  {tier.staySummary} —{" "}
-                  <strong className="font-bold text-[#9A0606]">
-                    {formatInrFromPaise(tier.perAdultPaise)} / adult
-                  </strong>
-                </span>
-              </li>
-            ))}
-            {pkg.accommodationNotes.map((note) => (
-              <li key={note.tier} className="flex items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-2 w-2 shrink-0 rounded-full bg-zinc-800"
-                />
-                <span>
-                  <strong className="font-bold text-zinc-950">
-                    {note.tier}:
-                  </strong>{" "}
-                  {note.detail}{" "}
-                  {note.highlight ? (
-                    <strong className="font-bold text-zinc-950">
-                      {note.highlight}
-                    </strong>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
         </section>
 
-        {/* Responsive Tabbed Details — 2x2 Pill Grid on Mobile, Centered Underline Tabs on Desktop */}
-        <section aria-label="Package Information Tabs" className="space-y-5 pt-1 sm:space-y-6 sm:pt-2">
+        {/* Card 3: Tabbed Details */}
+        <section
+          aria-label="Package Information Tabs"
+          className="space-y-5 pt-1 sm:space-y-6 sm:pt-2"
+        >
           <div
             role="tablist"
             aria-label="Package details sections"
@@ -441,232 +380,167 @@ export function PackageDetailClient({
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "relative cursor-pointer rounded-lg border px-3 py-2.5 text-center text-xs font-bold transition-colors sm:rounded-none sm:border-0 sm:bg-transparent sm:px-3 sm:py-3.5 sm:text-base",
+                    "relative cursor-pointer rounded-lg border px-3 py-2.5 text-center text-xs font-bold transition-colors sm:rounded-none sm:border-0 sm:px-1 sm:py-3 sm:text-base",
                     active
                       ? "border-[#9A0606] bg-[#9A0606] text-white sm:bg-transparent sm:text-[#9A0606]"
-                      : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-400 sm:hover:text-[#9A0606]",
+                      : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-400 hover:text-zinc-950 sm:bg-transparent sm:text-zinc-800",
                   )}
                 >
-                  <span>{isMr ? tab.labelMr : tab.label}</span>
+                  {isMr ? tab.labelMr : tab.label}
                   {active ? (
-                    <motion.span
-                      layoutId="pkg-tab-underline"
-                      transition={{
-                        duration: reducedMotion ? 0 : 0.2,
-                        ease: "easeOut",
-                      }}
-                      className="hidden sm:block sm:absolute sm:right-0 sm:-bottom-[2px] sm:left-0 sm:h-[3px] sm:bg-[#9A0606]"
-                    />
+                    <span className="absolute right-0 bottom-[-2px] left-0 hidden h-[3px] bg-[#9A0606] sm:block" />
                   ) : null}
                 </button>
               );
             })}
           </div>
 
-          {/* Itinerary: Clean Crimson-Header Day Cards */}
-          {activeTab === "ITINERARY" ? (
-            <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-              {pkg.itinerary.map((day) => (
-                <article
-                  key={day.dayLabel}
-                  className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6"
-                >
-                  <div className="rounded-md bg-[#9A0606] px-3.5 py-2 text-sm font-bold text-white sm:px-4 sm:text-base">
-                    {day.dayLabel}
-                  </div>
-                  <h3 className="mt-3.5 text-base font-bold leading-snug text-zinc-950 sm:mt-4 sm:text-lg">
-                    {day.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-900 sm:mt-2.5 sm:text-base">
-                    {day.description}
-                  </p>
-                </article>
-              ))}
-            </div>
-          ) : null}
-
-          {/* Inclusions / Exclusions */}
-          {activeTab === "INCLUSIONS" ? (
-            <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-              <div className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6">
-                <h3 className="flex items-center gap-2 text-base font-bold text-zinc-950 sm:text-lg">
-                  <CheckCircle2
-                    className="h-5 w-5 shrink-0 text-emerald-700"
-                    aria-hidden="true"
-                  />
-                  <span>Tour Cost Includes</span>
-                </h3>
-                <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:mt-4 sm:space-y-3 sm:text-base">
-                  {pkg.inclusions.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6">
-                <h3 className="flex items-center gap-2 text-base font-bold text-zinc-950 sm:text-lg">
-                  <XCircle
-                    className="h-5 w-5 shrink-0 text-[#9A0606]"
-                    aria-hidden="true"
-                  />
-                  <span>Does Not Include</span>
-                </h3>
-                <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:mt-4 sm:space-y-3 sm:text-base">
-                  {pkg.exclusions.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <XCircle
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#9A0606]"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ) : null}
-
-          {/* Pickup / Drop */}
-          {activeTab === "PICKUP" ? (
-            <div className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6">
-              <h3 className="text-base font-bold text-zinc-950 sm:text-lg">
-                24 Official Mumbai → Thane → Navi Mumbai Pickup &amp; Drop Points
-              </h3>
-              <p className="mt-1 text-sm text-zinc-800 sm:text-base">
-                Select your exact boarding stop and matching return drop point
-                on the seat selection screen.
-              </p>
-              <div className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2">
-                {pkg.pickupPoints.map((pt) => (
+          <motion.div
+            key={activeTab}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-7"
+          >
+            {activeTab === "ITINERARY" ? (
+              <div className="space-y-5 sm:space-y-6">
+                {pkg.itinerary.map((day, idx) => (
                   <div
-                    key={pt.stop}
-                    className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-zinc-300 bg-zinc-50 p-3.5 sm:flex-nowrap sm:gap-3 sm:p-4"
+                    key={day.dayLabel}
+                    className={cn(
+                      "flex flex-col gap-2 sm:flex-row sm:gap-5",
+                      idx > 0 && "border-t border-zinc-200 pt-5 sm:pt-6",
+                    )}
                   >
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="flex items-start gap-1.5 text-sm font-bold text-zinc-950 sm:text-base">
-                        <MapPin
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#9A0606]"
-                          aria-hidden="true"
-                        />
-                        <span>{pt.stop}</span>
-                      </p>
-                      <p className="pl-5 text-xs font-medium text-zinc-800 sm:text-sm">
-                        {pt.landmark}
+                    <div className="shrink-0 sm:w-24">
+                      <span className="inline-flex rounded-md bg-[#9A0606] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white sm:text-sm">
+                        {day.dayLabel}
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <h3 className="text-base font-bold text-zinc-950 sm:text-lg">
+                        {day.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-zinc-900 sm:text-base">
+                        {day.description}
                       </p>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-zinc-950 sm:text-sm">
-                      <Clock
-                        className="h-3.5 w-3.5 text-zinc-700"
-                        aria-hidden="true"
-                      />
-                      {pt.time}
-                    </span>
                   </div>
                 ))}
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {/* Terms & Cancellation Policy */}
-          {activeTab === "TERMS" ? (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6">
-                <h3 className="text-base font-bold text-zinc-950 sm:text-lg">
-                  Booking Terms &amp; Guidelines
-                </h3>
-                <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:mt-4 sm:space-y-3 sm:text-base">
-                  {pkg.terms.map((term, i) => (
-                    <li
-                      key={term}
-                      className="flex items-start gap-2.5 sm:gap-3"
+            {activeTab === "INCLUSIONS" ? (
+              <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+                <div className="space-y-3">
+                  <h3 className="flex items-center gap-2 text-base font-bold text-zinc-950 sm:text-lg">
+                    <CheckCircle2
+                      className="h-5 w-5 text-emerald-700"
+                      aria-hidden="true"
+                    />
+                    <span>{isMr ? "यात्रेत समाविष्ट" : "Included in Package"}</span>
+                  </h3>
+                  <ul className="space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:text-base">
+                    {pkg.inclusions.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-700"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-3 border-t border-zinc-200 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+                  <h3 className="flex items-center gap-2 text-base font-bold text-zinc-950 sm:text-lg">
+                    <XCircle
+                      className="h-5 w-5 text-red-700"
+                      aria-hidden="true"
+                    />
+                    <span>{isMr ? "वगळलेल्या बाबी" : "Exclusions"}</span>
+                  </h3>
+                  <ul className="space-y-2.5 text-sm leading-relaxed text-zinc-900 sm:text-base">
+                    {pkg.exclusions.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-2 w-2 shrink-0 rounded-full bg-red-700"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : null}
+
+            {activeTab === "PICKUP" ? (
+              <div className="space-y-4">
+                <p className="text-sm font-medium text-zinc-900 sm:text-base">
+                  {isMr
+                    ? "मुंबई, ठाणे आणि नवी मुंबईतील २४ अधिकृत पिकअप ठिकाणे. कृपया दिलेल्या वेळेपूर्वी १५ मिनिटे आधी पोहोचा."
+                    : "All 24 official Mumbai, Thane & Navi Mumbai pickup points. Please arrive 15 minutes prior to your boarding timing."}
+                </p>
+
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {pkg.pickupPoints.map((point) => (
+                    <div
+                      key={point.stop}
+                      className="flex items-start justify-between gap-3 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2.5"
                     >
-                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#9A0606] font-mono text-[11px] font-bold text-white sm:h-6 sm:w-6 sm:text-xs">
-                        {i + 1}
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1.5 text-sm font-bold text-zinc-950">
+                          <MapPin
+                            className="h-3.5 w-3.5 shrink-0 text-[#9A0606]"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{point.stop}</span>
+                        </p>
+                        <p className="mt-0.5 text-xs font-medium text-zinc-700">
+                          {point.landmark}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#9A0606]/25 bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-[#9A0606]">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        {point.time}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {activeTab === "TERMS" ? (
+              <div className="space-y-4">
+                <ul className="space-y-3 text-sm leading-relaxed text-zinc-900 sm:text-base">
+                  {pkg.terms.map((term, idx) => (
+                    <li key={term} className="flex items-start gap-3">
+                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-zinc-200 text-xs font-bold tabular-nums text-zinc-950">
+                        {idx + 1}
                       </span>
                       <span>{term}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
 
-              <div className="rounded-xl border border-[#9A0606]/30 bg-white p-4 shadow-sm sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-[#9A0606] sm:text-lg">
-                    Cancellation &amp; Refund Policy
-                  </h3>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#9A0606]/25 bg-[#FEF2F2] px-4 py-3 text-sm">
+                  <p className="font-semibold text-zinc-900">
+                    {isMr
+                      ? "संपूर्ण रद्द व परतावा नियम पाहण्यासाठी आमचे अधिकृत रद्द धोरण वाचा."
+                      : "Read our complete refund slabs and cancellation rules."}
+                  </p>
                   <Link
                     href="/cancellation-policy"
-                    className="text-sm font-bold text-[#9A0606] underline hover:text-[#7D0505]"
+                    className="font-bold text-[#9A0606] underline underline-offset-4 hover:text-[#7D0505]"
                   >
-                    Read Full Policy →
+                    {isMr ? "रद्द धोरण पहा →" : "Full Cancellation Policy →"}
                   </Link>
                 </div>
-                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-900 sm:text-base">
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      24+ hours before departure:
-                    </strong>{" "}
-                    Eligible for refund back to your original Razorpay payment
-                    method within 5–7 business days.
-                  </li>
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      Within 24 hours / No-show:
-                    </strong>{" "}
-                    Non-refundable once coach seating and hotel rooms are locked
-                    for your departure batch.
-                  </li>
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      Date Transfer (48+ hours prior):
-                    </strong>{" "}
-                    Call {SITE_CONFIG.supportPhone} to shift your booking to the
-                    next available batch subject to seat availability.
-                  </li>
-                </ul>
               </div>
-            </div>
-          ) : null}
-        </section>
-
-        {/* Simple Dadar Booking Desk Footer Card */}
-        <section
-          aria-label="Booking Desk"
-          className="rounded-xl border border-zinc-300 bg-white p-4 shadow-sm sm:p-6"
-        >
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="space-y-1 text-sm text-zinc-900 sm:text-base">
-              <p className="text-base font-bold text-zinc-950 sm:text-lg">
-                {SITE_CONFIG.brandName} · Dadar Head Office
-              </p>
-              <p>{SITE_CONFIG.officeAddressEn}</p>
-            </div>
-
-            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
-              <a
-                href={`tel:${SITE_CONFIG.supportPhone.replace(/\s+/g, "")}`}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 text-sm font-bold tabular-nums text-zinc-950 no-underline transition-colors hover:border-zinc-500 hover:bg-zinc-50 sm:w-auto sm:text-base"
-              >
-                <PhoneCall
-                  className="h-4 w-4 text-[#9A0606]"
-                  aria-hidden="true"
-                />
-                <span>{SITE_CONFIG.supportPhone}</span>
-              </a>
-              <Link
-                href={primaryBookHref}
-                className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#9A0606] px-7 text-sm font-bold text-white no-underline shadow-xs transition-colors hover:bg-[#7D0505] sm:w-auto sm:text-base"
-              >
-                {isMr ? "आता बुक करा" : "Book Now"}
-              </Link>
-            </div>
-          </div>
+            ) : null}
+          </motion.div>
         </section>
       </div>
     </div>

@@ -93,18 +93,13 @@ export default function AboutPage() {
       {/* 3. All Three Official Circuits — Editorial Index */}
       <section className="border-b border-zinc-200 bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A0606]">
-                Our Three Pilgrimage Circuits
-              </p>
-              <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-zinc-950">
-                Scheduled Ashtavinayak Departures from Mumbai
-              </h2>
-            </div>
-            <p className="text-sm font-semibold text-zinc-700">
-              24 Pickups: Borivali (4:45 AM) → Dadar → Thane → Kalamboli (8:00 AM)
+          <div className="border-b border-zinc-200 pb-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A0606]">
+              Our Three Pilgrimage Circuits
             </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-zinc-950">
+              Scheduled Ashtavinayak Departures from Mumbai
+            </h2>
           </div>
 
           <div className="mt-10 grid gap-7 lg:grid-cols-3">

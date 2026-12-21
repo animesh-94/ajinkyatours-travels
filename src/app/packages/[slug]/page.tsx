@@ -10,6 +10,35 @@ import { buildPackagePageJsonLd } from "@/lib/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
+function resolveTierIdForTrip(
+  vehicleName: string,
+  tiers: Array<{ id: string; name: string; roomTypeLabel: string }>,
+): string {
+  const lower = vehicleName.toLowerCase();
+  const isNonAcRoom =
+    lower.includes("non-ac") || lower.includes("non ac");
+  const isAcRoom = !isNonAcRoom && lower.includes("ac room");
+
+  if (isNonAcRoom) {
+    const match = tiers.find(
+      (t) =>
+        t.roomTypeLabel.toLowerCase().includes("non-ac") ||
+        t.name.toLowerCase().includes("non-ac"),
+    );
+    if (match) return match.id;
+  }
+  if (isAcRoom) {
+    const match = tiers.find(
+      (t) =>
+        !t.roomTypeLabel.toLowerCase().includes("non-ac") &&
+        (t.roomTypeLabel.toLowerCase().includes("ac") ||
+          t.name.toLowerCase().includes("ac room")),
+    );
+    if (match) return match.id;
+  }
+  return tiers[0]?.id ?? "standard";
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -52,10 +81,9 @@ export default async function PackageDetailPage({
   const locale: Locale =
     cookieStore.get("ajinkya_locale")?.value === "mr" ? "mr" : "en";
 
-  let matchingRouteTrips: Array<{
-    id: string;
-    finalPriceInclusivePaise: number;
-    vehicleName: string;
+  let departures: Array<{
+    tripId: string;
+    tierId: string;
   }> = [];
 
   if (process.env.DATABASE_URL) {
@@ -65,33 +93,30 @@ export default async function PackageDetailPage({
         vehicleType: "ALL",
         acType: "ALL",
       });
-      matchingRouteTrips = mumbaiTrips
+      departures = mumbaiTrips
         .filter((t) => t.routeCode === pkg.routeCode)
         .map((t) => ({
-          id: t.id,
-          finalPriceInclusivePaise: t.finalPriceInclusivePaise,
-          vehicleName: t.vehicleName,
+          tripId: t.id,
+          tierId: resolveTierIdForTrip(t.vehicleName, pkg.tiers),
         }));
     } catch {
       // Fallback cleanly to preview trip IDs if DB has no active schedule yet
     }
   }
 
-  const sortedTrips = [...matchingRouteTrips].sort(
-    (a, b) => a.finalPriceInclusivePaise - b.finalPriceInclusivePaise,
-  );
-
-  // If the customer clicked a specific Bus/Car card on the landing page, keep that
-  // exact tripId as the primary booking destination.
   const clickedTrip = selectedTripIdParam
-    ? matchingRouteTrips.find((t) => t.id === selectedTripIdParam) ?? null
+    ? departures.find((d) => d.tripId === selectedTripIdParam) ?? null
     : null;
 
   const tierBookingHrefs: Record<string, string> = {};
-  pkg.tiers.forEach((tier, idx) => {
-    const liveTrip = clickedTrip ?? sortedTrips[idx] ?? sortedTrips[0] ?? null;
-    const resolvedTripId = liveTrip
-      ? liveTrip.id
+  pkg.tiers.forEach((tier) => {
+    const liveMatch =
+      clickedTrip ??
+      departures.find((d) => d.tierId === tier.id) ??
+      departures[0] ??
+      null;
+    const resolvedTripId = liveMatch
+      ? liveMatch.tripId
       : (selectedTripIdParam ?? tier.previewTripId);
 
     tierBookingHrefs[tier.id] =

@@ -10,15 +10,8 @@ export default async function BrokerBookingsPage() {
   const rows = await getBrokerBookings(getDb(), broker.brokerId);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Broker Bookings</h1>
-        <p className="text-sm text-muted-foreground">
-          Portal bookings and customer bookings attributed with your referral code.
-        </p>
-      </div>
+    <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
       <BrokerBookingsTable rows={rows} />
     </div>
   );
 }
-

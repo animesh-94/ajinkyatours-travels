@@ -1554,8 +1554,6 @@ export function FleetAdminClient({
                 className="min-h-[44px] w-full rounded-sm border border-border bg-surface px-2 text-sm text-foreground"
               >
                 <option value="MUMBAI">MUMBAI</option>
-                <option value="PUNE">PUNE</option>
-                <option value="NASHIK">NASHIK</option>
               </select>
             </div>
           </div>

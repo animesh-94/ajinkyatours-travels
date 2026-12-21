@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   Bus,
+  CalendarDays,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -28,6 +29,7 @@ import { cn } from "@/lib/utils";
 
 export type AdminSectionKey =
   | "overview"
+  | "schedule"
   | "bookings"
   | "fleet"
   | "brokers"
@@ -57,6 +59,12 @@ const NAV_GROUPS: Array<{
     label: "Operations",
     items: [
       { key: "overview", href: "/admin", label: "Overview", icon: LayoutDashboard },
+      {
+        key: "schedule",
+        href: "/admin/schedule",
+        label: "Date Schedule",
+        icon: CalendarDays,
+      },
       {
         key: "bookings",
         href: "/admin/bookings",

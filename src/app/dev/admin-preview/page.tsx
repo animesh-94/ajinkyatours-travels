@@ -8,6 +8,12 @@ import {
   BookingsAdminClient,
   type AdminBookingRow,
 } from "@/components/admin/bookings-admin-client";
+import { DateScheduleAdminClient } from "@/components/admin/date-schedule-admin-client";
+import type {
+  AdminDateManifestPassenger,
+  AdminDateTripItem,
+} from "@/lib/admin/queries";
+import { getUpcomingFridaysIst, toIstDateKey } from "@/lib/time";
 import {
   BrokersAdminClient,
   type AdminBrokerRow,
@@ -129,42 +135,42 @@ const PREVIEW_OVERVIEW_DATA: AdminOverviewData = {
     },
     {
       id: "preview-trip-2",
-      routeCode: "PUN-ASHTA-01",
-      routeName: "Pune — Ashtavinayak Parikrama",
-      vehicleName: "Chintamani BharatBenz Sleeper",
+      routeCode: "MUM-SHASTROKTA-01",
+      routeName: "Shastrokta Ashtavinayak (3 Days)",
+      vehicleName: "Ajinkya 2x2 AC Luxury Bus (AC Room Package)",
       registrationNumber: "MH12AT2002",
       vehicleType: "LUXURY_BUS",
-      departureTimeIso: "2026-11-22T00:00:00.000Z",
+      departureTimeIso: "2026-12-25T00:00:00.000Z",
       bookedSeats: 21,
       heldSeats: 1,
-      totalSeats: 30,
-      occupancyPct: 70,
+      totalSeats: 49,
+      occupancyPct: 43,
     },
     {
       id: "preview-trip-3",
-      routeCode: "PUN-ASHTA-01",
-      routeName: "Pune — Private Family Innova Package",
-      vehicleName: "Ballaleshwar Innova Crysta",
-      registrationNumber: "MH14AT3003",
-      vehicleType: "PRIVATE_CAR",
-      departureTimeIso: "2026-11-23T00:00:00.000Z",
-      bookedSeats: 6,
+      routeCode: "MUM-ASHTA-2D",
+      routeName: "Ashtavinayak (2 Days)",
+      vehicleName: "Ajinkya 2x2 AC Luxury Bus (Non-AC Room Package)",
+      registrationNumber: "MH12AT1001",
+      vehicleType: "LUXURY_BUS",
+      departureTimeIso: "2027-01-01T00:00:00.000Z",
+      bookedSeats: 34,
       heldSeats: 0,
-      totalSeats: 6,
-      occupancyPct: 100,
+      totalSeats: 49,
+      occupancyPct: 69,
     },
     {
       id: "preview-trip-4",
-      routeCode: "NAS-ASHTA-01",
-      routeName: "Nashik — Sahyadri Ashtavinayak Yatra",
-      vehicleName: "Mayureshwar Volvo 9600 AC",
+      routeCode: "MUM-ASHTA-01",
+      routeName: "Ashtavinayak – Jejuri – Balaji (3 Days)",
+      vehicleName: "Ajinkya 2x2 AC Luxury Bus (Non-AC Room Package)",
       registrationNumber: "MH12AT1001",
       vehicleType: "LUXURY_BUS",
-      departureTimeIso: "2026-11-25T00:00:00.000Z",
+      departureTimeIso: "2027-01-08T00:00:00.000Z",
       bookedSeats: 14,
       heldSeats: 0,
-      totalSeats: 40,
-      occupancyPct: 35,
+      totalSeats: 49,
+      occupancyPct: 29,
     },
   ],
   recentAudits: [
@@ -221,7 +227,7 @@ const PREVIEW_BROKERS: AdminBrokerRow[] = [
     email: "broker@sahyadriyatra.in",
     gstNumber: "27AABCS1234F1Z9",
     panNumber: "AABCS1234F",
-    address: "Shop 12, Tilak Road, Sadashiv Peth, Pune 411030",
+    address: "Shop 12, Gokhale Road North, Dadar West, Mumbai 400028",
     status: "APPROVED",
     rejectionReason: null,
     commissionRateBps: 800,
@@ -337,21 +343,21 @@ const PREVIEW_ROUTES: AdminRouteRow[] = [
   },
   {
     id: "22222222-2222-4222-8222-222222222202",
-    code: "PUN-ASHTA-01",
-    originCity: "PUNE",
-    nameEn: "Pune — Ashtavinayak Parikrama",
-    nameMr: "पुणे — अष्टविनायक परिक्रमा",
-    descriptionEn: "2-day direct Pune departure to all 8 temples.",
-    descriptionMr: "पुण्यातून २ दिवसांची अष्टविनायक यात्रा.",
-    durationHours: 42,
-    distanceKm: 560,
+    code: "MUM-SHASTROKTA-01",
+    originCity: "MUMBAI",
+    nameEn: "Shastrokta Ashtavinayak (3 Days)",
+    nameMr: "शास्त्रोक्त अष्टविनायक (३ दिवस)",
+    descriptionEn: "Every Friday 3-day Shastrokta sequence departure from Mumbai.",
+    descriptionMr: "मुंबईतून दर शुक्रवारी ३ दिवसांची शास्त्रोक्त अष्टविनायक यात्रा.",
+    durationHours: 60,
+    distanceKm: 840,
     isActive: true,
     stops: [
       {
         stopOrder: 1,
-        cityName: "Pune",
-        stopNameEn: "Swargate — Sarasbaug Gate",
-        stopNameMr: "स्वारगेट — सारसबाग प्रवेशद्वार",
+        cityName: "Mumbai",
+        stopNameEn: "Borivali — National Park · 4:45 AM",
+        stopNameMr: "बोरिवली — नॅशनल पार्क · ४:४५ AM",
         templeNameEn: null,
         templeNameMr: null,
         isBoardingPoint: true,
@@ -487,16 +493,16 @@ const PREVIEW_TRIPS: AdminTripRow[] = [
     id: "trip-2",
     routeId: PREVIEW_ROUTES[1]!.id,
     vehicleId: PREVIEW_VEHICLES[1]!.id,
-    routeCode: "PUN-ASHTA-01",
-    routeName: "Pune — Ashtavinayak Parikrama",
-    vehicleName: "Ballaleshwar Innova Crysta",
-    registrationNumber: "MH14AT3003",
+    routeCode: "MUM-SHASTROKTA-01",
+    routeName: "Shastrokta Ashtavinayak (3 Days)",
+    vehicleName: "Ajinkya 2x2 AC Luxury Bus (AC Room Package)",
+    registrationNumber: "MH12AT2002",
     vehicleStatus: "ACTIVE",
-    departureTimeIso: "2026-11-23T00:00:00.000Z",
-    arrivalTimeIso: "2026-11-24T17:00:00.000Z",
-    baseFarePaise: 1850000,
+    departureTimeIso: "2026-12-25T00:00:00.000Z",
+    arrivalTimeIso: "2026-12-27T12:00:00.000Z",
+    baseFarePaise: 750000,
     status: "SCHEDULED",
-    seatCounts: { available: 0, booked: 6, held: 0, total: 6 },
+    seatCounts: { available: 41, booked: 8, held: 0, total: 49 },
   },
 ];
 
@@ -561,12 +567,12 @@ const PREVIEW_BOOKINGS: AdminBookingRow[] = [
     brokerAgencyName: "Sahyadri Yatra Travels",
     brokerCommissionPaise: 148000,
     departureTimeIso: "2026-11-23T00:00:00.000Z",
-    routeCode: "PUN-ASHTA-01",
-    routeName: "Pune — Ashtavinayak Parikrama",
-    vehicleName: "Ballaleshwar Innova Crysta",
-    registrationNumber: "MH14AT3003",
-    boardingStopName: "Swargate — Sarasbaug Gate",
-    droppingStopName: "Swargate — Sarasbaug Return Drop",
+    routeCode: "MUM-SHASTROKTA-01",
+    routeName: "Shastrokta Ashtavinayak (3 Days)",
+    vehicleName: "Ajinkya 2x2 AC Luxury Bus (AC Room Package)",
+    registrationNumber: "MH12AT2002",
+    boardingStopName: "Borivali — National Park · 4:45 AM",
+    droppingStopName: "Borivali — National Park (Drop)",
     paymentStatus: "CAPTURED",
     gatewayPaymentId: "pay_Px99384CD",
     refundStatus: null,
@@ -628,7 +634,7 @@ const PREVIEW_CUSTOMERS: AdminCustomerRow[] = [
     history: [
       {
         pnr: "AT-84295",
-        routeName: "Pune — Ashtavinayak Parikrama",
+        routeName: "Shastrokta Ashtavinayak (3 Days)",
         status: "CONFIRMED",
         amountPaise: 1942500,
         createdAtIso: "2026-11-17T13:20:00.000Z",
@@ -696,7 +702,7 @@ const PREVIEW_REFUNDS: AdminRefundRow[] = [
     gatewayRefundId: null,
     attemptCount: 2,
     lastError: "Gateway timeout while initiating refund — ready for retry",
-    routeName: "Pune — Ashtavinayak Parikrama",
+    routeName: "Shastrokta Ashtavinayak (3 Days)",
     registrationNumber: "MH12AT0999",
     createdAtIso: "2026-11-16T12:00:00.000Z",
     completedAtIso: null,
@@ -792,9 +798,173 @@ const PREVIEW_OUTBOX: AdminOutboxRow[] = [
   },
 ];
 
+function buildPreviewDateSchedule(): {
+  todayDateKey: string;
+  trips: AdminDateTripItem[];
+  passengers: AdminDateManifestPassenger[];
+} {
+  const now = new Date();
+  const fridays = getUpcomingFridaysIst(8, now);
+  const trips: AdminDateTripItem[] = [];
+  const passengers: AdminDateManifestPassenger[] = [];
+
+  fridays.forEach((fri, idx) => {
+    const dk = toIstDateKey(fri);
+    const depIso = fri.toISOString();
+    const arrIso = new Date(fri.getTime() + 60 * 60 * 60 * 1000).toISOString();
+    const trip1Id = `preview-fri-ashta-${idx}`;
+    const trip2Id = `preview-fri-shastrokta-${idx}`;
+
+    trips.push(
+      {
+        tripId: trip1Id,
+        dateKey: dk,
+        departureTimeIso: depIso,
+        arrivalTimeIso: arrIso,
+        status: "SCHEDULED",
+        routeCode: "MUM-ASHTA-01",
+        routeName: "Ashtavinayak – Jejuri – Balaji (3 Days)",
+        vehicleName: "Ajinkya 2x2 AC Luxury Bus (Non-AC Room Package)",
+        registrationNumber: "MH12AT1001",
+        acType: "AC",
+        baseFarePaise: 600000,
+        totalSeats: 49,
+        bookedSeats: idx === 0 ? 14 : idx === 1 ? 6 : 0,
+        heldSeats: idx === 0 ? 2 : 0,
+        blockedSeats: 0,
+        availableSeats: idx === 0 ? 33 : idx === 1 ? 43 : 49,
+        confirmedBookingsCount: idx === 0 ? 6 : idx === 1 ? 3 : 0,
+        pendingBookingsCount: idx === 0 ? 1 : 0,
+        cancelledBookingsCount: 0,
+        confirmedRevenuePaise: idx === 0 ? 8379000 : idx === 1 ? 3591000 : 0,
+        brokerCommissionPaise: idx === 0 ? 150000 : idx === 1 ? 50000 : 0,
+      },
+      {
+        tripId: trip2Id,
+        dateKey: dk,
+        departureTimeIso: depIso,
+        arrivalTimeIso: arrIso,
+        status: "SCHEDULED",
+        routeCode: "MUM-SHASTROKTA-01",
+        routeName: "Shastrokta Ashtavinayak (3 Days)",
+        vehicleName: "Ajinkya 2x2 AC Luxury Bus (AC Room Package)",
+        registrationNumber: "MH12AT2002",
+        acType: "AC",
+        baseFarePaise: 750000,
+        totalSeats: 49,
+        bookedSeats: idx === 0 ? 8 : 0,
+        heldSeats: 0,
+        blockedSeats: 0,
+        availableSeats: idx === 0 ? 41 : 49,
+        confirmedBookingsCount: idx === 0 ? 4 : 0,
+        pendingBookingsCount: 0,
+        cancelledBookingsCount: 0,
+        confirmedRevenuePaise: idx === 0 ? 5985000 : 0,
+        brokerCommissionPaise: idx === 0 ? 100000 : 0,
+      },
+    );
+
+    if (idx === 0) {
+      passengers.push(
+        {
+          id: "pax-demo-1",
+          bookingId: "bk-demo-1",
+          tripId: trip1Id,
+          dateKey: dk,
+          seatNumber: "A",
+          passengerName: "Prakash Kulkarni",
+          passengerAge: 58,
+          passengerGender: "MALE",
+          customerName: "Prakash Kulkarni",
+          customerPhone: "9820411223",
+          customerEmail: "prakash@example.com",
+          boardingStopName: "Borivali — National Park · 4:45 AM",
+          droppingStopName: "Borivali — National Park (Drop)",
+          routeCode: "MUM-ASHTA-01",
+          routeName: "Ashtavinayak – Jejuri – Balaji (3 Days)",
+          vehicleName: "Ajinkya 2x2 AC Luxury Bus (Non-AC Room Package)",
+          registrationNumber: "MH12AT1001",
+          departureTimeIso: depIso,
+          bookingStatus: "CONFIRMED",
+          channel: "GUEST_WEB",
+          brokerAgencyName: null,
+          brokerCommissionPaise: 0,
+          farePaise: 598500,
+          bookingTotalPaise: 1197000,
+          paymentStatus: "CAPTURED",
+          gatewayPaymentId: "pay_LiveDemo8812",
+        },
+        {
+          id: "pax-demo-2",
+          bookingId: "bk-demo-1",
+          tripId: trip1Id,
+          dateKey: dk,
+          seatNumber: "B",
+          passengerName: "Sunita Kulkarni",
+          passengerAge: 54,
+          passengerGender: "FEMALE",
+          customerName: "Prakash Kulkarni",
+          customerPhone: "9820411223",
+          customerEmail: "prakash@example.com",
+          boardingStopName: "Borivali — National Park · 4:45 AM",
+          droppingStopName: "Borivali — National Park (Drop)",
+          routeCode: "MUM-ASHTA-01",
+          routeName: "Ashtavinayak – Jejuri – Balaji (3 Days)",
+          vehicleName: "Ajinkya 2x2 AC Luxury Bus (Non-AC Room Package)",
+          registrationNumber: "MH12AT1001",
+          departureTimeIso: depIso,
+          bookingStatus: "CONFIRMED",
+          channel: "GUEST_WEB",
+          brokerAgencyName: null,
+          brokerCommissionPaise: 0,
+          farePaise: 598500,
+          bookingTotalPaise: 1197000,
+          paymentStatus: "CAPTURED",
+          gatewayPaymentId: "pay_LiveDemo8812",
+        },
+        {
+          id: "pax-demo-3",
+          bookingId: "bk-demo-2",
+          tripId: trip2Id,
+          dateKey: dk,
+          seatNumber: "1",
+          passengerName: "Nitin Deshmukh",
+          passengerAge: 42,
+          passengerGender: "MALE",
+          customerName: "Nitin Deshmukh",
+          customerPhone: "9819554321",
+          customerEmail: "nitin@example.com",
+          boardingStopName: "Dadar — Plaza / Swaminarayan · 5:45 AM",
+          droppingStopName: "Dadar — Plaza (Drop)",
+          routeCode: "MUM-SHASTROKTA-01",
+          routeName: "Shastrokta Ashtavinayak (3 Days)",
+          vehicleName: "Ajinkya 2x2 AC Luxury Bus (AC Room Package)",
+          registrationNumber: "MH12AT2002",
+          departureTimeIso: depIso,
+          bookingStatus: "CONFIRMED",
+          channel: "BROKER_PORTAL",
+          brokerAgencyName: "Sahyadri Yatra Travels",
+          brokerCommissionPaise: 50000,
+          farePaise: 748125,
+          bookingTotalPaise: 748125,
+          paymentStatus: "CAPTURED",
+          gatewayPaymentId: "pay_LiveDemo9940",
+        },
+      );
+    }
+  });
+
+  return {
+    todayDateKey: toIstDateKey(now),
+    trips,
+    passengers,
+  };
+}
+
 function parseSection(raw: string | string[] | undefined): AdminSectionKey {
   const val = typeof raw === "string" ? raw : "";
   if (
+    val === "schedule" ||
     val === "bookings" ||
     val === "fleet" ||
     val === "brokers" ||
@@ -819,6 +989,8 @@ export default async function DevAdminPreviewPage({
 
   const resolved = await searchParams;
   const section = parseSection(resolved.section);
+  const schedulePreview =
+    section === "schedule" ? buildPreviewDateSchedule() : null;
 
   return (
     <AdminShell
@@ -831,138 +1003,71 @@ export default async function DevAdminPreviewPage({
         <AdminOverviewClient data={PREVIEW_OVERVIEW_DATA} isPreview />
       ) : null}
 
+      {section === "schedule" && schedulePreview ? (
+        <DateScheduleAdminClient
+          todayDateKey={schedulePreview.todayDateKey}
+          trips={schedulePreview.trips}
+          passengers={schedulePreview.passengers}
+        />
+      ) : null}
+
       {section === "bookings" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Bookings & Conductor Manifests
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: inspect reservation details, download CSV conductor
-              manifests, or test admin cancellation drawers.
-            </p>
-          </div>
-          <BookingsAdminClient bookings={PREVIEW_BOOKINGS} />
-        </div>
+        <BookingsAdminClient bookings={PREVIEW_BOOKINGS} />
       ) : null}
 
       {section === "brokers" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Brokers & KYC Verification
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: inspect broker drawers, KYC files, commission tiers,
-              and audit logs.
-            </p>
-          </div>
-          <BrokersAdminClient
-            initialDefaultBps={800}
-            brokers={PREVIEW_BROKERS}
-          />
-        </div>
+        <BrokersAdminClient
+          initialDefaultBps={800}
+          brokers={PREVIEW_BROKERS}
+        />
       ) : null}
 
       {section === "fleet" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Fleet, Routes & Schedules
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: recurring weekly schedule builder, visual seat-map
-              designer, and stations directory.
-            </p>
-          </div>
-          <FleetAdminClient
-            routes={PREVIEW_ROUTES}
-            vehicles={PREVIEW_VEHICLES}
-            trips={PREVIEW_TRIPS}
-          />
-        </div>
+        <FleetAdminClient
+          routes={PREVIEW_ROUTES}
+          vehicles={PREVIEW_VEHICLES}
+          trips={PREVIEW_TRIPS}
+        />
       ) : null}
 
       {section === "users" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Staff, Partners & Customer Directory
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: manage staff access and browse pilgrim customer
-              booking histories.
-            </p>
-          </div>
-          <UsersAdminClient
-            staffUsers={PREVIEW_STAFF_USERS}
-            customers={PREVIEW_CUSTOMERS}
-          />
-        </div>
+        <UsersAdminClient
+          staffUsers={PREVIEW_STAFF_USERS}
+          customers={PREVIEW_CUSTOMERS}
+        />
       ) : null}
 
       {section === "decommission" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Vehicle Decommission & Refunds
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: 3-step decommission wizard and refund retry queue.
-            </p>
-          </div>
-          <DecommissionWizard
-            vehicles={PREVIEW_DECOMM_VEHICLES}
-            refunds={PREVIEW_REFUNDS}
-          />
-        </div>
+        <DecommissionWizard
+          vehicles={PREVIEW_DECOMM_VEHICLES}
+          refunds={PREVIEW_REFUNDS}
+        />
       ) : null}
 
       {section === "pricing" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Dynamic Pricing Rules
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: test rules live in the fare simulator on the right.
-            </p>
-          </div>
-          <PricingAdminClient
-            initialMaxSurgeBps={15000}
-            gstRateBps={500}
-            routes={PREVIEW_ROUTES.map((r) => ({
-              id: r.id,
-              code: r.code,
-              nameEn: r.nameEn,
-            }))}
-            rules={PREVIEW_PRICING_RULES}
-          />
-        </div>
+        <PricingAdminClient
+          initialMaxSurgeBps={15000}
+          gstRateBps={500}
+          routes={PREVIEW_ROUTES.map((r) => ({
+            id: r.id,
+            code: r.code,
+            nameEn: r.nameEn,
+          }))}
+          rules={PREVIEW_PRICING_RULES}
+        />
       ) : null}
 
       {section === "notifications" ? (
-        <div className="space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Alerts, Outbox & Service Notices
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Preview mode: compose trip passenger alerts, edit homepage banner
-              notices, and monitor the notification outbox.
-            </p>
-          </div>
-          <NotificationsAdminClient
-            initialAnnouncement="Maghi Ganeshotsav special buses open from Mumbai & Pune."
-            upcomingTrips={PREVIEW_TRIPS.map((t) => ({
-              id: t.id,
-              label: `${t.routeCode} (${t.registrationNumber})`,
-              routeName: t.routeName,
-              departureTimeIso: t.departureTimeIso,
-            }))}
-            outbox={PREVIEW_OUTBOX}
-          />
-        </div>
+        <NotificationsAdminClient
+          initialAnnouncement="Every Friday Ashtavinayak AC Luxury Bus departures open from Mumbai (Borivali, Dadar, Thane & Kalamboli)."
+          upcomingTrips={PREVIEW_TRIPS.map((t) => ({
+            id: t.id,
+            label: `${t.routeCode} (${t.registrationNumber})`,
+            routeName: t.routeName,
+            departureTimeIso: t.departureTimeIso,
+          }))}
+          outbox={PREVIEW_OUTBOX}
+        />
       ) : null}
     </AdminShell>
   );

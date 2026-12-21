@@ -29,6 +29,7 @@ import {
   type DecommissionPreviewResult,
   type ExecuteDecommissionResult,
 } from "@/lib/admin/decommission";
+import { ensureUpcomingFridayTrips } from "@/lib/admin/friday-scheduler";
 import { requireAdminAction } from "@/lib/auth/guards";
 import {
   processSingleRefund,
@@ -2231,6 +2232,54 @@ export async function provisionBrokerRouteAccountAction(
         error instanceof Error
           ? error.message
           : "Failed to provision Razorpay Route linked account.",
+    };
+  }
+}
+
+export async function seedUpcomingFridaysAction(
+  weeksCount = 8,
+): Promise<ActionResult<{ tripsCreated: number; fridaysCovered: string[] }>> {
+  try {
+    const admin = await requireAdminAction();
+    const safeWeeks = Math.max(2, Math.min(20, Math.round(weeksCount)));
+    const db = getDb();
+    const result = await ensureUpcomingFridayTrips(db, {
+      weeksCount: safeWeeks,
+    });
+
+    await db.insert(auditLogs).values({
+      actorUserId: admin.userId,
+      actorRole: "ADMIN",
+      entityType: "TRIP",
+      entityId: "FRIDAY_BATCH",
+      action: "FRIDAY_DEPARTURES_GENERATED",
+      beforeState: null,
+      afterState: {
+        weeksCount: safeWeeks,
+        tripsCreated: result.tripsCreated,
+        fridaysCovered: result.fridaysCovered,
+      },
+      reason: `Scheduled upcoming Friday departures for next ${safeWeeks} weeks`,
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/admin/schedule");
+    revalidatePath("/admin/fleet");
+    revalidatePath("/broker/book");
+    revalidatePath("/broker/rates");
+    return {
+      ok: true,
+      tripsCreated: result.tripsCreated,
+      fridaysCovered: result.fridaysCovered,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to generate upcoming Friday departures.",
     };
   }
 }

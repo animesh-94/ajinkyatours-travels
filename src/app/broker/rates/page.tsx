@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MUMBAI_YATRA_PACKAGES } from "@/config/mumbai-packages";
-import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import { requireApprovedBrokerPage } from "@/lib/auth/guards";
 import {
@@ -24,32 +23,12 @@ export default async function BrokerRatesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">
-          Partner Rate &amp; Commission Sheet
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Official tariffs for all 3 Mumbai Ashtavinayak yatra routes. Every
-          booking receives a{" "}
-          <span className="font-semibold text-foreground">
-            5% instant discount
-          </span>{" "}
-          plus a fixed{" "}
-          <span className="font-semibold tabular-nums text-foreground">
-            {formatInrFromPaise(
-              SITE_CONFIG.bookingRules.fixedBrokerCommissionPaise,
-            )}
-          </span>{" "}
-          commission settled immediately via Razorpay Route (no hold).
-        </p>
-      </div>
-
       {/* Official Three-Route Brochure Tariff Cards */}
       <div className="grid gap-4 lg:grid-cols-3">
         {MUMBAI_YATRA_PACKAGES.map((pkg) => (
           <section
             key={pkg.slug}
-            className="space-y-3 rounded-md border border-border bg-surface p-4"
+            className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-xs"
           >
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-2.5">
               <div>
@@ -122,17 +101,17 @@ export default async function BrokerRatesPage() {
       </div>
 
       {/* Live Scheduled Departures Table */}
-      <div className="space-y-3">
-        <h2 className="text-lg font-bold text-foreground">
-          Live Upcoming Departures
-        </h2>
+      <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs space-y-3">
+        <h3 className="text-base font-bold text-zinc-950">
+          Live Upcoming Friday Departures
+        </h3>
         {rows.length === 0 ? (
           <EmptyState
             title="No upcoming scheduled trips"
             description="Upcoming departures published by operations appear here with fixed ₹500 Razorpay Route commission splits."
           />
         ) : (
-          <div className="overflow-x-auto rounded-md border border-border bg-surface">
+          <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-accent-gold/50 bg-surface-raised text-xs font-semibold uppercase tracking-wide text-muted-foreground">

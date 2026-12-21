@@ -15,7 +15,8 @@ export function SiteFooter() {
   if (
     pathname?.startsWith("/admin") ||
     (pathname?.startsWith("/broker") && pathname !== "/broker/register") ||
-    pathname?.startsWith("/dev/admin-preview")
+    pathname?.startsWith("/dev/admin-preview") ||
+    pathname?.startsWith("/dev/broker-preview")
   ) {
     return null;
   }

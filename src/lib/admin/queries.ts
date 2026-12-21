@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
+import { toIstDateKey } from "@/lib/time";
 import {
   auditLogs,
   bookingSeats,
@@ -1069,6 +1070,339 @@ export async function getAdminNotificationsData() {
       sentAtIso: o.sentAt ? o.sentAt.toISOString() : null,
       createdAtIso: o.createdAt.toISOString(),
     })),
+  };
+}
+
+export interface AdminDateTripItem {
+  tripId: string;
+  dateKey: string;
+  departureTimeIso: string;
+  arrivalTimeIso: string;
+  status: string;
+  routeCode: string;
+  routeName: string;
+  vehicleName: string;
+  registrationNumber: string;
+  acType: string;
+  baseFarePaise: number;
+  totalSeats: number;
+  bookedSeats: number;
+  heldSeats: number;
+  blockedSeats: number;
+  availableSeats: number;
+  confirmedBookingsCount: number;
+  pendingBookingsCount: number;
+  cancelledBookingsCount: number;
+  confirmedRevenuePaise: number;
+  brokerCommissionPaise: number;
+}
+
+export interface AdminDateManifestPassenger {
+  id: string;
+  bookingId: string;
+  tripId: string;
+  dateKey: string;
+  seatNumber: string;
+  passengerName: string;
+  passengerAge: number;
+  passengerGender: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  boardingStopName: string;
+  droppingStopName: string;
+  routeCode: string;
+  routeName: string;
+  vehicleName: string;
+  registrationNumber: string;
+  departureTimeIso: string;
+  bookingStatus: string;
+  channel: "GUEST_WEB" | "BROKER_PORTAL";
+  brokerAgencyName: string | null;
+  brokerCommissionPaise: number;
+  farePaise: number;
+  bookingTotalPaise: number;
+  paymentStatus: string;
+  gatewayPaymentId: string | null;
+}
+
+export async function getAdminDateScheduleData(): Promise<{
+  todayDateKey: string;
+  trips: AdminDateTripItem[];
+  passengers: AdminDateManifestPassenger[];
+}> {
+  const db = getDb();
+  const now = new Date();
+  const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+
+  const tripRows = await db
+    .select({
+      trip: trips,
+      route: routes,
+      vehicle: vehicles,
+    })
+    .from(trips)
+    .innerJoin(routes, eq(trips.routeId, routes.id))
+    .innerJoin(vehicles, eq(trips.vehicleId, vehicles.id))
+    .where(gte(trips.departureTime, sixtyDaysAgo))
+    .orderBy(asc(trips.departureTime));
+
+  if (tripRows.length === 0) {
+    return {
+      todayDateKey: toIstDateKey(now),
+      trips: [],
+      passengers: [],
+    };
+  }
+
+  const tripIds = tripRows.map((r) => r.trip.id);
+
+  const [seatAggRows, bookingRows] = await Promise.all([
+    db
+      .select({
+        tripId: tripSeats.tripId,
+        status: tripSeats.status,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(tripSeats)
+      .where(inArray(tripSeats.tripId, tripIds))
+      .groupBy(tripSeats.tripId, tripSeats.status),
+    db
+      .select({
+        booking: bookings,
+        brokerAgencyName: brokers.agencyName,
+      })
+      .from(bookings)
+      .leftJoin(brokers, eq(bookings.brokerId, brokers.id))
+      .where(inArray(bookings.tripId, tripIds))
+      .orderBy(desc(bookings.createdAt)),
+  ]);
+
+  const bookingIds = bookingRows.map((b) => b.booking.id);
+  const stopIds = Array.from(
+    new Set(
+      bookingRows.flatMap((b) => [
+        b.booking.boardingStopId,
+        b.booking.droppingStopId,
+      ]),
+    ),
+  );
+
+  const [paxRows, paymentRows, stopRows] = await Promise.all([
+    bookingIds.length > 0
+      ? db
+          .select()
+          .from(bookingSeats)
+          .where(inArray(bookingSeats.bookingId, bookingIds))
+          .orderBy(asc(bookingSeats.seatNumber))
+      : Promise.resolve([]),
+    bookingIds.length > 0
+      ? db
+          .select({
+            bookingId: payments.bookingId,
+            status: payments.status,
+            gatewayPaymentId: payments.gatewayPaymentId,
+          })
+          .from(payments)
+          .where(inArray(payments.bookingId, bookingIds))
+      : Promise.resolve([]),
+    stopIds.length > 0
+      ? db
+          .select({ id: routeStops.id, stopNameEn: routeStops.stopNameEn })
+          .from(routeStops)
+          .where(inArray(routeStops.id, stopIds))
+      : Promise.resolve([]),
+  ]);
+
+  const seatCounts = new Map<
+    string,
+    { booked: number; held: number; blocked: number; available: number; total: number }
+  >();
+  for (const row of seatAggRows) {
+    const entry = seatCounts.get(row.tripId) ?? {
+      booked: 0,
+      held: 0,
+      blocked: 0,
+      available: 0,
+      total: 0,
+    };
+    entry.total += row.count;
+    if (row.status === "BOOKED") entry.booked += row.count;
+    else if (row.status === "HELD") entry.held += row.count;
+    else if (row.status === "BLOCKED") entry.blocked += row.count;
+    else if (row.status === "AVAILABLE") entry.available += row.count;
+    seatCounts.set(row.tripId, entry);
+  }
+
+  const paymentByBooking = new Map(paymentRows.map((p) => [p.bookingId, p]));
+  const stopById = new Map(stopRows.map((s) => [s.id, s.stopNameEn]));
+  const tripMetaById = new Map(
+    tripRows.map((r) => [
+      r.trip.id,
+      {
+        dateKey: toIstDateKey(r.trip.departureTime),
+        departureTimeIso: r.trip.departureTime.toISOString(),
+        routeCode: r.route.code,
+        routeName: r.route.nameEn,
+        vehicleName: r.vehicle.name,
+        registrationNumber: r.vehicle.registrationNumber,
+      },
+    ]),
+  );
+
+  const tripStatsById = new Map<
+    string,
+    {
+      confirmed: number;
+      pending: number;
+      cancelled: number;
+      revenuePaise: number;
+      brokerCommissionPaise: number;
+    }
+  >();
+
+  const paxByBooking = new Map<string, typeof paxRows>();
+  for (const p of paxRows) {
+    const arr = paxByBooking.get(p.bookingId) ?? [];
+    arr.push(p);
+    paxByBooking.set(p.bookingId, arr);
+  }
+
+  const manifestPassengers: AdminDateManifestPassenger[] = [];
+
+  for (const row of bookingRows) {
+    const b = row.booking;
+    const stats = tripStatsById.get(b.tripId) ?? {
+      confirmed: 0,
+      pending: 0,
+      cancelled: 0,
+      revenuePaise: 0,
+      brokerCommissionPaise: 0,
+    };
+
+    if (b.status === "CONFIRMED") {
+      stats.confirmed += 1;
+      stats.revenuePaise += b.totalAmountPaise;
+      stats.brokerCommissionPaise += b.brokerCommissionPaise ?? 0;
+    } else if (b.status === "PENDING_PAYMENT") {
+      stats.pending += 1;
+    } else {
+      stats.cancelled += 1;
+    }
+    tripStatsById.set(b.tripId, stats);
+
+    const meta = tripMetaById.get(b.tripId);
+    if (!meta) continue;
+    const pay = paymentByBooking.get(b.id);
+    const bPax = paxByBooking.get(b.id) ?? [];
+
+    if (bPax.length > 0) {
+      for (const pax of bPax) {
+        manifestPassengers.push({
+          id: pax.id,
+          bookingId: b.id,
+          tripId: b.tripId,
+          dateKey: meta.dateKey,
+          seatNumber: pax.seatNumber,
+          passengerName: pax.passengerName,
+          passengerAge: pax.passengerAge,
+          passengerGender: pax.passengerGender,
+          customerName: b.customerName,
+          customerPhone: b.customerPhone,
+          customerEmail: b.customerEmail,
+          boardingStopName: stopById.get(b.boardingStopId) ?? "—",
+          droppingStopName: stopById.get(b.droppingStopId) ?? "—",
+          routeCode: meta.routeCode,
+          routeName: meta.routeName,
+          vehicleName: meta.vehicleName,
+          registrationNumber: meta.registrationNumber,
+          departureTimeIso: meta.departureTimeIso,
+          bookingStatus: b.status,
+          channel: b.channel,
+          brokerAgencyName: row.brokerAgencyName,
+          brokerCommissionPaise: b.brokerCommissionPaise ?? 0,
+          farePaise: pax.farePaise,
+          bookingTotalPaise: b.totalAmountPaise,
+          paymentStatus: pay?.status ?? "UNKNOWN",
+          gatewayPaymentId: pay?.gatewayPaymentId ?? null,
+        });
+      }
+    } else {
+      manifestPassengers.push({
+        id: b.id,
+        bookingId: b.id,
+        tripId: b.tripId,
+        dateKey: meta.dateKey,
+        seatNumber: "PKG",
+        passengerName: b.customerName,
+        passengerAge: 0,
+        passengerGender: "—",
+        customerName: b.customerName,
+        customerPhone: b.customerPhone,
+        customerEmail: b.customerEmail,
+        boardingStopName: stopById.get(b.boardingStopId) ?? "—",
+        droppingStopName: stopById.get(b.droppingStopId) ?? "—",
+        routeCode: meta.routeCode,
+        routeName: meta.routeName,
+        vehicleName: meta.vehicleName,
+        registrationNumber: meta.registrationNumber,
+        departureTimeIso: meta.departureTimeIso,
+        bookingStatus: b.status,
+        channel: b.channel,
+        brokerAgencyName: row.brokerAgencyName,
+        brokerCommissionPaise: b.brokerCommissionPaise ?? 0,
+        farePaise: b.totalAmountPaise,
+        bookingTotalPaise: b.totalAmountPaise,
+        paymentStatus: pay?.status ?? "UNKNOWN",
+        gatewayPaymentId: pay?.gatewayPaymentId ?? null,
+      });
+    }
+  }
+
+  const tripItems: AdminDateTripItem[] = tripRows.map((r) => {
+    const sc = seatCounts.get(r.trip.id) ?? {
+      booked: 0,
+      held: 0,
+      blocked: 0,
+      available: r.vehicle.totalSeats,
+      total: r.vehicle.totalSeats,
+    };
+    const st = tripStatsById.get(r.trip.id) ?? {
+      confirmed: 0,
+      pending: 0,
+      cancelled: 0,
+      revenuePaise: 0,
+      brokerCommissionPaise: 0,
+    };
+    return {
+      tripId: r.trip.id,
+      dateKey: toIstDateKey(r.trip.departureTime),
+      departureTimeIso: r.trip.departureTime.toISOString(),
+      arrivalTimeIso: r.trip.arrivalTime.toISOString(),
+      status: r.trip.status,
+      routeCode: r.route.code,
+      routeName: r.route.nameEn,
+      vehicleName: r.vehicle.name,
+      registrationNumber: r.vehicle.registrationNumber,
+      acType: r.vehicle.acType,
+      baseFarePaise: r.trip.baseFarePaise,
+      totalSeats: sc.total || r.vehicle.totalSeats,
+      bookedSeats: sc.booked,
+      heldSeats: sc.held,
+      blockedSeats: sc.blocked,
+      availableSeats: sc.available,
+      confirmedBookingsCount: st.confirmed,
+      pendingBookingsCount: st.pending,
+      cancelledBookingsCount: st.cancelled,
+      confirmedRevenuePaise: st.revenuePaise,
+      brokerCommissionPaise: st.brokerCommissionPaise,
+    };
+  });
+
+  return {
+    todayDateKey: toIstDateKey(now),
+    trips: tripItems,
+    passengers: manifestPassengers,
   };
 }
 

@@ -1,10 +1,11 @@
 import { hash } from "bcryptjs";
-import { and, eq, gte } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   buildBoardingRouteStops,
   buildDroppingRouteStops,
 } from "@/config/pickup-points";
 import { SITE_CONFIG } from "@/config/site";
+import { ensureUpcomingFridayTrips } from "@/lib/admin/friday-scheduler";
 import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 import { getDb, getPool, type Database } from "./index";
 import {
@@ -13,8 +14,6 @@ import {
   routeStops,
   routes,
   systemSettings,
-  tripSeats,
-  trips,
   users,
   vehicles,
 } from "./schema";
@@ -329,7 +328,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       email: "broker@sahyadriyatra.in",
       gstNumber: "27AABCS1234F1Z9",
       panNumber: "AABCS1234F",
-      address: "Shop 12, Tilak Road, Sadashiv Peth, Pune 411030",
+      address: "Shop 12, Gokhale Road North, Dadar West, Mumbai 400028",
       status: "APPROVED",
       commissionRateBps: 800,
       approvedAt: new Date(),
@@ -596,113 +595,10 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
     });
   }
 
-  // 6. Upcoming Trips + Materialized Trip Seats
-  const now = new Date();
-  const baseDayUtc = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
-  const istFiveThirtyAmOffsetMs = 0; // 00:00 UTC === 05:30 IST!
-
-  const scheduleTemplates = [
-    // Route 1: Ashtavinayak – Jejuri – Prati Balaji (Every Friday)
-    {
-      routeCode: "MUM-ASHTA-01",
-      reg: "MH12AT1001",
-      daysFromNow: 2,
-      baseFarePaise: 600000, // ₹6,000 AC Bus + Non-AC Room
-    },
-    {
-      routeCode: "MUM-ASHTA-01",
-      reg: "MH12AT2002",
-      daysFromNow: 9,
-      baseFarePaise: 650000, // ₹6,500 AC Bus + AC Room
-    },
-    // Route 2: Shastrokta Ashtavinayak (Every Friday)
-    {
-      routeCode: "MUM-SHASTROKTA-01",
-      reg: "MH12AT1001",
-      daysFromNow: 3,
-      baseFarePaise: 700000, // ₹7,000 AC Bus + Non-AC Room
-    },
-    {
-      routeCode: "MUM-SHASTROKTA-01",
-      reg: "MH12AT2002",
-      daysFromNow: 10,
-      baseFarePaise: 750000, // ₹7,500 AC Bus + AC Room
-    },
-    // Route 3: Ashtavinayak (2 Days — Monthly)
-    {
-      routeCode: "MUM-ASHTA-2D",
-      reg: "MH12AT1001",
-      daysFromNow: 5,
-      baseFarePaise: 470000, // ₹4,700 AC Bus + Non-AC Room
-    },
-    {
-      routeCode: "MUM-ASHTA-2D",
-      reg: "MH12AT2002",
-      daysFromNow: 12,
-      baseFarePaise: 490000, // ₹4,900 AC Bus + AC Room
-    },
-  ];
-
-  let tripsCreated = 0;
-  for (const tpl of scheduleTemplates) {
-    const routeId = routeMap.get(tpl.routeCode);
-    const vehicle = vehicleMap.get(tpl.reg);
-    if (!routeId || !vehicle) continue;
-
-    const existingFutureTrip = await db
-      .select({ id: trips.id })
-      .from(trips)
-      .where(
-        and(
-          eq(trips.routeId, routeId),
-          eq(trips.vehicleId, vehicle.id),
-          gte(trips.departureTime, now),
-        ),
-      )
-      .limit(1);
-
-    if (existingFutureTrip[0]) continue;
-
-    const departureTime = new Date(
-      baseDayUtc.getTime() +
-        tpl.daysFromNow * 24 * 60 * 60 * 1000 +
-        istFiveThirtyAmOffsetMs,
-    );
-    const arrivalTime = new Date(
-      departureTime.getTime() + vehicle.durationOffsetHours * 60 * 60 * 1000,
-    );
-
-    const [createdTrip] = await db
-      .insert(trips)
-      .values({
-        routeId,
-        vehicleId: vehicle.id,
-        departureTime,
-        arrivalTime,
-        baseFarePaise: tpl.baseFarePaise,
-        status: "SCHEDULED",
-      })
-      .returning({ id: trips.id });
-
-    if (!createdTrip) continue;
-
-    await db.insert(tripSeats).values(
-      vehicle.seatLayout.seats.map((cell) => ({
-        tripId: createdTrip.id,
-        seatNumber: cell.seatNumber,
-        deck: cell.deck,
-        seatType: cell.seatType,
-        rowIndex: cell.rowIndex,
-        colIndex: cell.colIndex,
-        isLadiesOnly: cell.isLadiesOnly,
-        seatFarePaise: Math.max(100, tpl.baseFarePaise + cell.fareDeltaPaise),
-        status: "AVAILABLE" as const,
-      })),
-    );
-    tripsCreated += 1;
-  }
+  // 6. Upcoming Friday Trips + Materialized Trip Seats (Next 8 Fridays in advance)
+  const { tripsCreated } = await ensureUpcomingFridayTrips(db, {
+    weeksCount: 8,
+  });
 
   // 7. Pricing Rules (insert only if table empty so admin toggles stay intact)
   const existingRules = await db.select({ id: pricingRules.id }).from(pricingRules).limit(1);

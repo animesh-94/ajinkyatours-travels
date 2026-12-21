@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Printer } from "lucide-react";
+import { CalendarDays, Download, Printer } from "lucide-react";
 import { adminCancelBookingAction } from "@/actions/admin";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { Drawer } from "@/components/shared/drawer";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatInrFromPaise } from "@/lib/money";
-import { formatIstDateTime } from "@/lib/time";
+import { formatIstDate, formatIstDateTime, toIstDateKey } from "@/lib/time";
 
 export interface AdminBookingRow {
   id: string;
@@ -68,6 +68,7 @@ function bookingStatusTone(status: string) {
 export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
   const router = useRouter();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [dateFilter, setDateFilter] = React.useState<string>("ALL");
   const [manifestTripId, setManifestTripId] = React.useState<string>("ALL");
   const [cancelFeeRupees, setCancelFeeRupees] = React.useState("0");
   const [cancelReason, setCancelReason] = React.useState("");
@@ -88,9 +89,36 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
     setFeedback(null);
   }, [selectedId]);
 
+  const dateOptions = React.useMemo(() => {
+    const map = new Map<string, { dateKey: string; label: string; count: number }>();
+    for (const b of bookings) {
+      const dk = toIstDateKey(b.departureTimeIso);
+      const existing = map.get(dk);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(dk, {
+          dateKey: dk,
+          label: formatIstDate(b.departureTimeIso),
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      b.dateKey.localeCompare(a.dateKey),
+    );
+  }, [bookings]);
+
+  const dateFilteredBookings = React.useMemo(() => {
+    if (dateFilter === "ALL") return bookings;
+    return bookings.filter(
+      (b) => toIstDateKey(b.departureTimeIso) === dateFilter,
+    );
+  }, [bookings, dateFilter]);
+
   const tripOptions = React.useMemo(() => {
     const map = new Map<string, { id: string; label: string }>();
-    for (const b of bookings) {
+    for (const b of dateFilteredBookings) {
       if (!map.has(b.tripId)) {
         map.set(b.tripId, {
           id: b.tripId,
@@ -99,15 +127,15 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
       }
     }
     return Array.from(map.values());
-  }, [bookings]);
+  }, [dateFilteredBookings]);
 
   const manifestBookings = React.useMemo(() => {
     const base =
       manifestTripId === "ALL"
-        ? bookings
-        : bookings.filter((b) => b.tripId === manifestTripId);
+        ? dateFilteredBookings
+        : dateFilteredBookings.filter((b) => b.tripId === manifestTripId);
     return base.filter((b) => b.status === "CONFIRMED");
-  }, [bookings, manifestTripId]);
+  }, [dateFilteredBookings, manifestTripId]);
 
   function handleDownloadManifestCsv() {
     const header = [
@@ -281,7 +309,33 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
   return (
     <div className="space-y-6">
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between">
+        <CardContent className="flex flex-col gap-3 p-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="w-full space-y-1 lg:max-w-xs">
+            <label
+              htmlFor="manifest-date-select"
+              className="block text-xs font-semibold text-foreground"
+            >
+              Filter by Departure Date
+            </label>
+            <select
+              id="manifest-date-select"
+              value={dateFilter}
+              onChange={(e) => {
+                setDateFilter(e.target.value);
+                setManifestTripId("ALL");
+              }}
+              className="min-h-[42px] w-full rounded-sm border border-border bg-surface px-3 text-sm text-foreground"
+            >
+              <option value="ALL">
+                All Departure Dates ({bookings.length} bookings)
+              </option>
+              {dateOptions.map((opt) => (
+                <option key={opt.dateKey} value={opt.dateKey}>
+                  {opt.label} ({opt.count} bookings)
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="min-w-0 flex-1 space-y-1">
             <label
               htmlFor="manifest-trip-select"
@@ -306,6 +360,13 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
             </select>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/schedule"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-sm border border-border bg-surface-raised px-3 text-xs font-semibold text-foreground no-underline hover:border-foreground/40"
+            >
+              <CalendarDays className="h-4 w-4 text-[#9A0606]" aria-hidden="true" />
+              <span>Calendar View</span>
+            </Link>
             <Button
               type="button"
               variant="secondary"
@@ -328,7 +389,7 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
       </Card>
 
       <DataTable
-        rows={bookings}
+        rows={dateFilteredBookings}
         columns={columns}
         getRowId={(r) => r.id}
         searchPlaceholder="Search seats, passenger name, phone, route, or broker..."

@@ -10,17 +10,8 @@ export default async function BrokerLedgerPage() {
   const rows = await getBrokerLedger(getDb(), broker.brokerId);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">
-          Commission Ledger
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Append-only record of earned commissions, cancellation reversals, and payouts.
-        </p>
-      </div>
+    <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
       <LedgerTable rows={rows} />
     </div>
   );
 }
-

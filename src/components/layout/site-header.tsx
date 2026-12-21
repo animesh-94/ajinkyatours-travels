@@ -73,7 +73,9 @@ export function SiteHeader() {
 
   if (
     pathname?.startsWith("/admin") ||
-    pathname?.startsWith("/dev/admin-preview")
+    (pathname?.startsWith("/broker") && pathname !== "/broker/register") ||
+    pathname?.startsWith("/dev/admin-preview") ||
+    pathname?.startsWith("/dev/broker-preview")
   ) {
     return null;
   }

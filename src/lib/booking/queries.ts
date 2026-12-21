@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { SeatMapCell, TripCardItem } from "@/components/shared/types";
 import type { Database } from "@/db";
 import {
@@ -64,22 +64,49 @@ export async function searchPublicTrips(
     .where(and(...conditions))
     .orderBy(asc(trips.departureTime));
 
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const tripIds = rows.map((r) => r.trip.id);
+  const routeIds = Array.from(new Set(rows.map((r) => r.route.id)));
+
+  const [availableSeatRows, allRouteStops] = await Promise.all([
+    db
+      .select({
+        tripId: tripSeats.tripId,
+        availableCount: sql<number>`count(*)::int`,
+      })
+      .from(tripSeats)
+      .where(
+        and(
+          inArray(tripSeats.tripId, tripIds),
+          eq(tripSeats.status, "AVAILABLE"),
+        ),
+      )
+      .groupBy(tripSeats.tripId),
+    db
+      .select()
+      .from(routeStops)
+      .where(inArray(routeStops.routeId, routeIds))
+      .orderBy(asc(routeStops.stopOrder)),
+  ]);
+
+  const availableByTrip = new Map(
+    availableSeatRows.map((r) => [r.tripId, r.availableCount]),
+  );
+  const stopsByRoute = new Map<string, typeof allRouteStops>();
+  for (const s of allRouteStops) {
+    const arr = stopsByRoute.get(s.routeId) ?? [];
+    arr.push(s);
+    stopsByRoute.set(s.routeId, arr);
+  }
+
   const results: TripCardItem[] = [];
 
   for (const row of rows) {
-    const [seats, stops] = await Promise.all([
-      db
-        .select({ status: tripSeats.status })
-        .from(tripSeats)
-        .where(eq(tripSeats.tripId, row.trip.id)),
-      db
-        .select()
-        .from(routeStops)
-        .where(eq(routeStops.routeId, row.route.id))
-        .orderBy(asc(routeStops.stopOrder)),
-    ]);
-
-    const availableCount = seats.filter((s) => s.status === "AVAILABLE").length;
+    const stops = stopsByRoute.get(row.route.id) ?? [];
+    const availableCount = availableByTrip.get(row.trip.id) ?? 0;
     const fare = calculateTripFare({
       baseFarePaise: row.trip.baseFarePaise,
       routeId: row.route.id,
@@ -136,6 +163,7 @@ export interface RouteStopOption {
 
 export interface TripDetailData {
   tripId: string;
+  routeCode?: string;
   routeNameEn: string;
   routeNameMr: string;
   departureTimeIso: string;
@@ -235,6 +263,7 @@ export async function getTripDetailWithSeats(
 
   return {
     tripId: row.trip.id,
+    routeCode: row.route.code,
     routeNameEn: row.route.nameEn,
     routeNameMr: row.route.nameMr,
     departureTimeIso: row.trip.departureTime.toISOString(),

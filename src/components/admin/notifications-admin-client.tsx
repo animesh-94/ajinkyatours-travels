@@ -279,7 +279,7 @@ export function NotificationsAdminClient({
                   rows={3}
                   value={announcement}
                   onChange={(e) => setAnnouncement(e.target.value)}
-                  placeholder="e.g. Maghi Ganeshotsav extra buses open from Dadar & Swargate."
+                  placeholder="e.g. Maghi Ganeshotsav extra buses open from Borivali, Dadar & Thane."
                   className="w-full rounded-sm border border-border bg-surface p-2.5 text-sm text-foreground"
                 />
               </div>

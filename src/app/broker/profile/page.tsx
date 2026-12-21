@@ -20,21 +20,13 @@ export default async function BrokerProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Agency Profile</h1>
-        <p className="text-sm text-muted-foreground">
-          Verified partner identity, 5-character broker code, Razorpay Route
-          linked account, and submitted KYC records.
-        </p>
-      </div>
-
-      <div className="rounded-md border border-border bg-surface p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-accent-gold/50 pb-4">
+      <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
               5-Char Broker Code
             </p>
-            <p className="font-mono text-2xl font-bold tabular-nums text-foreground">
+            <p className="font-mono text-2xl font-extrabold tabular-nums text-[#9A0606]">
               {profile.broker.referralCode}
             </p>
           </div>
@@ -108,8 +100,8 @@ export default async function BrokerProfilePage() {
         </dl>
       </div>
 
-      <div className="rounded-md border border-border bg-surface p-5 space-y-3">
-        <h2 className="text-lg font-bold text-foreground">KYC Documents</h2>
+      <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs space-y-3">
+        <h3 className="text-base font-bold text-zinc-950">KYC Documents</h3>
         <ul className="divide-y divide-border">
           {profile.kycDocuments.map((doc) => (
             <li

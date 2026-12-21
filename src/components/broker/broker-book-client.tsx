@@ -3,20 +3,30 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bus,
+  CheckCircle2,
+  MapPin,
+  Users,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 import {
   brokerConfirmPaymentAction,
   brokerGetTripSeatsAction,
   brokerHoldSeatsAction,
   brokerInitiateCheckoutAction,
-  brokerSearchTripsAction,
 } from "@/actions/broker";
 import {
   PaymentConfirmationOverlay,
   type PaymentOverlayPhase,
 } from "@/components/booking/payment-confirmed-overlay";
+import {
+  DepartureCalendar,
+  type CalendarDateSlot,
+} from "@/components/shared/departure-calendar";
 import { Drawer } from "@/components/shared/drawer";
-import { SearchBar, type SearchQueryValues } from "@/components/shared/search-bar";
 import { SeatMap } from "@/components/shared/seat-map";
 import type { TripCardItem } from "@/components/shared/types";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +37,8 @@ import { Input } from "@/components/ui/input";
 import { SITE_CONFIG } from "@/config/site";
 import type { TripDetailData } from "@/lib/booking/queries";
 import { formatInrFromPaise } from "@/lib/money";
-import { formatIstDateTime } from "@/lib/time";
+import { formatIstDate, formatIstDateTime, toIstDateKey } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import {
   checkoutFormSchema,
   type CheckoutFormInput,
@@ -99,6 +110,13 @@ interface HeldBrokerSummary {
   seats: { id: string; seatNumber: string; isLadiesOnly: boolean }[];
 }
 
+const ROUTE_TABS = [
+  { id: "ALL", label: "All Routes" },
+  { id: "MUM-ASHTA-01", label: "Ashtavinayak–Jejuri–Balaji (3D)" },
+  { id: "MUM-SHASTROKTA-01", label: "Shastrokta Ashtavinayak (3D)" },
+  { id: "MUM-ASHTA-2D", label: "Ashtavinayak (2 Days)" },
+] as const;
+
 export function BrokerBookClient({
   initialTrips,
   effectiveRateBps: _effectiveRateBps,
@@ -108,28 +126,72 @@ export function BrokerBookClient({
   effectiveRateBps: number;
   razorpayAccountId: string | null;
 }) {
+  void _effectiveRateBps;
   const router = useRouter();
-  const [trips, setTrips] = React.useState<TripCardItem[]>(initialTrips);
-  const [routeFilter, setRouteFilter] = React.useState<
-    "ALL" | "MUM-ASHTA-01" | "MUM-SHASTROKTA-01" | "MUM-ASHTA-2D"
-  >("ALL");
-  const [activeTrip, setActiveTrip] = React.useState<TripDetailData | null>(null);
-  const [selectedSeatIds, setSelectedSeatIds] = React.useState<string[]>([]);
-  const [boardingStopId, setBoardingStopId] = React.useState("");
-  const [droppingStopId, setDroppingStopId] = React.useState("");
-  const [heldSummary, setHeldSummary] = React.useState<HeldBrokerSummary | null>(
+  const [trips] = React.useState<TripCardItem[]>(initialTrips);
+  const [routeFilter, setRouteFilter] = React.useState<string>("ALL");
+  const [activeTrip, setActiveTrip] = React.useState<TripDetailData | null>(
     null,
   );
+  const [boardingStopId, setBoardingStopId] = React.useState("");
+  const [droppingStopId, setDroppingStopId] = React.useState("");
+  const [selectedSeatIds, setSelectedSeatIds] = React.useState<string[]>([]);
+  const [heldSummary, setHeldSummary] =
+    React.useState<HeldBrokerSummary | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [pendingValues, setPendingValues] =
     React.useState<CheckoutFormInput | null>(null);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [isPending, startTransition] = React.useTransition();
   const [checkoutBusy, setCheckoutBusy] = React.useState(false);
   const [paymentOverlayPhase, setPaymentOverlayPhase] =
     React.useState<PaymentOverlayPhase | null>(null);
-  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
-  const [isPending, startTransition] = React.useTransition();
+  const idempotencyKeyRef = React.useRef<string>(crypto.randomUUID());
 
-  const idempotencyKeyRef = React.useRef(crypto.randomUUID());
+  const routeFilteredTrips = React.useMemo(
+    () =>
+      trips.filter((t) => routeFilter === "ALL" || t.routeCode === routeFilter),
+    [trips, routeFilter],
+  );
+
+  const calendarSlots = React.useMemo<CalendarDateSlot[]>(() => {
+    const byDate = new Map<string, { avail: number; count: number }>();
+    for (const t of routeFilteredTrips) {
+      const dk = toIstDateKey(t.departureTimeIso);
+      const prev = byDate.get(dk) ?? { avail: 0, count: 0 };
+      prev.avail += t.seatsAvailable;
+      prev.count += 1;
+      byDate.set(dk, prev);
+    }
+    return Array.from(byDate.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([dateKey, agg]) => ({
+        dateKey,
+        badge: agg.avail > 0 ? `${agg.avail} left` : "Full",
+        isSoldOut: agg.avail <= 0,
+      }));
+  }, [routeFilteredTrips]);
+
+  const [selectedDateKey, setSelectedDateKey] = React.useState<string | null>(
+    () => calendarSlots[0]?.dateKey ?? null,
+  );
+
+  React.useEffect(() => {
+    if (
+      calendarSlots.length > 0 &&
+      (!selectedDateKey ||
+        !calendarSlots.some((c) => c.dateKey === selectedDateKey))
+    ) {
+      setSelectedDateKey(calendarSlots[0]!.dateKey);
+    }
+  }, [calendarSlots, selectedDateKey]);
+
+  const tripsForSelectedDate = React.useMemo(() => {
+    if (!selectedDateKey) return routeFilteredTrips;
+    return routeFilteredTrips.filter(
+      (t) => toIstDateKey(t.departureTimeIso) === selectedDateKey,
+    );
+  }, [routeFilteredTrips, selectedDateKey]);
 
   const form = useForm<CheckoutFormInput>({
     resolver: zodResolver(checkoutFormSchema),
@@ -144,20 +206,6 @@ export function BrokerBookClient({
       passengers: [],
     },
   });
-
-  function handleSearch(values: SearchQueryValues) {
-    setErrorMsg(null);
-    setActiveTrip(null);
-    setHeldSummary(null);
-    startTransition(async () => {
-      const res = await brokerSearchTripsAction(values);
-      if (!res.ok) {
-        setErrorMsg(res.message);
-        return;
-      }
-      setTrips(res.trips);
-    });
-  }
 
   function openTripSeats(tripId: string) {
     setErrorMsg(null);
@@ -328,214 +376,289 @@ export function BrokerBookClient({
     }
   }
 
+  const currentStep = !activeTrip ? 1 : !heldSummary ? 2 : 3;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PaymentConfirmationOverlay
         phase={paymentOverlayPhase}
         amountPaise={heldSummary?.quotedTotalPaise ?? 0}
         seatNumbers={heldSummary?.seats.map((s) => s.seatNumber) ?? []}
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">
-            Book for Customer
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Fixed broker commission:{" "}
-            <span className="font-semibold tabular-nums text-foreground">
-              {formatInrFromPaise(
-                SITE_CONFIG.bookingRules.fixedBrokerCommissionPaise,
-              )}
-            </span>{" "}
-            per booking · 5% instant discount applied on every transaction.
-          </p>
-        </div>
+
+      {/* Stepper Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
+        <ol className="flex flex-wrap items-center gap-2 text-xs font-bold sm:gap-3 sm:text-sm">
+          {[
+            { num: 1, label: "1. Friday Date & Bus" },
+            { num: 2, label: "2. Select Seats" },
+            { num: 3, label: "3. Passenger & Pay" },
+          ].map((s) => {
+            const done = currentStep > s.num;
+            const active = currentStep === s.num;
+            return (
+              <li
+                key={s.num}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1",
+                  active
+                    ? "bg-[#9A0606] text-white"
+                    : done
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-zinc-100 text-zinc-500",
+                )}
+              >
+                {done ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : null}
+                <span>{s.label}</span>
+              </li>
+            );
+          })}
+        </ol>
+
         {activeTrip ? (
-          <Button
-            variant="secondary"
+          <button
+            type="button"
             onClick={() => {
-              setActiveTrip(null);
-              setHeldSummary(null);
+              if (heldSummary) {
+                setHeldSummary(null);
+              } else {
+                setActiveTrip(null);
+              }
             }}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-bold text-zinc-800 transition-colors hover:border-zinc-500 hover:bg-zinc-50"
           >
-            Back to departures
-          </Button>
-        ) : null}
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{heldSummary ? "Back to Seats" : "Change Date / Bus"}</span>
+          </button>
+        ) : (
+          <span className="text-xs font-semibold text-emerald-700">
+            5% Instant Discount + ₹500 Partner Commission
+          </span>
+        )}
       </div>
 
       {errorMsg ? (
         <ErrorState title="Booking Action Error" description={errorMsg} />
       ) : null}
 
+      {/* STEP 1: Friday Departure Calendar + Departing Buses */}
       {!activeTrip ? (
-        <>
-          <SearchBar
-            initialValues={{
-              city: "MUMBAI",
-              date: "",
-              vehicleType: "ALL",
-              acType: "ALL",
-            }}
-            onSearch={handleSearch}
-          />
-
+        <div className="space-y-4">
+          {/* Route Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: "ALL", label: "All Mumbai Routes" },
-                {
-                  id: "MUM-ASHTA-01",
-                  label: "Ashtavinayak – Jejuri – Balaji (3D)",
-                },
-                {
-                  id: "MUM-SHASTROKTA-01",
-                  label: "Shastrokta Ashtavinayak (3D)",
-                },
-                {
-                  id: "MUM-ASHTA-2D",
-                  label: "Ashtavinayak (2 Days)",
-                },
-              ] as const
-            ).map((tab) => (
-              <Button
-                key={tab.id}
-                type="button"
-                size="sm"
-                variant={routeFilter === tab.id ? "primary" : "secondary"}
-                onClick={() => setRouteFilter(tab.id)}
-              >
-                {tab.label}
-              </Button>
-            ))}
+            {ROUTE_TABS.map((tab) => {
+              const active = routeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setRouteFilter(tab.id)}
+                  className={cn(
+                    "cursor-pointer rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm",
+                    active
+                      ? "border-[#9A0606] bg-[#9A0606] text-white shadow-xs"
+                      : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-950",
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          {trips.filter(
-            (t) => routeFilter === "ALL" || t.routeCode === routeFilter,
-          ).length === 0 ? (
+          {routeFilteredTrips.length === 0 ? (
             <EmptyState
-              title="No scheduled departures found"
-              description="Switch route filter or adjust date/vehicle filters to load available Mumbai departures."
+              title="No upcoming departures found"
+              description="Switch route filter or ask Ajinkya operations desk to publish upcoming Friday departures."
             />
           ) : (
-            <div className="space-y-3">
-              {trips
-                .filter(
-                  (t) => routeFilter === "ALL" || t.routeCode === routeFilter,
-                )
-                .map((trip) => (
-                  <div
-                    key={trip.id}
-                    className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-4 sm:flex-row sm:items-center"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {trip.routeCode ? (
-                          <Badge
-                            tone={
-                              trip.routeCode === "MUM-SHASTROKTA-01"
-                                ? "amber"
-                                : "emerald"
-                            }
-                          >
-                            {trip.routeCode}
-                          </Badge>
-                        ) : null}
-                        <p className="font-serif text-xl font-semibold text-foreground">
-                          {trip.routeNameEn}
-                        </p>
-                      </div>
-                      <p className="text-sm tabular-nums text-text-secondary">
-                        {formatIstDateTime(trip.departureTimeIso)} ·{" "}
-                        {trip.vehicleName}
-                      </p>
-                      <p className="text-xs tabular-nums text-muted-foreground">
-                        {trip.seatsAvailable} of {trip.totalSeats} seats open ·
-                        Official 49-seat 2x2 matrix
-                      </p>
-                    </div>
+            <div className="grid gap-5 xl:grid-cols-12">
+              <div className="xl:col-span-5">
+                <DepartureCalendar
+                  dates={calendarSlots}
+                  selectedDateKey={selectedDateKey}
+                  onSelectDate={setSelectedDateKey}
+                  title="Select Friday Travel Date"
+                  subtitle="Pick any upcoming Friday to view available coaches & seats."
+                />
+              </div>
 
-                    <div className="flex items-center justify-between gap-4 sm:justify-end">
-                      <div className="text-right tabular-nums">
-                        <p className="text-lg font-bold text-foreground">
-                          {formatInrFromPaise(trip.finalPriceInclusivePaise)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          5% Off + GST · ₹500 Route Split
-                        </p>
-                      </div>
-                      <Button
-                        disabled={trip.seatsAvailable === 0 || isPending}
-                        onClick={() => openTripSeats(trip.id)}
-                      >
-                        Select seats
-                      </Button>
-                    </div>
+              <div className="space-y-3 xl:col-span-7">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      Coaches Departing On
+                    </p>
+                    <h2 className="text-lg font-bold text-zinc-950">
+                      {selectedDateKey
+                        ? formatIstDate(`${selectedDateKey}T05:30:00.000+05:30`)
+                        : "All Upcoming Fridays"}
+                    </h2>
                   </div>
-                ))}
+                  <span className="rounded-full bg-zinc-200/80 px-2.5 py-1 text-xs font-bold text-zinc-800 tabular-nums">
+                    {tripsForSelectedDate.length} coach
+                    {tripsForSelectedDate.length === 1 ? "" : "es"}
+                  </span>
+                </div>
+
+                {tripsForSelectedDate.length === 0 ? (
+                  <EmptyState
+                    title="No coach on this date"
+                    description="Select a highlighted Friday on the calendar to see available coaches."
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {tripsForSelectedDate.map((trip) => (
+                      <div
+                        key={trip.id}
+                        className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-xs transition-colors hover:border-[#9A0606]/40 sm:flex-row sm:items-center"
+                      >
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {trip.routeCode ? (
+                              <Badge
+                                tone={
+                                  trip.routeCode === "MUM-SHASTROKTA-01"
+                                    ? "amber"
+                                    : "emerald"
+                                }
+                              >
+                                {trip.routeCode}
+                              </Badge>
+                            ) : null}
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 tabular-nums">
+                              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                              {trip.seatsAvailable}/{trip.totalSeats} seats open
+                            </span>
+                          </div>
+                          <p className="text-base font-bold text-zinc-950">
+                            {trip.routeNameEn}
+                          </p>
+                          <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-600">
+                            <Bus className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+                            <span>
+                              {trip.vehicleName} ·{" "}
+                              {formatIstDateTime(trip.departureTimeIso)}
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4 border-t border-zinc-100 pt-3 sm:border-t-0 sm:pt-0 sm:justify-end">
+                          <div className="text-left tabular-nums sm:text-right">
+                            <p className="text-lg font-extrabold text-zinc-950">
+                              {formatInrFromPaise(trip.finalPriceInclusivePaise)}
+                            </p>
+                            <p className="text-[11px] font-semibold text-emerald-700">
+                              +₹500 Partner Split
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={trip.seatsAvailable === 0 || isPending}
+                            onClick={() => openTripSeats(trip.id)}
+                            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#9A0606] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#7D0505] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                          >
+                            <span>Select Seats</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
-        </>
+        </div>
       ) : !heldSummary ? (
+        /* STEP 2: Boarding/Dropping + Live 49-Seat Bus Map */
         <div className="space-y-5">
-          <div className="grid gap-4 rounded-md border border-border bg-surface p-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                Boarding Stop
-              </label>
-              <select
-                value={boardingStopId}
-                onChange={(e) => setBoardingStopId(e.target.value)}
-                className="min-h-[44px] w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-foreground"
-              >
-                {activeTrip.boardingStops.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.labelEn}
-                  </option>
-                ))}
-              </select>
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
+              <div>
+                <p className="text-base font-bold text-zinc-950">
+                  {activeTrip.routeNameEn}
+                </p>
+                <p className="text-xs font-semibold text-zinc-600 tabular-nums">
+                  {formatIstDateTime(activeTrip.departureTimeIso)} ·{" "}
+                  {activeTrip.vehicleName}
+                </p>
+              </div>
+              <Badge tone="emerald">49-Seat Official Matrix</Badge>
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                Dropping Stop
-              </label>
-              <select
-                value={droppingStopId}
-                onChange={(e) => setDroppingStopId(e.target.value)}
-                className="min-h-[44px] w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-foreground"
-              >
-                {activeTrip.droppingStops.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.labelEn}
-                  </option>
-                ))}
-              </select>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-700">
+                  <MapPin className="h-3.5 w-3.5 text-[#9A0606]" aria-hidden="true" />
+                  <span>Mumbai Boarding Point</span>
+                </label>
+                <select
+                  value={boardingStopId}
+                  onChange={(e) => setBoardingStopId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-950"
+                >
+                  {activeTrip.boardingStops.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-700">
+                  <MapPin className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
+                  <span>Return Dropping Point</span>
+                </label>
+                <select
+                  value={droppingStopId}
+                  onChange={(e) => setDroppingStopId(e.target.value)}
+                  className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-950"
+                >
+                  {activeTrip.droppingStops.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
-          <SeatMap
-            seats={activeTrip.seats}
-            rows={activeTrip.rows}
-            cols={activeTrip.cols}
-            aisleAfterCol={activeTrip.aisleAfterCol}
-            hasUpperDeck={activeTrip.hasUpperDeck}
-            bookingMode={activeTrip.bookingMode}
-            fullVehiclePricePaise={activeTrip.fullVehiclePricePaise}
-            selectedSeatIds={selectedSeatIds}
-            onSelectionChange={setSelectedSeatIds}
-            onHoldConfirm={handleHoldSeats}
-            isSubmitting={isPending}
-          />
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
+            <SeatMap
+              seats={activeTrip.seats}
+              rows={activeTrip.rows}
+              cols={activeTrip.cols}
+              aisleAfterCol={activeTrip.aisleAfterCol}
+              hasUpperDeck={activeTrip.hasUpperDeck}
+              bookingMode={activeTrip.bookingMode}
+              fullVehiclePricePaise={activeTrip.fullVehiclePricePaise}
+              selectedSeatIds={selectedSeatIds}
+              onSelectionChange={setSelectedSeatIds}
+              onHoldConfirm={handleHoldSeats}
+              isSubmitting={isPending}
+            />
+          </div>
         </div>
       ) : (
+        /* STEP 3: Customer Contact + Passenger Details */
         <form
           onSubmit={form.handleSubmit(handleReviewCommission)}
           className="space-y-5"
         >
-          <div className="rounded-md border border-border bg-surface p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-accent-gold/50 pb-3">
-              <h2 className="text-lg font-bold text-foreground">
-                Customer Contact Details
-              </h2>
+          <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
+              <div>
+                <h2 className="text-base font-bold text-zinc-950">
+                  Customer Contact Details
+                </h2>
+                <p className="text-xs text-zinc-500">
+                  Digital e-ticket &amp; boarding SMS/email will be sent here.
+                </p>
+              </div>
               <Badge tone="amber">
                 Held Seats:{" "}
                 {heldSummary.seats.map((s) => s.seatNumber).join(", ")}
@@ -544,14 +667,14 @@ export function BrokerBookClient({
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                <label className="mb-1 block text-xs font-bold text-zinc-700">
                   Customer Name
                 </label>
                 <Input {...form.register("customerName")} />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                  Mobile Number
+                <label className="mb-1 block text-xs font-bold text-zinc-700">
+                  10-Digit Mobile
                 </label>
                 <Input
                   {...form.register("customerPhone")}
@@ -559,8 +682,8 @@ export function BrokerBookClient({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-semibold text-text-secondary">
-                  Email
+                <label className="mb-1 block text-xs font-bold text-zinc-700">
+                  Email Address
                 </label>
                 <Input type="email" {...form.register("customerEmail")} />
               </div>
@@ -570,10 +693,10 @@ export function BrokerBookClient({
           {heldSummary.seats.map((seat, idx) => (
             <div
               key={seat.id}
-              className="rounded-md border border-border bg-surface p-5 space-y-3"
+              className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs space-y-3"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-bold tabular-nums text-foreground">
+                <h3 className="text-sm font-bold tabular-nums text-zinc-950">
                   Passenger — Seat {seat.seatNumber}
                 </h3>
                 {seat.isLadiesOnly ? (
@@ -583,7 +706,7 @@ export function BrokerBookClient({
 
               <div className="grid gap-3 sm:grid-cols-6">
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                  <label className="mb-1 block text-xs font-bold text-zinc-700">
                     Full Name
                   </label>
                   <Input
@@ -591,7 +714,7 @@ export function BrokerBookClient({
                   />
                 </div>
                 <div className="sm:col-span-1">
-                  <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                  <label className="mb-1 block text-xs font-bold text-zinc-700">
                     Age
                   </label>
                   <Input
@@ -603,12 +726,12 @@ export function BrokerBookClient({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-sm font-semibold text-text-secondary">
+                  <label className="mb-1 block text-xs font-bold text-zinc-700">
                     Gender
                   </label>
                   <select
                     {...form.register(`passengers.${idx}.passengerGender`)}
-                    className="min-h-[44px] w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-foreground"
+                    className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950"
                   >
                     {!seat.isLadiesOnly ? <option value="MALE">Male</option> : null}
                     <option value="FEMALE">Female</option>
@@ -619,14 +742,20 @@ export function BrokerBookClient({
             </div>
           ))}
 
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <Button
+              type="button"
               variant="secondary"
               onClick={() => setHeldSummary(null)}
             >
               Change seats
             </Button>
-            <Button type="submit">Review commission & confirm</Button>
+            <Button
+              type="submit"
+              className="bg-[#9A0606] text-white hover:bg-[#7D0505]"
+            >
+              Review Commission &amp; Pay →
+            </Button>
           </div>
         </form>
       )}
@@ -644,36 +773,37 @@ export function BrokerBookClient({
             <Button
               onClick={handleConfirmAndPay}
               disabled={checkoutBusy}
-              className="tabular-nums"
+              className="bg-[#9A0606] tabular-nums text-white hover:bg-[#7D0505]"
             >
               {checkoutBusy
                 ? "Opening Razorpay..."
-                : `Pay via Razorpay ${heldSummary
-                  ? formatInrFromPaise(heldSummary.quotedTotalPaise)
-                  : ""
-                }`}
+                : `Pay via Razorpay ${
+                    heldSummary
+                      ? formatInrFromPaise(heldSummary.quotedTotalPaise)
+                      : ""
+                  }`}
             </Button>
           </div>
         }
       >
         {heldSummary ? (
-          <div className="space-y-4 text-base">
-            <div className="space-y-2 rounded-sm border border-border bg-surface-raised p-4">
+          <div className="space-y-4 text-sm">
+            <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4">
               <div className="flex justify-between">
-                <span className="text-text-secondary">
+                <span className="text-zinc-600">
                   Discounted Subtotal (5% Off)
                 </span>
-                <span className="font-semibold tabular-nums text-foreground">
+                <span className="font-semibold tabular-nums text-zinc-950">
                   {formatInrFromPaise(heldSummary.quotedSubtotalPaise)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">GST (5%)</span>
-                <span className="font-semibold tabular-nums text-foreground">
+                <span className="text-zinc-600">GST (5%)</span>
+                <span className="font-semibold tabular-nums text-zinc-950">
                   {formatInrFromPaise(heldSummary.quotedGstPaise)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-border pt-2 font-bold text-foreground">
+              <div className="flex justify-between border-t border-zinc-200 pt-2 font-bold text-zinc-950">
                 <span>Customer Payable</span>
                 <span className="tabular-nums">
                   {formatInrFromPaise(heldSummary.quotedTotalPaise)}
@@ -681,43 +811,28 @@ export function BrokerBookClient({
               </div>
             </div>
 
-            <div className="space-y-2 rounded-sm border border-accent-gold/60 bg-surface p-4">
+            <div className="space-y-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-4">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Commission Structure</span>
-                <span className="font-semibold tabular-nums text-foreground">
-                  Fixed ₹500 / Booking
+                <span className="text-zinc-700">Partner Commission</span>
+                <span className="font-bold tabular-nums text-emerald-800">
+                  {formatInrFromPaise(heldSummary.commissionPaise)} Fixed
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">
-                  Instant Route Split (No Hold)
-                </span>
-                <span className="font-bold tabular-nums text-success">
-                  {formatInrFromPaise(heldSummary.commissionPaise)}
-                </span>
-              </div>
-              <div className="flex justify-between border-t border-border pt-2 text-xs">
-                <span className="text-muted-foreground">
-                  Razorpay Linked Account
-                </span>
-                <span className="font-mono font-semibold text-foreground">
+                <span className="text-zinc-700">Razorpay Route Account</span>
+                <span className="font-mono text-xs font-semibold text-zinc-900">
                   {razorpayAccountId ?? "Pending Admin Link"}
                 </span>
               </div>
+              <p className="pt-1 text-xs text-zinc-600">
+                {razorpayAccountId
+                  ? "₹500 transfers automatically to your linked bank account on payment capture."
+                  : "Commission will be recorded in your Settlement Ledger until Admin links your Route account."}
+              </p>
             </div>
-
-            {!razorpayAccountId ? (
-              <div className="rounded-sm border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-                Your Razorpay Route Linked Account ID (<code>acc_...</code>) is
-                not linked yet. You can still book right now — your ₹500
-                commission will be logged in your Settlement Ledger until Admin
-                links your Route account.
-              </div>
-            ) : null}
           </div>
         ) : null}
       </Drawer>
     </div>
   );
 }
-
