@@ -42,7 +42,7 @@ function buildDemoTrips(): TripCardItem[] {
         amenities: ["2x2 Push-Back AC Coach", "49-Seat Official Matrix"],
         totalSeats: 49,
         seatsAvailable: idx === 0 ? 34 : 49,
-        finalPriceInclusivePaise: 650000,
+        finalPriceInclusivePaise: 600000,
       },
       {
         id: `demo-ashta-ac-${idx}`,
@@ -84,7 +84,7 @@ function buildDemoTrips(): TripCardItem[] {
         amenities: ["2x2 Push-Back AC Coach", "Shastrokta Sequence"],
         totalSeats: 49,
         seatsAvailable: idx === 0 ? 44 : 49,
-        finalPriceInclusivePaise: 650000,
+        finalPriceInclusivePaise: 700000,
       },
     );
   });

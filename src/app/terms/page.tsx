@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Terms & Conditions — ${SITE_CONFIG.brandName}`,
   description:
-    "Booking terms, reporting schedules, flat ₹6,500 per-person tariffs, and cancellation/refund policy for Ajinkya Tours & Travels.",
+    "Booking terms, reporting schedules, published tour tariffs, and cancellation/refund policy for Ajinkya Tours & Travels.",
   alternates: {
     canonical: "/terms",
   },
@@ -23,7 +23,7 @@ const SECTIONS = [
   {
     title: "2. Fares, Broker Coupons & Billing",
     points: [
-      "Flat ₹6,500 per-person tariff across all 3 official Ashtavinayak routes covers 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and meals as listed on each package page.",
+      "Published per-person tariffs cover 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and breakfast, lunch & dinner as listed on each package page.",
       `Verified travel agent / broker coupon codes entered at checkout receive a ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% partner discount on the booking total.`,
       `All confirmed online bookings receive an official digital e-ticket and payment receipt issued under ${SITE_CONFIG.legalEntityName}.`,
     ],

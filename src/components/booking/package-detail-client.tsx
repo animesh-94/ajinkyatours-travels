@@ -149,8 +149,8 @@ export function PackageDetailClient({
               </span>
               <span className="text-xs font-bold text-zinc-700 sm:text-base">
                 {isMr
-                  ? "संपूर्ण यात्रेसाठी एकसमान दर · ₹६,५०० प्रति व्यक्ती"
-                  : "Flat ₹6,500 Per Person · All Inclusive Tariff"}
+                  ? "अधिकृत यात्रा दर · सर्वसमावेशक"
+                  : "Official Tour Tariff · Transparent Pricing"}
               </span>
             </div>
 

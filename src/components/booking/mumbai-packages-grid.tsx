@@ -64,8 +64,7 @@ export function MumbaiPackagesGrid({
           <p className="mt-3.5 text-sm font-bold text-zinc-950 sm:text-base">
             {isMr ? (
               <>
-                दर शुक्रवारी व दरमहा नियोजित प्रस्थान · सर्व मार्गांवर{" "}
-                <span className="text-[#9A0606]">₹६,५०० प्रति व्यक्ती</span> —{" "}
+                दर शुक्रवारी व दरमहा नियोजित प्रस्थान · पारदर्शक अधिकृत दर —{" "}
                 <Link
                   href="/packages/ashtavinayak-jejuri-pratibalaji"
                   className="text-[#9A0606] underline decoration-[#9A0606]/60 underline-offset-4 hover:text-[#7D0505]"
@@ -77,7 +76,7 @@ export function MumbaiPackagesGrid({
               <>
                 Every Friday &amp; Monthly Departures from Mumbai ·{" "}
                 <span className="text-[#9A0606]">
-                  Flat ₹6,500 Per Person
+                  Official All-Inclusive Tariffs
                 </span>{" "}
                 Across All 3 Routes —{" "}
                 <Link

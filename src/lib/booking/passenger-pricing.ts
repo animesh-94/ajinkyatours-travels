@@ -58,9 +58,7 @@ export function resolvePassengerTariff(
     childWithSeatBasePaise:
       typeof tier?.child3To8Paise === "number" ? tier.child3To8Paise : null,
     childWithSeatLabel:
-      pkg.routeCode === "MUM-SHASTROKTA-01"
-        ? "Child (3–8 yrs · with seat, no bed)"
-        : "Child (3–8 yrs · with bus seat)",
+      tier?.childColumnHint ?? "Child (3–8 yrs · with seat, without bed)",
     childWithoutSeatBasePaise: childNoSeatPolicy?.amountPaise ?? null,
     childWithoutSeatLabel:
       childNoSeatPolicy?.label ?? "Child (3–5 yrs · without seat & bed)",

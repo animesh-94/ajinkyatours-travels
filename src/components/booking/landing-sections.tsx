@@ -21,9 +21,9 @@ const STATS_EN = [
     note: "Jejuri–Balaji (3D), Shastrokta (3D) & 2-Day",
   },
   {
-    value: "₹6,500",
-    label: "Flat Per Person",
-    note: "All 3 routes · transparent fares",
+    value: "24 Stops",
+    label: "Mumbai Pickup Points",
+    note: "Borivali to Dadar · Dadar to Thane & Kalamboli",
   },
   {
     value: "49 Seats",
@@ -44,9 +44,9 @@ const STATS_MR = [
     note: "जेजुरी–बालाजी (३ दि.), शास्त्रोक्त (३ दि.) व २ दिवस",
   },
   {
-    value: "₹६,५००",
-    label: "प्रति व्यक्ती दर",
-    note: "सर्व ३ मार्गांवर एकसमान पारदर्शक दर",
+    value: "२४ थांबे",
+    label: "मुंबई पिकअप ठिकाणे",
+    note: "बोरिवली ते दादर · दादर ते ठाणे व कळंबोली",
   },
   {
     value: "४९ आसने",
@@ -161,8 +161,8 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
               </h2>
               <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
                 {locale === "mr"
-                  ? "मुंबईतून सुटणाऱ्या लक्झरी बस पॅकेजेस तपासा आणि ₹६,५०० प्रति व्यक्ती दरात जागा बुक करा."
-                  : "Compare our Mumbai 2×2 AC luxury coach packages and reserve your exact seats at a flat ₹6,500 per person."}
+                  ? "मुंबईतून सुटणाऱ्या २×२ एसी लक्झरी बस पॅकेजेस तपासा आणि तुमची आवडती सीट आरक्षित करा."
+                  : "Compare our Mumbai 2×2 AC luxury coach packages and reserve your exact seats directly online."}
               </p>
             </div>
 

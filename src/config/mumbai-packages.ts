@@ -77,7 +77,7 @@ export const MUMBAI_PICKUP_BAYS = OFFICIAL_MUMBAI_PICKUP_POINTS.map((p) => ({
 const COMMON_TERMS = [
   "Reporting time is 15 minutes prior to your selected pickup point timing (Borivali 4:45 AM through Kalamboli 8:00 AM).",
   "Carry a valid government photo ID (Aadhaar / PAN / Voter ID) for hotel check-in.",
-  "Flat ₹6,500 per person tariff applies across all routes and seated passenger types. Travel agent / broker coupon codes can be entered at checkout for partner discount.",
+  "Official brochure tariffs apply across all routes with zero hidden charges. Travel agent / broker coupon codes can be entered at checkout for partner discount.",
   "Bus seating follows Ajinkya Tours' official 49-seat 2x2 push-back AC luxury coach matrix (Seats A–N & 1–35).",
   "Seat numbers selected on the coach map are held exclusively for 7 minutes during checkout.",
   "Cancellations requested at least 24 hours before scheduled departure are eligible for a refund processed via Razorpay within 5–7 business days. Cancellations within 24 hours or no-shows are non-refundable.",
@@ -107,17 +107,18 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     imageSrc: "/images/yatra/slide-2-coach.jpg",
     imageAlt:
       "Ashtavinayak – Jejuri – Prati Balaji 3-Day 2x2 Luxury AC Bus Yatra from Mumbai",
-    startingPricePaise: 650000,
+    startingPricePaise: 600000,
     tiers: [
       {
         id: "ac-bus-non-ac-room",
         name: "AC Bus + Non-AC Room",
         roomTypeLabel: "AC Bus · Non-AC Room",
-        perAdultPaise: 650000,
-        thirdPersonPaise: 650000,
-        child3To8Paise: 650000,
-        childColumnHint: "Child between 3 to 8 yrs. (With Bus Seat)",
-        staySummary: "2x2 AC Luxury Bus & Non-AC Hotel Room (Pune 2 Nights)",
+        perAdultPaise: 600000,
+        thirdPersonPaise: 580000,
+        child3To8Paise: 570000,
+        childColumnHint: "3 to 8 years child without bed",
+        staySummary:
+          "2x2 Push-Back Seat AC Luxury Bus & Non-AC Hotel Room (Pune 2 Nights)",
         previewTripId: "preview-mumbai-ashta-nonac",
         preferredVehicleType: "LUXURY_BUS",
       },
@@ -126,21 +127,22 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         name: "AC Bus + AC Room",
         roomTypeLabel: "AC Bus · AC Room",
         perAdultPaise: 650000,
-        thirdPersonPaise: 650000,
-        child3To8Paise: 650000,
-        childColumnHint: "Child between 3 to 8 yrs. (With Bus Seat)",
-        staySummary: "2x2 AC Luxury Bus & AC Hotel Room (Pune 2 Nights)",
+        thirdPersonPaise: 630000,
+        child3To8Paise: 620000,
+        childColumnHint: "3 to 8 years child without bed",
+        staySummary:
+          "2x2 Push-Back Seat AC Luxury Bus & AC Hotel Room (Pune 2 Nights)",
         previewTripId: "preview-mumbai-ashta-ac",
         preferredVehicleType: "LUXURY_BUS",
       },
     ],
     extraPolicies: [
       {
-        label: "3 to 5 yrs. Child without seat and bed",
+        label: "3 to 5 years child without seat & bed",
         amountPaise: 150000,
       },
       {
-        label: "Single Person [Separate Room] (Non-AC Room) Extra",
+        label: "Single person (non ac separate room) extra",
         amountPaise: 150000,
       },
     ],
@@ -182,22 +184,21 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
       },
     ],
     inclusions: [
-      "Transportation in 2x2 Push-Back AC Luxury Bus (Mumbai to Mumbai)",
-      "Hotel stay in Pune for 2 Nights (Non-AC or AC Room as selected)",
-      "Three-time tea in a day throughout the yatra",
-      "Morning breakfast (limited) & wholesome vegetarian food two times a day",
+      "Transportation in 2x2 Push-Back Seat AC Luxury Bus (Mumbai to Mumbai)",
+      "Hotel accommodation in Pune for 2 Nights (Non-AC or AC Room as selected)",
+      "Breakfast, lunch & dinner during the yatra",
     ],
     exclusions: [
-      "Tour cost does not include third day night meal",
+      "Third day's dinner is not included in the tour cost",
       "Personal temple VIP passes, abhishek dakshina, or Lenyadri doli/ropeway charges",
       "Mineral water bottles, laundry, room service, or personal expenses",
     ],
     pickupPoints: [...MUMBAI_PICKUP_BAYS],
     terms: COMMON_TERMS,
     editorialParagraphs: [
-      "Join Ajinkya Tours every Friday from Mumbai for the complete 3-Day Ashtavinayak – Jejuri – Prati Balaji pilgrimage covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Ozar, Lenyadri, Jejuri Khandoba, and Prati Balaji.",
-      "Travel comfortably in our official 49-seat 2x2 AC Luxury Bus with verified Pune hotel accommodation for 2 nights, three-time daily tea, morning breakfast, and two wholesome vegetarian meals daily.",
-      "Pick your exact seats directly on our official 2x2 coach map (Seats A–N & 1–35) at a flat ₹6,500 per-person rate and pay securely via Razorpay.",
+      "Join Ajinkya Tours every Friday from Mumbai for the complete 3-Day Ashtavinayak – Jejuri – Prati Balaji pilgrimage covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar, and Lenyadri.",
+      "Travel comfortably in our official 49-seat 2x2 Push-Back Seat AC Luxury Bus with verified Pune hotel accommodation for 2 nights, plus breakfast, lunch, and dinner during the yatra.",
+      "Choose AC Bus + Non-AC Room (₹6,000) or AC Bus + AC Room (₹6,500), select your exact seats on our official 2x2 coach map (Seats A–N & 1–35), and pay securely via Razorpay.",
     ],
   },
   {
@@ -222,15 +223,15 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     imageSrc: "/images/yatra/slide-1-morgaon.jpg",
     imageAlt:
       "Shastrokta Ashtavinayak 3-Day Traditional Sequence Yatra starting and concluding at Morgaon",
-    startingPricePaise: 650000,
+    startingPricePaise: 700000,
     tiers: [
       {
         id: "ac-bus-non-ac-room",
         name: "AC Bus + Non-AC Room",
         roomTypeLabel: "AC Bus · Non-AC Room",
-        perAdultPaise: 650000,
-        thirdPersonPaise: 650000,
-        child3To8Paise: 650000,
+        perAdultPaise: 700000,
+        thirdPersonPaise: 680000,
+        child3To8Paise: 670000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
           "2x2 Push-Back Seat AC Luxury Bus & Non-AC Room (Pune 2 Nights)",
@@ -241,9 +242,9 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         id: "ac-bus-ac-room",
         name: "AC Bus + AC Room",
         roomTypeLabel: "AC Bus · AC Room",
-        perAdultPaise: 650000,
-        thirdPersonPaise: 650000,
-        child3To8Paise: 650000,
+        perAdultPaise: 750000,
+        thirdPersonPaise: 730000,
+        child3To8Paise: 720000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
           "2x2 Push-Back Seat AC Luxury Bus & AC Room (Pune 2 Nights)",
@@ -312,7 +313,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     editorialParagraphs: [
       "Perform the traditional Shastrokta Ashtavinayak Yatra in the sacred scriptural sequence — beginning and concluding at Shri Mayureshwar, Morgaon — departing every Friday from Mumbai with Ajinkya Tours.",
       "Cover Morgaon, Siddhatek, Pali, Mahad, Theur, Lenyadri, Ozar, Ranjangaon, and back to Morgaon over 3 comfortable days with 2 nights hotel stay in Pune, 2x2 Push-Back AC Luxury Bus travel, and daily vegetarian meals.",
-      "Flat ₹6,500 per person across AC and Non-AC room options — select your preferred seat numbers on our 49-seat coach map and book securely online.",
+      "Choose AC Bus + Non-AC Room (₹7,000) or AC Bus + AC Room (₹7,500), select your preferred seat numbers on our 49-seat coach map, and book securely online.",
     ],
   },
   {
@@ -337,16 +338,13 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     imageSrc: "/images/yatra/slide-4-lenyadri.jpg",
     imageAlt:
       "Ashtavinayak 2-Day Express 2x2 AC Luxury Bus Yatra from Mumbai with Ozar/Narayangaon stay",
-    startingPricePaise: 650000,
+    startingPricePaise: 470000,
     tiers: [
       {
         id: "ac-bus-non-ac-room",
         name: "AC Bus + Non-AC Room",
         roomTypeLabel: "AC Bus · Non-AC Room",
-        perAdultPaise: 650000,
-        thirdPersonPaise: 650000,
-        child3To8Paise: 650000,
-        childColumnHint: "Child between 3 to 8 yrs. (With Bus Seat)",
+        perAdultPaise: 470000,
         staySummary:
           "2x2 AC Luxury Bus & Non-AC Room (Ozar / Narayangaon 1 Night)",
         previewTripId: "preview-mumbai-ashta2d-nonac",
@@ -356,10 +354,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         id: "ac-bus-ac-room",
         name: "AC Bus + AC Room",
         roomTypeLabel: "AC Bus · AC Room",
-        perAdultPaise: 650000,
-        thirdPersonPaise: 650000,
-        child3To8Paise: 650000,
-        childColumnHint: "Child between 3 to 8 yrs. (With Bus Seat)",
+        perAdultPaise: 490000,
         staySummary: "2x2 AC Luxury Bus & AC Room (Ozar / Narayangaon 1 Night)",
         previewTripId: "preview-mumbai-ashta2d-ac",
         preferredVehicleType: "LUXURY_BUS",
@@ -413,7 +408,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
     editorialParagraphs: [
       "Complete all eight sacred Ashtavinayak temples in a compact 2-Day weekend pilgrimage departing every month from Mumbai with Ajinkya Tours.",
       "Visit Mahad, Pali, Ozar, Lenyadri, Ranjangaon, Theur, Siddhatek, and Morgaon in a 2x2 AC Luxury Bus with a comfortable 1-night hotel stay at Ozar/Narayangaon, 3-time daily tea, morning breakfast, and pure vegetarian meals.",
-      "Flat ₹6,500 per person across AC and Non-AC room options with exact 49-seat coach map selection and instant digital ticket confirmation.",
+      "Published per-person tariffs are ₹4,700 (AC Bus + Non-AC Room) and ₹4,900 (AC Bus + AC Room), with exact 49-seat coach map selection and instant digital ticket confirmation.",
     ],
   },
 ];

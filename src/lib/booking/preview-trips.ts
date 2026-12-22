@@ -53,7 +53,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 37,
-    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
+    finalPriceInclusivePaise: 600000, // ₹6,000 AC Bus + Non-AC Room
   },
   {
     id: "preview-mumbai-ashta-ac",
@@ -80,7 +80,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 35,
-    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
+    finalPriceInclusivePaise: 650000, // ₹6,500 AC Bus + AC Room
   },
   {
     id: "preview-mumbai-shastrokta-nonac",
@@ -107,7 +107,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 39,
-    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
+    finalPriceInclusivePaise: 700000, // ₹7,000 AC Bus + Non-AC Room
   },
   {
     id: "preview-mumbai-shastrokta-ac",
@@ -134,7 +134,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 36,
-    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
+    finalPriceInclusivePaise: 750000, // ₹7,500 AC Bus + AC Room
   },
   {
     id: "preview-mumbai-ashta2d-nonac",
@@ -161,7 +161,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 41,
-    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
+    finalPriceInclusivePaise: 470000, // ₹4,700 AC Bus + Non-AC Room
   },
   {
     id: "preview-mumbai-ashta2d-ac",
@@ -188,7 +188,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 38,
-    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
+    finalPriceInclusivePaise: 490000, // ₹4,900 AC Bus + AC Room
   },
 ];
 

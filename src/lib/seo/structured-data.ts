@@ -27,7 +27,7 @@ export function buildOrganizationNode() {
       "Scheduled 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours from Mumbai, Thane, and Navi Mumbai covering Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days).",
     telephone: SITE_CONFIG.supportPhone,
     email: SITE_CONFIG.supportEmail,
-    priceRange: "₹6,500",
+    priceRange: "₹4,700 - ₹7,500",
     currenciesAccepted: "INR",
     paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, Razorpay",
     address: {
@@ -147,7 +147,7 @@ export function buildHomepageJsonLd() {
         url: baseUrl,
         name: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
         description:
-          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai across 24 pickup points at flat ₹6,500 per person.",
+          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai across 24 pickup points with exact seat selection.",
         isPartOf: {
           "@id": `${baseUrl}/#website`,
         },
@@ -189,10 +189,10 @@ export function buildHomepageJsonLd() {
           },
           {
             "@type": "Question",
-            name: "What is the per-person fare and are broker coupon codes accepted?",
+            name: "What are the tour fares and are broker coupon codes accepted?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "All 3 official Mumbai Ashtavinayak Yatra routes are offered at a flat ₹6,500 per person with exact seat selection on our 49-seat 2x2 coach layout (Seats A–N & 1–35) and instant digital ticket confirmation after Razorpay checkout. Verified travel partner / broker coupon codes can be applied at checkout for a 5% discount.",
+              text: "Ashtavinayak–Jejuri–Prati Balaji (3 Days) is ₹6,000 (Non-AC Room) / ₹6,500 (AC Room), Shastrokta Ashtavinayak (3 Days) is ₹7,000 (Non-AC Room) / ₹7,500 (AC Room), and Ashtavinayak (2 Days) is ₹4,700 / ₹4,900, with exact seat selection on our 49-seat 2x2 coach layout. Verified travel partner / broker coupon codes can be applied at checkout for a 5% discount.",
             },
           },
           {

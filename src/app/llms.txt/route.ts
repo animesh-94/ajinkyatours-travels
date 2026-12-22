@@ -33,7 +33,7 @@ export function GET() {
 - Booking Helpline: ${SITE_CONFIG.supportPhone} (Daily 6:00 AM – 10:00 PM IST)
 - 24x7 On-Route Emergency Support: ${SITE_CONFIG.emergencyPhone}
 - Email: ${SITE_CONFIG.supportEmail}
-- Online Booking Benefit: Flat ₹6,500 per person across all 3 routes, exact seat selection on a 49-seat 2x2 coach map (Seats A–N & 1–35), optional 5% broker coupon code discount at checkout, and 7-minute atomic seat holds during Razorpay checkout.
+- Online Booking Benefit: Published brochure tariffs with zero hidden charges, exact seat selection on a 49-seat 2x2 coach map (Seats A–N & 1–35), optional 5% broker coupon code discount at checkout, and 7-minute atomic seat holds during Razorpay checkout.
 
 ## Yatra Packages
 ${packageLines}
@@ -46,7 +46,7 @@ ${packageLines}
 - [Cancellation & Refund Policy](${baseUrl}/cancellation-policy): 24-hour cancellation window, 48-hour batch transfer, operator cancellation rules, and 5–7 business day Razorpay refunds.
 - [About Ajinkya Tours](${baseUrl}/about): Company overview, operational standards, fleet details, and Dadar head office.
 - [Contact & Helpdesk](${baseUrl}/contact): Booking helpline, 24x7 on-route support, Dadar office address, and email.
-- [Terms & Conditions](${baseUrl}/terms): Booking rules, reporting times, flat ₹6,500 per-person fares, broker coupon policy, and cancellation policy.
+- [Terms & Conditions](${baseUrl}/terms): Booking rules, reporting times, published tour tariffs, broker coupon policy, and cancellation policy.
 - [Privacy Policy](${baseUrl}/privacy): Passenger data handling, Razorpay payment security, and transactional notifications.
 
 ## Official Mumbai → Thane → Navi Mumbai Pickup Corridor (24 Stops)

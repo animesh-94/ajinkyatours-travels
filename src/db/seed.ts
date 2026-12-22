@@ -5,7 +5,10 @@ import {
   buildDroppingRouteStops,
 } from "@/config/pickup-points";
 import { SITE_CONFIG } from "@/config/site";
-import { ensureUpcomingFridayTrips } from "@/lib/admin/friday-scheduler";
+import {
+  ensureUpcomingFridayTrips,
+  OFFICIAL_FRIDAY_PLANS,
+} from "@/lib/admin/friday-scheduler";
 import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
 import { getDb, getPool, type Database } from "./index";
 import {
@@ -615,24 +618,37 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
     weeksCount: 8,
   });
 
-  // Ensure all upcoming scheduled bus trips & available seats reflect the flat ₹6,500 rate
+  // Sync every upcoming scheduled bus trip & available seat fare to its exact official brochure tier
   const now = new Date();
-  const upcomingBusTrips = await db
-    .select({ id: trips.id })
-    .from(trips)
-    .where(and(eq(trips.status, "SCHEDULED"), gte(trips.departureTime, now)));
-  const upcomingTripIds = upcomingBusTrips.map((t) => t.id);
-  if (upcomingTripIds.length > 0) {
-    await db
-      .update(trips)
-      .set({ baseFarePaise: 650000, updatedAt: now })
-      .where(inArray(trips.id, upcomingTripIds));
-    await db
-      .update(tripSeats)
-      .set({ seatFarePaise: 650000 })
+  for (const plan of OFFICIAL_FRIDAY_PLANS) {
+    const routeId = routeMap.get(plan.routeCode);
+    const vehicle = vehicleMap.get(plan.reg);
+    if (!routeId || !vehicle) continue;
+
+    const matchedTrips = await db
+      .select({ id: trips.id })
+      .from(trips)
       .where(
         and(
-          inArray(tripSeats.tripId, upcomingTripIds),
+          eq(trips.routeId, routeId),
+          eq(trips.vehicleId, vehicle.id),
+          eq(trips.status, "SCHEDULED"),
+          gte(trips.departureTime, now),
+        ),
+      );
+    const tripIds = matchedTrips.map((t) => t.id);
+    if (tripIds.length === 0) continue;
+
+    await db
+      .update(trips)
+      .set({ baseFarePaise: plan.baseFarePaise, updatedAt: now })
+      .where(inArray(trips.id, tripIds));
+    await db
+      .update(tripSeats)
+      .set({ seatFarePaise: plan.baseFarePaise })
+      .where(
+        and(
+          inArray(tripSeats.tripId, tripIds),
           eq(tripSeats.status, "AVAILABLE"),
         ),
       );

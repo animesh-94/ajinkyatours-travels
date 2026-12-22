@@ -20,18 +20,18 @@ export interface FridaySchedulePlan {
 }
 
 export const OFFICIAL_FRIDAY_PLANS: readonly FridaySchedulePlan[] = [
-  // Route 1: Ashtavinayak – Jejuri – Balaji (3 Days — Every Friday)
+  // Route 1: Ashtavinayak – Jejuri – Prati Balaji (3 Days — Every Friday)
   {
     routeCode: "MUM-ASHTA-01",
     reg: "MH12AT1001",
-    baseFarePaise: 650000, // ₹6,500 flat per person
+    baseFarePaise: 600000, // ₹6,000 AC Bus + Non-AC Room
     durationHours: 60,
     cadence: "EVERY_FRIDAY",
   },
   {
     routeCode: "MUM-ASHTA-01",
     reg: "MH12AT2002",
-    baseFarePaise: 650000, // ₹6,500 flat per person
+    baseFarePaise: 650000, // ₹6,500 AC Bus + AC Room
     durationHours: 60,
     cadence: "EVERY_FRIDAY",
   },
@@ -39,14 +39,14 @@ export const OFFICIAL_FRIDAY_PLANS: readonly FridaySchedulePlan[] = [
   {
     routeCode: "MUM-SHASTROKTA-01",
     reg: "MH12AT1001",
-    baseFarePaise: 650000, // ₹6,500 flat per person
+    baseFarePaise: 700000, // ₹7,000 AC Bus + Non-AC Room
     durationHours: 60,
     cadence: "EVERY_FRIDAY",
   },
   {
     routeCode: "MUM-SHASTROKTA-01",
     reg: "MH12AT2002",
-    baseFarePaise: 650000, // ₹6,500 flat per person
+    baseFarePaise: 750000, // ₹7,500 AC Bus + AC Room
     durationHours: 60,
     cadence: "EVERY_FRIDAY",
   },
@@ -54,14 +54,14 @@ export const OFFICIAL_FRIDAY_PLANS: readonly FridaySchedulePlan[] = [
   {
     routeCode: "MUM-ASHTA-2D",
     reg: "MH12AT1001",
-    baseFarePaise: 650000, // ₹6,500 flat per person
+    baseFarePaise: 470000, // ₹4,700 AC Bus + Non-AC Room
     durationHours: 40,
     cadence: "MONTHLY_FIRST_FRIDAY",
   },
   {
     routeCode: "MUM-ASHTA-2D",
     reg: "MH12AT2002",
-    baseFarePaise: 650000, // ₹6,500 flat per person
+    baseFarePaise: 490000, // ₹4,900 AC Bus + AC Room
     durationHours: 40,
     cadence: "MONTHLY_FIRST_FRIDAY",
   },
