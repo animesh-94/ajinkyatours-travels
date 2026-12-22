@@ -82,8 +82,8 @@ export default function ContactPage() {
               {SITE_CONFIG.supportEmail}
             </a>
           </p>
-          <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-            GSTIN: {SITE_CONFIG.gstNumber}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {SITE_CONFIG.legalEntityName} · Dadar, Mumbai
           </p>
         </div>
       </section>

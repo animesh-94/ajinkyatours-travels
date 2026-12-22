@@ -62,7 +62,7 @@ const TOOLS = [
   {
     name: "get_business_info",
     description:
-      "Get Ajinkya Tours head office address, booking helpline, 24x7 emergency contact, GSTIN, and booking/cancellation policies.",
+      "Get Ajinkya Tours head office address, booking helpline, 24x7 emergency contact, and booking/cancellation policies.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -87,7 +87,7 @@ const RESOURCES = [
   {
     uri: "ajinkya://business-info",
     name: "Ajinkya Tours Business Information",
-    description: "Head office, helplines, GSTIN, and booking rules.",
+    description: "Head office, helplines, and booking rules.",
     mimeType: "application/json",
   },
 ] as const;
@@ -127,12 +127,11 @@ function buildBusinessInfoPayload() {
     supportPhone: SITE_CONFIG.supportPhone,
     emergencyPhone: SITE_CONFIG.emergencyPhone,
     supportEmail: SITE_CONFIG.supportEmail,
-    gstNumber: SITE_CONFIG.gstNumber,
     currency: SITE_CONFIG.currency,
     timezone: SITE_CONFIG.timezone,
     bookingPolicy: {
-      onlineDiscountPct: SITE_CONFIG.bookingRules.universalDiscountBps / 100,
-      gstPct: SITE_CONFIG.bookingRules.gstRateBps / 100,
+      brokerCouponDiscountPct:
+        SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100,
       seatHoldMinutes: Math.round(
         SITE_CONFIG.bookingRules.holdDurationSeconds / 60,
       ),

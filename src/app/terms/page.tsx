@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Terms & Conditions — ${SITE_CONFIG.brandName}`,
   description:
-    "Booking terms, reporting schedules, 5% online discount, GST billing, and cancellation/refund policy for Ajinkya Tours & Travels.",
+    "Booking terms, reporting schedules, flat ₹6,500 per-person tariffs, and cancellation/refund policy for Ajinkya Tours & Travels.",
   alternates: {
     canonical: "/terms",
   },
@@ -21,11 +21,11 @@ const SECTIONS = [
     ],
   },
   {
-    title: "2. Fares, Online Discount & GST",
+    title: "2. Fares, Broker Coupons & Billing",
     points: [
-      "Published per-adult tariffs cover 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and meals as listed on each package page.",
-      `Every online transaction automatically receives a ${SITE_CONFIG.bookingRules.universalDiscountBps / 100}% instant online discount applied before ${SITE_CONFIG.bookingRules.gstRateBps / 100}% GST.`,
-      `All confirmed online bookings receive a GST-compliant digital ticket issued under ${SITE_CONFIG.legalEntityName} (GSTIN: ${SITE_CONFIG.gstNumber}).`,
+      "Flat ₹6,500 per-person tariff across all 3 official Ashtavinayak routes covers 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and meals as listed on each package page.",
+      `Verified travel agent / broker coupon codes entered at checkout receive a ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% partner discount on the booking total.`,
+      `All confirmed online bookings receive an official digital e-ticket and payment receipt issued under ${SITE_CONFIG.legalEntityName}.`,
     ],
   },
   {

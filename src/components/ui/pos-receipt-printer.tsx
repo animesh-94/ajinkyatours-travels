@@ -340,17 +340,19 @@ export function PosReceiptPrinter({
             {/* 5. Itemized Fare Summary */}
             <div className="space-y-2 pt-5 text-xs tabular-nums">
               <div className="flex justify-between text-zinc-500">
-                <span>Fare (5% online discount)</span>
+                <span>Tour Fare</span>
                 <span className="font-medium text-zinc-800">
                   {formatInrFromPaise(subtotalPaise)}
                 </span>
               </div>
-              <div className="flex justify-between text-zinc-500">
-                <span>GST (5%)</span>
-                <span className="font-medium text-zinc-800">
-                  {formatInrFromPaise(gstPaise)}
-                </span>
-              </div>
+              {gstPaise > 0 ? (
+                <div className="flex justify-between text-zinc-500">
+                  <span>GST</span>
+                  <span className="font-medium text-zinc-800">
+                    {formatInrFromPaise(gstPaise)}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex items-baseline justify-between pt-3 text-zinc-950">
                 <span className="text-sm font-bold">Total Paid</span>
                 <span className="font-mono text-lg font-bold tracking-tight">

@@ -9,16 +9,18 @@ import { SITE_CONFIG } from "@/config/site";
 import { brokerRegisterFieldsSchema } from "@/lib/validation/broker";
 import { cn } from "@/lib/utils";
 
-const DRAFT_STORAGE_KEY = "ajinkya_broker_register_draft_v1";
+const DRAFT_STORAGE_KEY = "ajinkya_broker_register_draft_v2";
 
 interface RegisterDraft {
   agencyName: string;
   contactPerson: string;
   phone: string;
   email: string;
-  gstNumber: string;
-  panNumber: string;
   address: string;
+  aadhaarNumber: string;
+  bankAccountHolder: string;
+  bankAccountNumber: string;
+  bankIfsc: string;
 }
 
 const EMPTY_DRAFT: RegisterDraft = {
@@ -26,12 +28,14 @@ const EMPTY_DRAFT: RegisterDraft = {
   contactPerson: "",
   phone: "",
   email: "",
-  gstNumber: "",
-  panNumber: "",
   address: "",
+  aadhaarNumber: "",
+  bankAccountHolder: "",
+  bankAccountNumber: "",
+  bankIfsc: "",
 };
 
-type KycSlotKey = "panCardFile" | "gstCertFile" | "addressProofFile";
+type KycSlotKey = "aadhaarCardFile" | "bankProofFile";
 
 interface KycFileState {
   file: File | null;
@@ -56,9 +60,8 @@ export function RegisterWizard() {
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [files, setFiles] = React.useState<Record<KycSlotKey, KycFileState>>({
-    panCardFile: { file: null, error: null },
-    gstCertFile: { file: null, error: null },
-    addressProofFile: { file: null, error: null },
+    aadhaarCardFile: { file: null, error: null },
+    bankProofFile: { file: null, error: null },
   });
   const [stepError, setStepError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -105,6 +108,7 @@ export function RegisterWizard() {
         phone: true,
         email: true,
         password: true,
+        address: true,
       })
       .safeParse({
         agencyName: draft.agencyName,
@@ -112,6 +116,7 @@ export function RegisterWizard() {
         phone: draft.phone,
         email: draft.email,
         password,
+        address: draft.address,
       });
 
     if (!partial.success) {
@@ -124,16 +129,23 @@ export function RegisterWizard() {
   function goToStep3() {
     setStepError(null);
     const partial = brokerRegisterFieldsSchema
-      .pick({ gstNumber: true, panNumber: true, address: true })
+      .pick({
+        aadhaarNumber: true,
+        bankAccountHolder: true,
+        bankAccountNumber: true,
+        bankIfsc: true,
+      })
       .safeParse({
-        gstNumber: draft.gstNumber,
-        panNumber: draft.panNumber,
-        address: draft.address,
+        aadhaarNumber: draft.aadhaarNumber,
+        bankAccountHolder: draft.bankAccountHolder,
+        bankAccountNumber: draft.bankAccountNumber,
+        bankIfsc: draft.bankIfsc,
       });
 
     if (!partial.success) {
       setStepError(
-        partial.error.issues[0]?.message ?? "Check GST, PAN, and address.",
+        partial.error.issues[0]?.message ??
+          "Check Aadhaar number and bank details.",
       );
       return;
     }
@@ -155,12 +167,8 @@ export function RegisterWizard() {
       return;
     }
 
-    if (
-      !files.panCardFile.file ||
-      !files.gstCertFile.file ||
-      !files.addressProofFile.file
-    ) {
-      setStepError("Upload all three required KYC documents before submitting.");
+    if (!files.aadhaarCardFile.file) {
+      setStepError("Please upload your Aadhaar Card before submitting.");
       return;
     }
 
@@ -170,12 +178,15 @@ export function RegisterWizard() {
     body.set("phone", validatedFields.data.phone);
     body.set("email", validatedFields.data.email);
     body.set("password", validatedFields.data.password);
-    body.set("gstNumber", validatedFields.data.gstNumber);
-    body.set("panNumber", validatedFields.data.panNumber);
     body.set("address", validatedFields.data.address);
-    body.set("panCardFile", files.panCardFile.file);
-    body.set("gstCertFile", files.gstCertFile.file);
-    body.set("addressProofFile", files.addressProofFile.file);
+    body.set("aadhaarNumber", validatedFields.data.aadhaarNumber);
+    body.set("bankAccountHolder", validatedFields.data.bankAccountHolder);
+    body.set("bankAccountNumber", validatedFields.data.bankAccountNumber);
+    body.set("bankIfsc", validatedFields.data.bankIfsc);
+    body.set("aadhaarCardFile", files.aadhaarCardFile.file);
+    if (files.bankProofFile.file) {
+      body.set("bankProofFile", files.bankProofFile.file);
+    }
 
     setIsSubmitting(true);
     try {
@@ -208,15 +219,16 @@ export function RegisterWizard() {
     }
   }
 
-  const kycSlots: { key: KycSlotKey; label: string }[] = [
-    { key: "panCardFile", label: "PAN Card (PDF, JPEG, or PNG, max 5 MB)" },
+  const kycSlots: { key: KycSlotKey; label: string; required: boolean }[] = [
     {
-      key: "gstCertFile",
-      label: "GST Certificate (PDF, JPEG, or PNG, max 5 MB)",
+      key: "aadhaarCardFile",
+      label: "Aadhaar Card (PDF, JPEG, or PNG, max 5 MB)",
+      required: true,
     },
     {
-      key: "addressProofFile",
-      label: "Office Address Proof (PDF, JPEG, or PNG, max 5 MB)",
+      key: "bankProofFile",
+      label: "Cancelled Cheque / Bank Passbook (Optional, max 5 MB)",
+      required: false,
     },
   ];
 
@@ -230,7 +242,7 @@ export function RegisterWizard() {
           Apply as a Broker
         </h1>
         <p className="text-sm text-zinc-500">
-          Submit your agency KYC details for partner desk approval.
+          Submit your Aadhaar card and bank details for partner desk approval.
         </p>
       </div>
 
@@ -238,8 +250,8 @@ export function RegisterWizard() {
       <ol className="grid grid-cols-3 gap-1.5 rounded-full border border-zinc-200 bg-zinc-100/80 p-1">
         {[
           { id: 1, title: "1. Agency" },
-          { id: 2, title: "2. Tax & Bay" },
-          { id: 3, title: "3. KYC Docs" },
+          { id: 2, title: "2. Bank & ID" },
+          { id: 3, title: "3. Aadhaar" },
         ].map((item) => (
           <li
             key={item.id}
@@ -269,7 +281,7 @@ export function RegisterWizard() {
                 htmlFor="reg-agency"
                 className="mb-1.5 block text-xs font-medium text-zinc-700"
               >
-                Agency Name
+                Agency / Partner Name
               </label>
               <input
                 id="reg-agency"
@@ -318,7 +330,7 @@ export function RegisterWizard() {
                 htmlFor="reg-email"
                 className="mb-1.5 block text-xs font-medium text-zinc-700"
               >
-                Business Email
+                Email Address
               </label>
               <input
                 id="reg-email"
@@ -361,12 +373,29 @@ export function RegisterWizard() {
               </div>
             </div>
 
+            <div>
+              <label
+                htmlFor="reg-address"
+                className="mb-1.5 block text-xs font-medium text-zinc-700"
+              >
+                Office / Full Address
+              </label>
+              <textarea
+                id="reg-address"
+                rows={2}
+                value={draft.address}
+                onChange={(e) => updateField("address", e.target.value)}
+                className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+                placeholder="Shop 12, Gokhale Road North, Dadar West, Mumbai 400028"
+              />
+            </div>
+
             <button
               type="button"
               onClick={goToStep2}
               className="btn-shimmer group/cta mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-medium text-white shadow-xs hover:bg-zinc-800 hover:shadow-[0_10px_22px_-8px_rgba(24,20,18,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
             >
-              <span>Continue to Tax &amp; Address</span>
+              <span>Continue to Aadhaar &amp; Bank Details</span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
                 aria-hidden="true"
@@ -377,58 +406,79 @@ export function RegisterWizard() {
 
         {step === 2 ? (
           <div className="space-y-3.5">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="reg-gst"
-                  className="mb-1.5 block text-xs font-medium text-zinc-700"
-                >
-                  GSTIN (15 characters)
-                </label>
-                <input
-                  id="reg-gst"
-                  value={draft.gstNumber}
-                  onChange={(e) =>
-                    updateField("gstNumber", e.target.value.toUpperCase())
-                  }
-                  placeholder="27AABCA4921K1Z5"
-                  className={cn(inputClass, "uppercase tabular-nums")}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="reg-pan"
-                  className="mb-1.5 block text-xs font-medium text-zinc-700"
-                >
-                  PAN Number (10 chars)
-                </label>
-                <input
-                  id="reg-pan"
-                  value={draft.panNumber}
-                  onChange={(e) =>
-                    updateField("panNumber", e.target.value.toUpperCase())
-                  }
-                  placeholder="AABCA4921K"
-                  className={cn(inputClass, "uppercase tabular-nums")}
-                />
-              </div>
+            <div>
+              <label
+                htmlFor="reg-aadhaar"
+                className="mb-1.5 block text-xs font-medium text-zinc-700"
+              >
+                Aadhaar Number (12 digits)
+              </label>
+              <input
+                id="reg-aadhaar"
+                inputMode="numeric"
+                maxLength={14}
+                value={draft.aadhaarNumber}
+                onChange={(e) => updateField("aadhaarNumber", e.target.value)}
+                placeholder="4512 8890 1234"
+                className={cn(inputClass, "tabular-nums")}
+              />
             </div>
 
             <div>
               <label
-                htmlFor="reg-address"
+                htmlFor="reg-bank-holder"
                 className="mb-1.5 block text-xs font-medium text-zinc-700"
               >
-                Registered Agency Address
+                Bank Account Holder Name
               </label>
-              <textarea
-                id="reg-address"
-                rows={3}
-                value={draft.address}
-                onChange={(e) => updateField("address", e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
-                placeholder="Shop 12, Gokhale Road North, Dadar West, Mumbai 400028"
+              <input
+                id="reg-bank-holder"
+                value={draft.bankAccountHolder}
+                onChange={(e) =>
+                  updateField("bankAccountHolder", e.target.value)
+                }
+                placeholder="As printed on bank passbook"
+                className={inputClass}
               />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="reg-bank-acc"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700"
+                >
+                  Bank Account Number
+                </label>
+                <input
+                  id="reg-bank-acc"
+                  inputMode="numeric"
+                  value={draft.bankAccountNumber}
+                  onChange={(e) =>
+                    updateField("bankAccountNumber", e.target.value)
+                  }
+                  placeholder="50100234567890"
+                  className={cn(inputClass, "tabular-nums")}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="reg-bank-ifsc"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700"
+                >
+                  IFSC Code (11 chars)
+                </label>
+                <input
+                  id="reg-bank-ifsc"
+                  maxLength={11}
+                  value={draft.bankIfsc}
+                  onChange={(e) =>
+                    updateField("bankIfsc", e.target.value.toUpperCase())
+                  }
+                  placeholder="HDFC0001234"
+                  className={cn(inputClass, "uppercase tabular-nums")}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
@@ -448,7 +498,7 @@ export function RegisterWizard() {
                 onClick={goToStep3}
                 className="btn-shimmer group/cta inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white shadow-xs hover:bg-zinc-800 hover:shadow-[0_10px_22px_-8px_rgba(24,20,18,0.38)]"
               >
-                <span>Next: KYC Docs</span>
+                <span>Next: Upload Aadhaar</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
                   aria-hidden="true"
@@ -484,7 +534,7 @@ export function RegisterWizard() {
                       </span>
                     ) : (
                       <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
-                        Required
+                        {slot.required ? "Required" : "Optional"}
                       </span>
                     )}
                   </div>

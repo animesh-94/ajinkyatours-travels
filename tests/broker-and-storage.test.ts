@@ -32,34 +32,38 @@ describe("Phase 3 broker commission & KYC storage", () => {
     expect(computeBrokerWalletPayable(315000, calc.commissionPaise)).toBe(265000);
   });
 
-  it("validates GSTIN, PAN, and agency details with Zod", () => {
+  it("validates Aadhaar number, bank details, and agency info with Zod", () => {
     const ok = brokerRegisterFieldsSchema.safeParse({
       agencyName: "Sahyadri Yatra Services",
       contactPerson: "Rajesh Kulkarni",
       phone: "9822045123",
       email: "desk@sahyadriyatra.in",
       password: "Password123",
-      gstNumber: "27aabca4921k1z5",
-      panNumber: "aabca4921k",
-      address: "Shop 12, Tilak Road, Sadashiv Peth, Pune 411030",
+      aadhaarNumber: "4512 8890 1234",
+      bankAccountHolder: "Sahyadri Yatra Services",
+      bankAccountNumber: "50100234567890",
+      bankIfsc: "hdfc0001234",
+      address: "Shop 12, Gokhale Road North, Dadar West, Mumbai 400028",
     });
     expect(ok.success).toBe(true);
     if (ok.success) {
-      expect(ok.data.gstNumber).toBe("27AABCA4921K1Z5");
-      expect(ok.data.panNumber).toBe("AABCA4921K");
+      expect(ok.data.aadhaarNumber).toBe("451288901234");
+      expect(ok.data.bankIfsc).toBe("HDFC0001234");
     }
 
-    const badPan = brokerRegisterFieldsSchema.safeParse({
+    const badAadhaar = brokerRegisterFieldsSchema.safeParse({
       agencyName: "Sahyadri Yatra",
       contactPerson: "Rajesh",
       phone: "9822045123",
       email: "desk@sahyadriyatra.in",
       password: "Password123",
-      gstNumber: "27AABCA4921K1Z5",
-      panNumber: "INVALID",
-      address: "Shop 12, Tilak Road, Pune 411030",
+      aadhaarNumber: "12345",
+      bankAccountHolder: "Sahyadri Yatra",
+      bankAccountNumber: "50100234567890",
+      bankIfsc: "HDFC0001234",
+      address: "Shop 12, Gokhale Road North, Dadar West, Mumbai 400028",
     });
-    expect(badPan.success).toBe(false);
+    expect(badAadhaar.success).toBe(false);
   });
 
   it("rejects spoofed MIME types and oversized KYC uploads via magic bytes", () => {

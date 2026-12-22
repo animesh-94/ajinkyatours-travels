@@ -118,7 +118,7 @@ export default async function BrokerRatesPage() {
                   <th className="px-4 py-3">Departure &amp; Route</th>
                   <th className="px-4 py-3">Vehicle</th>
                   <th className="px-4 py-3 text-right">
-                    Customer Fare (5% Off + GST)
+                    Customer Fare (Per Person)
                   </th>
                   <th className="px-4 py-3 text-right">
                     Fixed Route Split (No Hold)

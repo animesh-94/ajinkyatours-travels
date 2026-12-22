@@ -24,8 +24,8 @@ export function SiteFooter() {
   const isMr = locale === "mr";
   const brand = isMr ? SITE_CONFIG.brandNameMr : SITE_CONFIG.brandName;
   const description = isMr
-    ? "मुंबई येथून अष्टविनायक यात्रा बस व खाजगी कार पॅकेज सेवा. निश्चित वेळापत्रक, ५% थेट सवलत व पारदर्शक दर."
-    : "Dedicated Ashtavinayak Yatra luxury coaches and private family car packages departing from Mumbai. Fixed timings, 5% instant discount, and GST-inclusive fares.";
+    ? "मुंबई येथून अष्टविनायक यात्रा २×२ एसी लक्झरी बस सेवा. निश्चित वेळापत्रक, स्वच्छ हॉटेल निवास व पारदर्शक दर."
+    : "Dedicated Ashtavinayak Yatra 2×2 AC luxury coach packages departing from Mumbai. Fixed Friday timings, verified stays, and transparent fares.";
 
   const columns: DuneHaulColumn[] = [
     {
@@ -94,10 +94,6 @@ export function SiteFooter() {
         {
           label: isMr ? "गोपनीयता धोरण" : "Privacy Policy",
           href: "/privacy",
-        },
-        {
-          label: `GSTIN: ${SITE_CONFIG.gstNumber}`,
-          href: "/contact",
         },
       ],
     },

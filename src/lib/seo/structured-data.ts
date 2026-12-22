@@ -27,8 +27,7 @@ export function buildOrganizationNode() {
       "Scheduled 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours from Mumbai, Thane, and Navi Mumbai covering Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days).",
     telephone: SITE_CONFIG.supportPhone,
     email: SITE_CONFIG.supportEmail,
-    taxID: SITE_CONFIG.gstNumber,
-    priceRange: "₹4,700 - ₹7,500",
+    priceRange: "₹6,500",
     currenciesAccepted: "INR",
     paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, Razorpay",
     address: {
@@ -148,7 +147,7 @@ export function buildHomepageJsonLd() {
         url: baseUrl,
         name: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
         description:
-          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai across 24 pickup points with 5% instant online discount.",
+          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai across 24 pickup points at flat ₹6,500 per person.",
         isPartOf: {
           "@id": `${baseUrl}/#website`,
         },
@@ -190,10 +189,10 @@ export function buildHomepageJsonLd() {
           },
           {
             "@type": "Question",
-            name: "Is there an online booking discount and GST invoice?",
+            name: "What is the per-person fare and are broker coupon codes accepted?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Yes. Every online booking automatically receives a 5% instant discount before 5% GST, exact seat selection on our 49-seat 2x2 coach layout (Seats A–N & 1–35), and an instant GST-compliant digital ticket after Razorpay checkout.",
+              text: "All 3 official Mumbai Ashtavinayak Yatra routes are offered at a flat ₹6,500 per person with exact seat selection on our 49-seat 2x2 coach layout (Seats A–N & 1–35) and instant digital ticket confirmation after Razorpay checkout. Verified travel partner / broker coupon codes can be applied at checkout for a 5% discount.",
             },
           },
           {

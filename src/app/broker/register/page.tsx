@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Phone } from "lucide-react";
 import { YatraLoginShowcase } from "@/components/auth/yatra-ascii-bus";
 import { RegisterWizard } from "@/components/broker/register-wizard";
+import { SITE_CONFIG } from "@/config/site";
 
 export default function BrokerRegisterPage() {
   return (
@@ -28,9 +29,9 @@ export default function BrokerRegisterPage() {
                 Partner with Maharashtra&apos;s Ashtavinayak fleet.
               </h2>
               <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
-                Apply once with your agency PAN and GSTIN to access partner
-                coach rates, family car packages, and instant commission
-                tracking.
+                Apply once with your Aadhaar card and bank details to access
+                partner coach bookings, 5% broker coupon codes, and instant ₹500
+                commission tracking.
               </p>
             </div>
           }
@@ -53,7 +54,7 @@ export default function BrokerRegisterPage() {
             className="inline-flex items-center gap-1.5 font-medium text-zinc-600 no-underline transition-colors hover:text-zinc-950"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>+91 20 2445 7890</span>
+            <span>{SITE_CONFIG.supportPhone}</span>
           </Link>
         </div>
 

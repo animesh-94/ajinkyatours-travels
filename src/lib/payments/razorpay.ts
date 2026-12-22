@@ -183,7 +183,7 @@ export interface CreateLinkedAccountInput {
   contactName: string;
   email: string;
   phone: string;
-  panNumber: string;
+  panNumber?: string | null;
   gstNumber?: string | null;
   referenceId: string;
   bankAccountHolder: string;
@@ -210,6 +210,14 @@ export async function createRazorpayLinkedAccount(
 
   const normalizedPhone = input.phone.replace(/\D/g, "").slice(-10);
 
+  const legalInfo: Record<string, string> = {};
+  if (input.panNumber?.trim()) {
+    legalInfo.pan = input.panNumber.trim().toUpperCase();
+  }
+  if (input.gstNumber?.trim()) {
+    legalInfo.gst = input.gstNumber.trim().toUpperCase();
+  }
+
   const res = await fetch("https://api.razorpay.com/v2/accounts", {
     method: "POST",
     headers: {
@@ -228,10 +236,7 @@ export async function createRazorpayLinkedAccount(
         category: "tours_and_travel",
         subcategory: "travel_agency",
       },
-      legal_info: {
-        pan: input.panNumber.toUpperCase(),
-        ...(input.gstNumber ? { gst: input.gstNumber.toUpperCase() } : {}),
-      },
+      ...(Object.keys(legalInfo).length > 0 ? { legal_info: legalInfo } : {}),
       notes: {
         bank_account_holder: input.bankAccountHolder,
         bank_ifsc: input.bankIfsc.toUpperCase(),

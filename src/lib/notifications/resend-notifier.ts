@@ -69,7 +69,7 @@ function renderEmailBody(msg: NotificationMessage): {
   lines.push(
     `Helpline: ${SITE_CONFIG.supportPhone} | Emergency: ${SITE_CONFIG.emergencyPhone}`,
   );
-  lines.push(`${SITE_CONFIG.brandName} (${SITE_CONFIG.gstNumber})`);
+  lines.push(`${SITE_CONFIG.brandName} (${SITE_CONFIG.officeAddressEn})`);
 
   const text = lines.join("\n\n");
   const html = `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#111827;">${lines

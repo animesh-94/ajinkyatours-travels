@@ -89,8 +89,7 @@ export function TripSeatPicker({
     if (typeof trip.baseFarePaise === "number" && trip.baseFarePaise > 0) {
       return trip.baseFarePaise;
     }
-    const firstSeatInclusive = trip.seats[0]?.fareInclusivePaise ?? 600000;
-    // Reverse 5% GST and 5% discount cleanly if preview trip lacks explicit baseFarePaise
+    const firstSeatInclusive = trip.seats[0]?.fareInclusivePaise ?? 650000;
     const gstBps = SITE_CONFIG.bookingRules.gstRateBps;
     const discBps = SITE_CONFIG.bookingRules.universalDiscountBps;
     const beforeGst = (firstSeatInclusive * 10000) / (10000 + gstBps);
@@ -547,7 +546,7 @@ export function TripSeatPicker({
                     <span>Passenger Count (Adult / Child)</span>
                   </p>
                   <span className="text-[11px] font-semibold text-zinc-600">
-                    Base tariff · 5% off at checkout
+                    Broker coupon applied at checkout
                   </span>
                 </div>
 
@@ -660,7 +659,7 @@ export function TripSeatPicker({
               </div>
             ) : null}
 
-            {/* Fare Breakdown — Transparent Base Rate -> 5% Discount -> 5% GST -> Total */}
+            {/* Fare Breakdown */}
             <div className="space-y-2 border-t border-zinc-200 pt-4 text-sm">
               {selectedSeats.length > 0 && trip.bookingMode === "PER_SEAT" ? (
                 <>
@@ -701,14 +700,6 @@ export function TripSeatPicker({
                       </span>
                     </div>
                   ) : null}
-                  {fareBreakdown.discountPaise > 0 ? (
-                    <div className="flex justify-between font-semibold text-emerald-800">
-                      <span>5% Online Discount</span>
-                      <span className="tabular-nums">
-                        −{formatInrFromPaise(fareBreakdown.discountPaise)}
-                      </span>
-                    </div>
-                  ) : null}
                 </>
               ) : (
                 <div className="flex justify-between font-medium text-zinc-800">
@@ -718,12 +709,14 @@ export function TripSeatPicker({
                   </span>
                 </div>
               )}
-              <div className="flex justify-between font-medium text-zinc-800">
-                <span>{messages.checkout.gst}</span>
-                <span className="font-bold tabular-nums text-zinc-950">
-                  {formatInrFromPaise(gstPaise)}
-                </span>
-              </div>
+              {gstPaise > 0 ? (
+                <div className="flex justify-between font-medium text-zinc-800">
+                  <span>{messages.checkout.gst}</span>
+                  <span className="font-bold tabular-nums text-zinc-950">
+                    {formatInrFromPaise(gstPaise)}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex items-baseline justify-between border-t border-dashed border-zinc-300 pt-3">
                 <span className="text-base font-bold text-zinc-950">
                   {messages.checkout.totalPayable}

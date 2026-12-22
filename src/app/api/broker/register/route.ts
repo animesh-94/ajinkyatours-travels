@@ -57,8 +57,10 @@ export async function POST(request: NextRequest) {
     phone: formData.get("phone"),
     email: formData.get("email"),
     password: formData.get("password"),
-    gstNumber: formData.get("gstNumber"),
-    panNumber: formData.get("panNumber"),
+    aadhaarNumber: formData.get("aadhaarNumber"),
+    bankAccountHolder: formData.get("bankAccountHolder"),
+    bankAccountNumber: formData.get("bankAccountNumber"),
+    bankIfsc: formData.get("bankIfsc"),
     address: formData.get("address"),
   });
 
@@ -67,20 +69,19 @@ export async function POST(request: NextRequest) {
       {
         error:
           parsedFields.error.issues[0]?.message ??
-          "Check agency and tax details.",
+          "Check agency, Aadhaar, and bank details.",
       },
       { status: 400 },
     );
   }
 
   const docEntries = [
-    { docType: "PAN_CARD" as const, field: "panCardFile" },
-    { docType: "GST_CERTIFICATE" as const, field: "gstCertFile" },
-    { docType: "ADDRESS_PROOF" as const, field: "addressProofFile" },
+    { docType: "AADHAAR_CARD" as const, field: "aadhaarCardFile", required: true },
+    { docType: "BANK_PROOF" as const, field: "bankProofFile", required: false },
   ];
 
   const preparedDocs: {
-    docType: "PAN_CARD" | "GST_CERTIFICATE" | "ADDRESS_PROOF";
+    docType: "AADHAAR_CARD" | "BANK_PROOF";
     fileName: string;
     mimeType: string;
     sizeBytes: number;
@@ -90,11 +91,14 @@ export async function POST(request: NextRequest) {
 
   for (const entry of docEntries) {
     const raw = formData.get(entry.field);
-    if (!(raw instanceof File)) {
-      return NextResponse.json(
-        { error: `Missing required KYC document: ${entry.docType}.` },
-        { status: 400 },
-      );
+    if (!(raw instanceof File) || raw.size === 0) {
+      if (entry.required) {
+        return NextResponse.json(
+          { error: "Please upload your Aadhaar Card (PDF, JPEG, or PNG)." },
+          { status: 400 },
+        );
+      }
+      continue;
     }
     const bytes = new Uint8Array(await raw.arrayBuffer());
     const validation = validateKycFile(
@@ -132,7 +136,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const docsToInsert: {
-      docType: "PAN_CARD" | "GST_CERTIFICATE" | "ADDRESS_PROOF";
+      docType: "AADHAAR_CARD" | "BANK_PROOF";
       fileName: string;
       mimeType: string;
       sizeBytes: number;
@@ -179,8 +183,12 @@ export async function POST(request: NextRequest) {
         contactPerson: parsedFields.data.contactPerson,
         phone: parsedFields.data.phone,
         email: parsedFields.data.email,
-        gstNumber: parsedFields.data.gstNumber,
-        panNumber: parsedFields.data.panNumber,
+        aadhaarNumber: parsedFields.data.aadhaarNumber,
+        gstNumber: null,
+        panNumber: null,
+        bankAccountHolder: parsedFields.data.bankAccountHolder,
+        bankAccountNumber: parsedFields.data.bankAccountNumber,
+        bankIfsc: parsedFields.data.bankIfsc,
         address: parsedFields.data.address,
         status: "PENDING",
       });

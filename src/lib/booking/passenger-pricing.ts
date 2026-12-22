@@ -11,7 +11,7 @@ export interface RoutePassengerTariff {
 
 /**
  * Resolves the official published Adult, Child-with-Seat, and Child-without-Seat
- * base tariffs (before 5% online discount and 5% GST) for a given route and bus/room tier.
+ * base tariffs for a given route and bus/room tier.
  */
 export function resolvePassengerTariff(
   routeCode: string | undefined,

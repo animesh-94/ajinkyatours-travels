@@ -13,6 +13,8 @@ export const kycDocTypeEnum = pgEnum("kyc_doc_type", [
   "PAN_CARD",
   "GST_CERTIFICATE",
   "ADDRESS_PROOF",
+  "AADHAAR_CARD",
+  "BANK_PROOF",
 ]);
 
 export const boardingCityEnum = pgEnum("boarding_city", [

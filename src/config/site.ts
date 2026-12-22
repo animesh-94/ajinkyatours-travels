@@ -7,7 +7,7 @@ export const SITE_CONFIG = {
     "Ashtavinayak–Jejuri–Balaji, Shastrokta Ashtavinayak & 2-Day Ashtavinayak Yatra",
   taglineMr:
     "अष्टविनायक–जेजुरी–बालाजी, शास्त्रोक्त अष्टविनायक व २ दिवसीय अष्टविनायक यात्रा",
-  gstNumber: "27AABCA4921K1Z5",
+  gstNumber: "",
   supportPhone: "+91 89767 77755",
   emergencyPhone: "+91 99306 68755",
   supportEmail: "bookings@ajinkyatours.com",
@@ -24,8 +24,9 @@ export const SITE_CONFIG = {
   bookingRules: {
     maxSeatsPerBooking: 6,
     holdDurationSeconds: 420,
-    gstRateBps: 500,
-    universalDiscountBps: 500,
+    gstRateBps: 0,
+    universalDiscountBps: 0,
+    brokerCouponDiscountBps: 500,
     fixedBrokerCommissionPaise: 50000,
     defaultBrokerCommissionBps: 800,
     maxSurgeMultiplierBps: 15000,

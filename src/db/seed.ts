@@ -1,5 +1,5 @@
 import { hash } from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
 import {
   buildBoardingRouteStops,
   buildDroppingRouteStops,
@@ -14,6 +14,8 @@ import {
   routeStops,
   routes,
   systemSettings,
+  tripSeats,
+  trips,
   users,
   vehicles,
 } from "./schema";
@@ -326,8 +328,10 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       contactPerson: "Prashant Kulkarni",
       phone: "9823011223",
       email: "broker@sahyadriyatra.in",
-      gstNumber: "27AABCS1234F1Z9",
-      panNumber: "AABCS1234F",
+      aadhaarNumber: "451288901234",
+      bankAccountHolder: "Sahyadri Yatra Travels",
+      bankAccountNumber: "50100234567890",
+      bankIfsc: "HDFC0001234",
       address: "Shop 12, Gokhale Road North, Dadar West, Mumbai 400028",
       status: "APPROVED",
       commissionRateBps: 800,
@@ -349,8 +353,10 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       contactPerson: "Snehal Joshi",
       phone: "9819099887",
       email: "pending@konkantravels.in",
-      gstNumber: "27AABCK8877G1Z2",
-      panNumber: "AABCK8877G",
+      aadhaarNumber: "672399104567",
+      bankAccountHolder: "Konkan Pilgrim Tours",
+      bankAccountNumber: "30981234567891",
+      bankIfsc: "SBIN0004321",
       address: "Gokhale Road North, Dadar West, Mumbai 400028",
       status: "PENDING",
     });
@@ -381,6 +387,15 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       })
       .onConflictDoNothing();
   }
+  // Keep GST synced to SITE_CONFIG (0% — no GSTIN)
+  await db
+    .update(systemSettings)
+    .set({
+      valueInt: SITE_CONFIG.bookingRules.gstRateBps,
+      updatedAt: new Date(),
+      updatedBy: adminUser.id,
+    })
+    .where(eq(systemSettings.key, "gst_rate_bps"));
 
   // 4. Routes & Ordered Route Stops (Three Official Mumbai Ashtavinayak Circuits)
   const routeDefs = [
@@ -599,6 +614,29 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
   const { tripsCreated } = await ensureUpcomingFridayTrips(db, {
     weeksCount: 8,
   });
+
+  // Ensure all upcoming scheduled bus trips & available seats reflect the flat ₹6,500 rate
+  const now = new Date();
+  const upcomingBusTrips = await db
+    .select({ id: trips.id })
+    .from(trips)
+    .where(and(eq(trips.status, "SCHEDULED"), gte(trips.departureTime, now)));
+  const upcomingTripIds = upcomingBusTrips.map((t) => t.id);
+  if (upcomingTripIds.length > 0) {
+    await db
+      .update(trips)
+      .set({ baseFarePaise: 650000, updatedAt: now })
+      .where(inArray(trips.id, upcomingTripIds));
+    await db
+      .update(tripSeats)
+      .set({ seatFarePaise: 650000 })
+      .where(
+        and(
+          inArray(tripSeats.tripId, upcomingTripIds),
+          eq(tripSeats.status, "AVAILABLE"),
+        ),
+      );
+  }
 
   // 7. Pricing Rules (insert only if table empty; keep Friday weekend surcharge OFF by default)
   const existingRules = await db

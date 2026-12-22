@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
 import { brokerWalletTopupRequests, seatHolds } from "@/db/schema";
 import { requireApprovedBrokerAction } from "@/lib/auth/guards";
@@ -94,16 +95,34 @@ export async function brokerHoldSeatsAction(rawInput: unknown) {
     };
   }
 
+  const couponDiscountBps = SITE_CONFIG.bookingRules.brokerCouponDiscountBps;
+  const couponDiscountPaise =
+    couponDiscountBps > 0
+      ? Math.round((hold.quotedSubtotalPaise * couponDiscountBps) / 10000)
+      : 0;
+  const discountedSubtotalPaise = Math.max(
+    100,
+    hold.quotedSubtotalPaise - couponDiscountPaise,
+  );
+  const effectiveGstPaise =
+    SITE_CONFIG.bookingRules.gstRateBps > 0 && hold.quotedGstPaise > 0
+      ? Math.round(
+          (discountedSubtotalPaise * SITE_CONFIG.bookingRules.gstRateBps) /
+            10000,
+        )
+      : 0;
+  const effectiveTotalPaise = discountedSubtotalPaise + effectiveGstPaise;
+
   const effectiveRateBps = await getBrokerEffectiveRateBps(
     db,
     ctx.commissionRateBps,
   );
   const commission = computeBrokerCommission(
-    hold.quotedSubtotalPaise,
+    discountedSubtotalPaise,
     effectiveRateBps,
   );
   const walletDebitPaise = computeBrokerWalletPayable(
-    holdRes.quotedTotalPaise,
+    effectiveTotalPaise,
     commission.commissionPaise,
   );
 
@@ -111,9 +130,9 @@ export async function brokerHoldSeatsAction(rawInput: unknown) {
     ok: true as const,
     holdToken: holdRes.holdToken,
     expiresAtIso: holdRes.expiresAtIso,
-    quotedSubtotalPaise: hold.quotedSubtotalPaise,
-    quotedGstPaise: hold.quotedGstPaise,
-    quotedTotalPaise: hold.quotedTotalPaise,
+    quotedSubtotalPaise: discountedSubtotalPaise,
+    quotedGstPaise: effectiveGstPaise,
+    quotedTotalPaise: effectiveTotalPaise,
     effectiveRateBps: commission.effectiveRateBps,
     commissionPaise: commission.commissionPaise,
     wholesaleNetPaise: commission.wholesaleNetPaise,

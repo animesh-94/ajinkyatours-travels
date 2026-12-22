@@ -181,8 +181,8 @@ export function TripDateSwitcher({
                             <p className="text-base font-extrabold text-[#9A0606]">
                               {formatInrFromPaise(opt.baseFarePaise)}
                             </p>
-                            <p className="text-[10px] font-semibold text-emerald-700">
-                              5% off at checkout
+                            <p className="text-[10px] font-semibold text-zinc-600">
+                              per person
                             </p>
                           </div>
                         </button>

@@ -110,6 +110,9 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     valid: boolean;
     text: string;
   } | null>(null);
+  const [appliedBrokerCode, setAppliedBrokerCode] = React.useState<string | null>(
+    null,
+  );
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [paymentOverlayPhase, setPaymentOverlayPhase] =
     React.useState<PaymentOverlayPhase | null>(null);
@@ -138,6 +141,37 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
   });
 
   const watchedPassengers = form.watch("passengers");
+  const watchedReferralCode = form.watch("referralCode") ?? "";
+
+  React.useEffect(() => {
+    if (
+      appliedBrokerCode &&
+      watchedReferralCode.trim().toUpperCase() !== appliedBrokerCode
+    ) {
+      setAppliedBrokerCode(null);
+      setReferralNote(null);
+    }
+  }, [watchedReferralCode, appliedBrokerCode]);
+
+  const couponDiscountBps = appliedBrokerCode
+    ? SITE_CONFIG.bookingRules.brokerCouponDiscountBps
+    : 0;
+  const couponDiscountPaise =
+    couponDiscountBps > 0
+      ? Math.round((hold.quotedSubtotalPaise * couponDiscountBps) / 10000)
+      : 0;
+  const discountedSubtotalPaise = Math.max(
+    0,
+    hold.quotedSubtotalPaise - couponDiscountPaise,
+  );
+  const effectiveGstPaise =
+    SITE_CONFIG.bookingRules.gstRateBps > 0 && hold.quotedGstPaise > 0
+      ? Math.round(
+          (discountedSubtotalPaise * SITE_CONFIG.bookingRules.gstRateBps) /
+            10000,
+        )
+      : 0;
+  const payableTotalPaise = discountedSubtotalPaise + effectiveGstPaise;
 
   const handleExpire = React.useCallback(() => {
     setExpired(true);
@@ -147,11 +181,13 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
   async function handleCheckReferral() {
     const code = form.getValues("referralCode") ?? "";
     if (!code.trim()) {
+      setAppliedBrokerCode(null);
       setReferralNote(null);
       return;
     }
     const res = await validateReferralCodeAction(code);
     if (!res.ok) {
+      setAppliedBrokerCode(null);
       setReferralNote({
         valid: false,
         text: res.message ?? messages.checkout.referralInvalid,
@@ -159,13 +195,16 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
       return;
     }
     if (res.valid && res.agencyName) {
+      const normalized = code.trim().toUpperCase();
+      setAppliedBrokerCode(normalized);
       setReferralNote({
         valid: true,
-        text: formatMessage(messages.checkout.referralValid, {
+        text: `${formatMessage(messages.checkout.referralValid, {
           agency: res.agencyName,
-        }),
+        })} · ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% broker coupon discount applied`,
       });
     } else {
+      setAppliedBrokerCode(null);
       setReferralNote({
         valid: false,
         text: messages.checkout.referralInvalid,
@@ -299,7 +338,7 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     <div className="space-y-5">
       <PaymentConfirmationOverlay
         phase={paymentOverlayPhase}
-        amountPaise={hold.quotedTotalPaise}
+        amountPaise={payableTotalPaise}
         seatNumbers={hold.heldSeats.map((s) => s.seatNumber)}
       />
       {/* RedBus Top Progress Header */}
@@ -620,8 +659,10 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
               </h2>
             </div>
             <p className="mt-1 text-xs text-zinc-500">
-              Booking through a travel agent? Enter their 5-character Broker
-              Code for agency attribution.
+              Have a travel partner coupon code? Enter their 5-character Broker
+              Code and click Apply to unlock{" "}
+              {SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% off your
+              booking.
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
@@ -730,23 +771,32 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                     {formatInrFromPaise(hold.quotedSubtotalPaise)}
                   </span>
                 </div>
-                <div className="flex justify-between text-xs text-emerald-700">
-                  <span>Instant Online Discount</span>
-                  <span className="font-semibold">5% Applied</span>
-                </div>
-                <div className="flex justify-between text-zinc-600">
-                  <span>{messages.checkout.gst}</span>
-                  <span className="font-medium tabular-nums text-zinc-900">
-                    {formatInrFromPaise(hold.quotedGstPaise)}
-                  </span>
-                </div>
+                {couponDiscountPaise > 0 ? (
+                  <div className="flex justify-between text-xs text-emerald-700">
+                    <span>
+                      Broker Coupon Discount (
+                      {SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}%)
+                    </span>
+                    <span className="font-semibold tabular-nums">
+                      −{formatInrFromPaise(couponDiscountPaise)}
+                    </span>
+                  </div>
+                ) : null}
+                {effectiveGstPaise > 0 ? (
+                  <div className="flex justify-between text-zinc-600">
+                    <span>{messages.checkout.gst}</span>
+                    <span className="font-medium tabular-nums text-zinc-900">
+                      {formatInrFromPaise(effectiveGstPaise)}
+                    </span>
+                  </div>
+                ) : null}
 
                 <div className="flex items-baseline justify-between border-t border-dashed border-zinc-200 pt-3">
                   <span className="text-sm font-bold text-zinc-950">
                     {messages.checkout.totalPayable}
                   </span>
                   <span className="text-xl font-bold tracking-tight tabular-nums text-zinc-950">
-                    {formatInrFromPaise(hold.quotedTotalPaise)}
+                    {formatInrFromPaise(payableTotalPaise)}
                   </span>
                 </div>
               </div>
@@ -762,7 +812,7 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                   {isSubmitting
                     ? "Opening Razorpay..."
                     : formatMessage(messages.checkout.payButton, {
-                        total: formatInrFromPaise(hold.quotedTotalPaise),
+                        total: formatInrFromPaise(payableTotalPaise),
                       })}
                 </span>
                 <ArrowRight

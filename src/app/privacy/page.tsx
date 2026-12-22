@@ -72,8 +72,8 @@ export default function PrivacyPage() {
                 phone/WhatsApp.
               </li>
               <li>
-                Maintaining GST billing records required under Indian tax law
-                (GSTIN: {SITE_CONFIG.gstNumber}).
+                Maintaining booking receipts and payment records required for
+                passenger support and accounting under {SITE_CONFIG.legalEntityName}.
               </li>
             </ul>
           </section>

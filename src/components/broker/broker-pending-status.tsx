@@ -38,7 +38,7 @@ export function BrokerPendingStatus({ broker }: { broker: BrokerContext }) {
                 <div>
                   <p className="font-semibold text-foreground">Submitted</p>
                   <p className="text-sm text-muted-foreground">
-                    Agency details, GSTIN, PAN, and 3 KYC documents stored.
+                    Agency details, Aadhaar card, and bank account details stored.
                   </p>
                 </div>
               </li>
@@ -49,8 +49,8 @@ export function BrokerPendingStatus({ broker }: { broker: BrokerContext }) {
                 <div>
                   <p className="font-semibold text-foreground">Under review</p>
                   <p className="text-sm text-muted-foreground">
-                    An administrator verifies your PAN, GST certificate, and
-                    assigns your commission tier.
+                    An administrator verifies your Aadhaar card and bank details
+                    to activate your broker coupon code.
                   </p>
                 </div>
               </li>

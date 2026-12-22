@@ -343,6 +343,42 @@ export async function createPendingBookingAndOrder(
         ? tripRow.trip.baseFarePaise
         : heldSeats.reduce((sum, s) => sum + s.seatFarePaise, 0);
 
+    // Apply Broker Coupon Code discount ONLY when a valid broker code is entered or booked via Broker Portal
+    const couponDiscountBps = resolvedBrokerId
+      ? SITE_CONFIG.bookingRules.brokerCouponDiscountBps
+      : 0;
+    const couponDiscountPaise =
+      couponDiscountBps > 0
+        ? Math.round((hold.quotedSubtotalPaise * couponDiscountBps) / 10000)
+        : 0;
+    const finalSubtotalPaise = Math.max(
+      100,
+      hold.quotedSubtotalPaise - couponDiscountPaise,
+    );
+    const finalGstPaise =
+      SITE_CONFIG.bookingRules.gstRateBps > 0 && hold.quotedGstPaise > 0
+        ? Math.round(
+            (finalSubtotalPaise * SITE_CONFIG.bookingRules.gstRateBps) / 10000,
+          )
+        : 0;
+    const finalTotalPaise = finalSubtotalPaise + finalGstPaise;
+
+    const finalAppliedRules =
+      couponDiscountPaise > 0
+        ? [
+            ...(hold.appliedPricingRules ?? []),
+            {
+              ruleId: null,
+              name: `Broker Coupon${brokerReferralCode ? ` (${brokerReferralCode})` : ""} -${couponDiscountBps / 100}%`,
+              ruleType: "FLAT_ADJUSTMENT" as const,
+              priority: 99999,
+              multiplierBps: -couponDiscountBps,
+              flatAdjustmentPaise: -couponDiscountPaise,
+              deltaPaise: -couponDiscountPaise,
+            },
+          ]
+        : hold.appliedPricingRules;
+
     // If a customer applies a broker's 5-char code OR a broker books directly,
     // mark the transaction as broker-attributed ("BROKER_PORTAL") for commission split.
     const resolvedChannel = resolvedBrokerId
@@ -365,11 +401,10 @@ export async function createPendingBookingAndOrder(
         brokerId: resolvedBrokerId,
         bookedByUserId: actorContext?.bookedByUserId ?? null,
         baseFareTotalPaise,
-        pricingAdjustmentPaise:
-          hold.quotedSubtotalPaise - baseFareTotalPaise,
-        gstPaise: hold.quotedGstPaise,
-        totalAmountPaise: hold.quotedTotalPaise,
-        appliedPricingRules: hold.appliedPricingRules,
+        pricingAdjustmentPaise: finalSubtotalPaise - baseFareTotalPaise,
+        gstPaise: finalGstPaise,
+        totalAmountPaise: finalTotalPaise,
+        appliedPricingRules: finalAppliedRules,
         brokerCommissionRateBps: brokerRateBps,
         brokerCommissionPaise,
         status: "PENDING_PAYMENT",
@@ -382,9 +417,9 @@ export async function createPendingBookingAndOrder(
     }
 
     const perSeatBase = Math.floor(
-      hold.quotedTotalPaise / input.passengers.length,
+      finalTotalPaise / input.passengers.length,
     );
-    const remainder = hold.quotedTotalPaise % input.passengers.length;
+    const remainder = finalTotalPaise % input.passengers.length;
 
     await tx.insert(bookingSeats).values(
       input.passengers.map((pax, index) => ({
@@ -404,7 +439,7 @@ export async function createPendingBookingAndOrder(
       Boolean(brokerRazorpayAccountId) &&
       brokerCommissionPaise !== null &&
       brokerCommissionPaise > 0 &&
-      brokerCommissionPaise < hold.quotedTotalPaise;
+      brokerCommissionPaise < finalTotalPaise;
 
     const insertedPayments = await tx
       .insert(payments)
@@ -412,7 +447,7 @@ export async function createPendingBookingAndOrder(
         bookingId: booking.id,
         idempotencyKey: `pay_${input.idempotencyKey}`,
         gatewayName: gateway.name,
-        amountPaise: hold.quotedTotalPaise,
+        amountPaise: finalTotalPaise,
         currency: SITE_CONFIG.currency,
         status: "CREATED",
         routeTransferAccountId: canRouteSplit ? brokerRazorpayAccountId : null,

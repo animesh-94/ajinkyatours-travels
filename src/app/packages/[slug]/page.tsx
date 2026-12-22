@@ -51,7 +51,7 @@ export async function generateMetadata({
   }
   return {
     title: `${pkg.detailTitle} — ${SITE_CONFIG.brandName}`,
-    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus rates across 24 pickup points with 5% instant online discount.`,
+    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus package across 24 pickup points at flat ₹6,500 per person.`,
     alternates: {
       canonical: `/packages/${pkg.slug}`,
     },

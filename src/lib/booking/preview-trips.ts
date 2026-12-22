@@ -53,7 +53,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 37,
-    finalPriceInclusivePaise: 598500, // ₹6,000 - 5% discount (₹5,700) + 5% GST
+    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
   },
   {
     id: "preview-mumbai-ashta-ac",
@@ -80,7 +80,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 35,
-    finalPriceInclusivePaise: 648375, // ₹6,500 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
   },
   {
     id: "preview-mumbai-shastrokta-nonac",
@@ -107,7 +107,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 39,
-    finalPriceInclusivePaise: 698250, // ₹7,000 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
   },
   {
     id: "preview-mumbai-shastrokta-ac",
@@ -134,7 +134,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 36,
-    finalPriceInclusivePaise: 748125, // ₹7,500 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
   },
   {
     id: "preview-mumbai-ashta2d-nonac",
@@ -161,7 +161,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 41,
-    finalPriceInclusivePaise: 468825, // ₹4,700 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
   },
   {
     id: "preview-mumbai-ashta2d-ac",
@@ -188,7 +188,7 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     ],
     totalSeats: 49,
     seatsAvailable: 38,
-    finalPriceInclusivePaise: 488775, // ₹4,900 - 5% discount + 5% GST
+    finalPriceInclusivePaise: 650000, // ₹6,500 flat per person
   },
 ];
 

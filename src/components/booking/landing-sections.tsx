@@ -21,9 +21,9 @@ const STATS_EN = [
     note: "Jejuri–Balaji (3D), Shastrokta (3D) & 2-Day",
   },
   {
-    value: "5% Off",
-    label: "Every Online Booking",
-    note: "Applied automatically at checkout",
+    value: "₹6,500",
+    label: "Flat Per Person",
+    note: "All 3 routes · transparent fares",
   },
   {
     value: "49 Seats",
@@ -44,9 +44,9 @@ const STATS_MR = [
     note: "जेजुरी–बालाजी (३ दि.), शास्त्रोक्त (३ दि.) व २ दिवस",
   },
   {
-    value: "५% सवलत",
-    label: "प्रत्येक बुकिंगवर",
-    note: "ऑनलाइन व्यवहारावर थेट लागू",
+    value: "₹६,५००",
+    label: "प्रति व्यक्ती दर",
+    note: "सर्व ३ मार्गांवर एकसमान पारदर्शक दर",
   },
   {
     value: "४९ आसने",
@@ -161,8 +161,8 @@ export function LandingSections({ locale = "en" }: { locale?: Locale }) {
               </h2>
               <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
                 {locale === "mr"
-                  ? "मुंबईतून सुटणाऱ्या लक्झरी बस किंवा खाजगी कार पॅकेजेस तपासा आणि ५% सवलतीसह जागा बुक करा."
-                  : "Compare our Mumbai luxury AC coaches and private family car packages and enjoy an automatic 5% discount on every booking."}
+                  ? "मुंबईतून सुटणाऱ्या लक्झरी बस पॅकेजेस तपासा आणि ₹६,५०० प्रति व्यक्ती दरात जागा बुक करा."
+                  : "Compare our Mumbai 2×2 AC luxury coach packages and reserve your exact seats at a flat ₹6,500 per person."}
               </p>
             </div>
 

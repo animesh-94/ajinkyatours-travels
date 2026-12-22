@@ -49,7 +49,7 @@ ${pkg.shrinesSubtitle}
 - **Duration:** ${pkg.durationLabel}
 - **Coach:** ${pkg.vehicleLabel}
 - **Pickup Corridor:** ${pkg.pickupCorridorSummary}
-- **Online Discount:** 5% instant online discount before 5% GST
+- **Tariff:** Flat ₹6,500 per person (optional 5% broker coupon code discount at checkout)
 - **Book Online:** ${canonical}
 
 ## Published Tariffs (Per Person)
@@ -112,7 +112,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 
 # ${SITE_CONFIG.brandName}
 
-> ${SITE_CONFIG.legalEntityName} operates dedicated 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai with verified hotel stays, daily vegetarian meals, exact 49-seat coach map selection, and an automatic 5% instant online discount.
+> ${SITE_CONFIG.legalEntityName} operates dedicated 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai with verified hotel stays, daily vegetarian meals, exact 49-seat coach map selection, and flat ₹6,500 per person fares.
 
 ## Official Mumbai Yatra Packages
 
@@ -124,7 +124,7 @@ First pickup: **01. Borivali – National Park (4:45 AM)** → Dadar – Veer Ko
 
 ## Head Office & Helplines
 
-- **Legal Entity:** ${SITE_CONFIG.legalEntityName} (GSTIN: ${SITE_CONFIG.gstNumber})
+- **Legal Entity:** ${SITE_CONFIG.legalEntityName}
 - **Address:** ${SITE_CONFIG.officeAddressEn}
 - **Booking Helpline:** ${SITE_CONFIG.supportPhone} (6:00 AM – 10:00 PM IST)
 - **24x7 On-Route Support:** ${SITE_CONFIG.emergencyPhone}
@@ -164,12 +164,12 @@ Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName
 - **3 Official Circuits:** Ashtavinayak–Jejuri–Balaji (3 Days, Every Friday), Shastrokta Ashtavinayak (3 Days, Every Friday), & Ashtavinayak (2 Days, Every Month)
 - **Coach Standard:** Official 49-seat 2x2 Push-Back AC Luxury Bus (Seats A–N & 1–35)
 - **Pickup Corridor:** 24 timed Mumbai, Thane & Navi Mumbai boarding stops (Borivali 4:45 AM through Kalamboli 8:00 AM) with matching return drops
-- **Online Discount:** Automatic 5% instant online discount before 5% GST with 7-minute checkout seat hold
+- **Fare Policy:** Flat ₹6,500 per person across all 3 routes with 7-minute checkout seat hold (optional 5% broker coupon code discount at checkout)
 
 ## Contact
 
 - Helpline: ${SITE_CONFIG.supportPhone} | Emergency: ${SITE_CONFIG.emergencyPhone}
-- Email: ${SITE_CONFIG.supportEmail} | GSTIN: ${SITE_CONFIG.gstNumber}
+- Email: ${SITE_CONFIG.supportEmail}
 `;
   }
 
@@ -186,7 +186,6 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 - **Booking Helpline:** ${SITE_CONFIG.supportPhone} (Daily 6:00 AM – 10:00 PM IST)
 - **24x7 On-Route Emergency Support:** ${SITE_CONFIG.emergencyPhone}
 - **Email & Corporate Desk:** ${SITE_CONFIG.supportEmail}
-- **GSTIN:** ${SITE_CONFIG.gstNumber}
 `;
   }
 
@@ -200,7 +199,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 # Terms & Conditions — ${SITE_CONFIG.legalEntityName}
 
 1. **Seat Holds & Reservations:** Seats selected on the 49-seat 2x2 AC Luxury Bus map are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes during Razorpay checkout. Maximum ${SITE_CONFIG.bookingRules.maxSeatsPerBooking} seats per online transaction.
-2. **Online Discount & GST:** Every online booking receives an automatic ${SITE_CONFIG.bookingRules.universalDiscountBps / 100}% instant discount applied before ${SITE_CONFIG.bookingRules.gstRateBps / 100}% GST (GSTIN: ${SITE_CONFIG.gstNumber}).
+2. **Tariff & Broker Coupons:** Flat ₹6,500 per person across all 3 official routes. Verified travel partner / broker coupon codes entered at checkout receive ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% off.
 3. **Reporting & Photo ID:** Report 15 minutes prior to your selected pickup stop time (Borivali 4:45 AM – Kalamboli 8:00 AM) with a valid government photo ID.
 4. **Cancellations & Refunds:** Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours before departure are eligible for a refund processed via Razorpay within 5–7 business days.
 5. **Contact:** ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.supportEmail}.
@@ -233,7 +232,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 
 # Privacy Policy — ${SITE_CONFIG.legalEntityName}
 
-- **Data Collected:** Only booking, passenger manifest, boarding point, and GST billing details required to deliver your yatra.
+- **Data Collected:** Only booking, passenger manifest, boarding point, and payment receipt details required to deliver your yatra.
 - **Payment Security:** Processed via Razorpay under PCI-DSS standards; no card numbers, CVV, or UPI PINs are stored on our servers.
 - **No Third-Party Selling:** Passenger data is never sold to marketers and is shared solely with assigned hotels and coach dispatch teams for trip operations.
 - **Privacy Requests:** Email ${SITE_CONFIG.supportEmail} or call ${SITE_CONFIG.supportPhone}.

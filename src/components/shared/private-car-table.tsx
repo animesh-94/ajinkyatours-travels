@@ -71,8 +71,7 @@ export function PrivateCarTable({ packages, onBookCar }: PrivateCarTableProps) {
                       {formatInrFromPaise(pkg.finalPriceInclusivePaise)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {messages.trip.fullCarPackage} ·{" "}
-                      {messages.trip.gstInclusive}
+                      {messages.trip.fullCarPackage}
                     </p>
                   </td>
                   <td className="px-4 py-3.5 text-right">
@@ -135,8 +134,7 @@ export function PrivateCarTable({ packages, onBookCar }: PrivateCarTableProps) {
                     {formatInrFromPaise(pkg.finalPriceInclusivePaise)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {messages.trip.fullCarPackage} ·{" "}
-                    {messages.trip.gstInclusive}
+                    {messages.trip.fullCarPackage}
                   </p>
                 </div>
                 <Button disabled={soldOut} onClick={() => onBookCar(pkg.id)}>

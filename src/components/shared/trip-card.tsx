@@ -75,7 +75,8 @@ export function TripCard({ trip, onSelect }: TripCardProps) {
               {formatInrFromPaise(trip.finalPriceInclusivePaise)}
             </p>
             <p className="text-xs text-muted-foreground">
-              {messages.trip.perSeat} · {messages.trip.gstInclusive}
+              {messages.trip.perSeat}
+              {gstRateBps > 0 ? ` · ${messages.trip.gstInclusive}` : ""}
             </p>
             <p
               className={
@@ -127,7 +128,7 @@ export function TripCard({ trip, onSelect }: TripCardProps) {
       </div>
 
       {showBreakup ? (
-        <div className="mt-3 grid gap-2 border-t border-border pt-3 text-sm sm:grid-cols-3">
+        <div className="mt-3 grid gap-2 border-t border-border pt-3 text-sm sm:grid-cols-2">
           <div className="flex justify-between sm:block">
             <span className="text-muted-foreground">
               {messages.checkout.subtotal}:{" "}
@@ -136,14 +137,16 @@ export function TripCard({ trip, onSelect }: TripCardProps) {
               {formatInrFromPaise(subtotalBeforeGst)}
             </span>
           </div>
-          <div className="flex justify-between sm:block">
-            <span className="text-muted-foreground">
-              {messages.checkout.gst}:{" "}
-            </span>
-            <span className="font-semibold tabular-nums text-foreground">
-              {formatInrFromPaise(gstPaise)}
-            </span>
-          </div>
+          {gstPaise > 0 ? (
+            <div className="flex justify-between sm:block">
+              <span className="text-muted-foreground">
+                {messages.checkout.gst}:{" "}
+              </span>
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatInrFromPaise(gstPaise)}
+              </span>
+            </div>
+          ) : null}
           <div className="flex justify-between sm:block sm:text-right">
             <span className="text-muted-foreground">
               {messages.checkout.totalPayable}:{" "}

@@ -147,10 +147,10 @@ export function PackageDetailClient({
               <span className="inline-flex rounded-md bg-[#9A0606] px-4 py-1.5 text-sm font-bold text-white sm:text-base">
                 {isMr ? "यात्रा दर (Tour Cost)" : "Tour Cost"}
               </span>
-              <span className="text-xs font-bold text-emerald-800 sm:text-base">
+              <span className="text-xs font-bold text-zinc-700 sm:text-base">
                 {isMr
-                  ? "ऑनलाइन बुकिंगवर ५% थेट सवलत लागू"
-                  : "5% Instant Online Discount Applied at Checkout"}
+                  ? "संपूर्ण यात्रेसाठी एकसमान दर · ₹६,५०० प्रति व्यक्ती"
+                  : "Flat ₹6,500 Per Person · All Inclusive Tariff"}
               </span>
             </div>
 
@@ -183,9 +183,6 @@ export function PackageDetailClient({
                       <div className="text-right tabular-nums">
                         <p className="text-lg font-bold text-zinc-950">
                           {formatInrFromPaise(tier.perAdultPaise)}
-                        </p>
-                        <p className="text-xs font-semibold text-emerald-800">
-                          5% off online
                         </p>
                       </div>
                     </div>
@@ -268,9 +265,6 @@ export function PackageDetailClient({
                       >
                         <span className="text-xl font-bold text-zinc-950">
                           {formatInrFromPaise(tier.perAdultPaise)}
-                        </span>
-                        <span className="block text-sm font-semibold text-emerald-800">
-                          5% off online
                         </span>
                       </td>
                     ))}

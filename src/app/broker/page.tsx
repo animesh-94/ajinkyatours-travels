@@ -60,7 +60,7 @@ export default async function BrokerDashboardPage() {
             )}
           </p>
           <p className="mt-1 text-xs font-medium text-zinc-500">
-            Per confirmed booking · 5% off retail
+            Per confirmed booking · 5% broker coupon
           </p>
         </div>
 

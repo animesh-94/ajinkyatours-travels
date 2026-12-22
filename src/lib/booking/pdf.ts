@@ -23,7 +23,7 @@ export async function generateTicketPdf(
     color: rgb(0.06, 0.09, 0.16),
   });
   y -= 20;
-  page.drawText(`${SITE_CONFIG.taglineEn} | GSTIN: ${SITE_CONFIG.gstNumber}`, {
+  page.drawText(SITE_CONFIG.taglineEn, {
     x: left,
     y,
     size: 10,
@@ -120,19 +120,25 @@ export async function generateTicketPdf(
   });
 
   y -= 20;
-  page.drawText(
-    `Base Fare: ${formatInrFromPaise(ticket.baseFareTotalPaise)}   |   Dynamic Adj: ${formatInrFromPaise(ticket.pricingAdjustmentPaise)}   |   GST: ${formatInrFromPaise(ticket.gstPaise)}`,
-    {
-      x: left,
-      y,
-      size: 10,
-      font: fontRegular,
-      color: rgb(0.2, 0.24, 0.3),
-    },
-  );
+  const fareParts = [
+    `Base Fare: ${formatInrFromPaise(ticket.baseFareTotalPaise)}`,
+    ...(ticket.pricingAdjustmentPaise !== 0
+      ? [`Adjustment: ${formatInrFromPaise(ticket.pricingAdjustmentPaise)}`]
+      : []),
+    ...(ticket.gstPaise > 0
+      ? [`Tax: ${formatInrFromPaise(ticket.gstPaise)}`]
+      : []),
+  ];
+  page.drawText(fareParts.join("   |   "), {
+    x: left,
+    y,
+    size: 10,
+    font: fontRegular,
+    color: rgb(0.2, 0.24, 0.3),
+  });
   y -= 20;
   page.drawText(
-    `Total Amount (GST Inclusive): ${formatInrFromPaise(ticket.totalAmountPaise)}`,
+    `Total Amount Paid: ${formatInrFromPaise(ticket.totalAmountPaise)}`,
     {
       x: left,
       y,

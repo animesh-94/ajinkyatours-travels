@@ -42,7 +42,7 @@ function buildDemoTrips(): TripCardItem[] {
         amenities: ["2x2 Push-Back AC Coach", "49-Seat Official Matrix"],
         totalSeats: 49,
         seatsAvailable: idx === 0 ? 34 : 49,
-        finalPriceInclusivePaise: 598500,
+        finalPriceInclusivePaise: 650000,
       },
       {
         id: `demo-ashta-ac-${idx}`,
@@ -63,7 +63,7 @@ function buildDemoTrips(): TripCardItem[] {
         amenities: ["2x2 Push-Back AC Coach", "AC Hotel Stay"],
         totalSeats: 49,
         seatsAvailable: idx === 0 ? 41 : 49,
-        finalPriceInclusivePaise: 648375,
+        finalPriceInclusivePaise: 650000,
       },
       {
         id: `demo-shastrokta-nonac-${idx}`,
@@ -84,7 +84,7 @@ function buildDemoTrips(): TripCardItem[] {
         amenities: ["2x2 Push-Back AC Coach", "Shastrokta Sequence"],
         totalSeats: 49,
         seatsAvailable: idx === 0 ? 44 : 49,
-        finalPriceInclusivePaise: 698250,
+        finalPriceInclusivePaise: 650000,
       },
     );
   });
@@ -171,7 +171,7 @@ export default async function DevBrokerPreviewPage({
                 ₹500
               </p>
               <p className="mt-1 text-xs font-medium text-zinc-500">
-                Per confirmed booking · 5% off retail
+                Per confirmed booking · 5% broker coupon
               </p>
             </div>
 

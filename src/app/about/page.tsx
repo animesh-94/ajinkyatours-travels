@@ -33,9 +33,9 @@ const FACTS = [
     detail: "Giridhari Sadan, D.L. Vaidya Road, Dadar (W), Mumbai 400028",
   },
   {
-    value: "5% Off",
-    label: "Every Online Booking",
-    detail: "Transparent GST-inclusive billing with instant seat confirmation",
+    value: "₹6,500",
+    label: "Flat Per Person",
+    detail: "Transparent fares across all 3 routes with instant seat confirmation",
   },
 ] as const;
 
@@ -53,7 +53,7 @@ const PRINCIPLES = [
   {
     num: "03",
     title: "Exact Seat Selection & Transparent Fares",
-    body: "Choose your preferred seat numbers directly on our official 49-seat 2×2 coach layout with a 7-minute checkout hold. Both AC and Non-AC hotel room tariffs are published upfront with a 5% online discount.",
+    body: "Choose your preferred seat numbers directly on our official 49-seat 2×2 coach layout with a 7-minute checkout hold. Both AC and Non-AC hotel room options are available at a flat ₹6,500 per person across all routes.",
   },
 ] as const;
 

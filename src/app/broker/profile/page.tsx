@@ -66,23 +66,19 @@ export default async function BrokerProfilePage() {
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Settlement Bank</dt>
+            <dt className="text-muted-foreground">Settlement Bank Account</dt>
             <dd className="mt-0.5 text-base text-foreground">
               {profile.broker.bankAccountHolder
-                ? `${profile.broker.bankAccountHolder} · IFSC ${profile.broker.bankIfsc ?? "—"}`
-                : "Provided via Razorpay Route onboarding"}
+                ? `${profile.broker.bankAccountHolder}${profile.broker.bankAccountNumber ? ` · A/C ••••${profile.broker.bankAccountNumber.slice(-4)}` : ""} · IFSC ${profile.broker.bankIfsc ?? "—"}`
+                : "Provided via partner onboarding"}
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">GSTIN</dt>
+            <dt className="text-muted-foreground">Aadhaar Number</dt>
             <dd className="mt-0.5 font-mono text-base tabular-nums text-foreground">
-              {profile.broker.gstNumber}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">PAN</dt>
-            <dd className="mt-0.5 font-mono text-base tabular-nums text-foreground">
-              {profile.broker.panNumber}
+              {profile.broker.aadhaarNumber
+                ? `XXXX XXXX ${profile.broker.aadhaarNumber.slice(-4)}`
+                : "Not provided"}
             </dd>
           </div>
           <div>
@@ -110,7 +106,7 @@ export default async function BrokerProfilePage() {
             >
               <div>
                 <p className="text-base font-semibold text-foreground">
-                  {doc.docType.replace("_", " ")}
+                  {doc.docType.replace(/_/g, " ")}
                 </p>
                 <p className="text-xs tabular-nums text-muted-foreground">
                   {doc.fileName} · {Math.ceil(doc.sizeBytes / 1024)} KB ·

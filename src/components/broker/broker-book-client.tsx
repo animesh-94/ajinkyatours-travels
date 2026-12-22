@@ -434,7 +434,7 @@ export function BrokerBookClient({
           </button>
         ) : (
           <span className="text-xs font-semibold text-emerald-700">
-            5% Instant Discount + ₹500 Partner Commission
+            5% Broker Coupon Discount + ₹500 Partner Commission
           </span>
         )}
       </div>
@@ -791,18 +791,20 @@ export function BrokerBookClient({
             <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4">
               <div className="flex justify-between">
                 <span className="text-zinc-600">
-                  Discounted Subtotal (5% Off)
+                  Broker Coupon Subtotal (5% Off)
                 </span>
                 <span className="font-semibold tabular-nums text-zinc-950">
                   {formatInrFromPaise(heldSummary.quotedSubtotalPaise)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-600">GST (5%)</span>
-                <span className="font-semibold tabular-nums text-zinc-950">
-                  {formatInrFromPaise(heldSummary.quotedGstPaise)}
-                </span>
-              </div>
+              {heldSummary.quotedGstPaise > 0 ? (
+                <div className="flex justify-between">
+                  <span className="text-zinc-600">Tax</span>
+                  <span className="font-semibold tabular-nums text-zinc-950">
+                    {formatInrFromPaise(heldSummary.quotedGstPaise)}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex justify-between border-t border-zinc-200 pt-2 font-bold text-zinc-950">
                 <span>Customer Payable</span>
                 <span className="tabular-nums">

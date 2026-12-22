@@ -28,8 +28,9 @@ export interface AdminBrokerRow {
   contactPerson: string;
   phone: string;
   email: string;
-  gstNumber: string | null;
-  panNumber: string;
+  aadhaarNumber?: string | null;
+  gstNumber?: string | null;
+  panNumber?: string | null;
   address: string;
   status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
   rejectionReason: string | null;
@@ -542,15 +543,22 @@ export function BrokersAdminClient({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">PAN</dt>
-                  <dd className="font-mono text-foreground">
-                    {selected.panNumber}
+                  <dt className="text-muted-foreground">Aadhaar Number</dt>
+                  <dd className="font-mono tabular-nums text-foreground">
+                    {selected.aadhaarNumber
+                      ? selected.aadhaarNumber.replace(
+                          /(\d{4})(\d{4})(\d{4})/,
+                          "$1 $2 $3",
+                        )
+                      : "Not provided"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">GSTIN</dt>
-                  <dd className="font-mono text-foreground">
-                    {selected.gstNumber ?? "Not provided"}
+                  <dt className="text-muted-foreground">Bank Account &amp; IFSC</dt>
+                  <dd className="font-mono tabular-nums text-foreground">
+                    {selected.bankAccountNumber
+                      ? `${selected.bankAccountNumber} (${selected.bankIfsc ?? "—"})`
+                      : "Not provided"}
                   </dd>
                 </div>
               </dl>
@@ -684,7 +692,7 @@ export function BrokersAdminClient({
                   id="broker-status-reason"
                   value={statusReason}
                   onChange={(e) => setStatusReason(e.target.value)}
-                  placeholder="e.g. Verified PAN & GST certificate, or PAN mismatch"
+                  placeholder="e.g. Verified Aadhaar card & bank details, or IFSC mismatch"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
