@@ -30,6 +30,9 @@ export const holdSeatsInputSchema = z.object({
   boardingStopId: z.string().uuid("Select a boarding point"),
   droppingStopId: z.string().uuid("Select a dropping point"),
   quotedTotalPaise: z.number().int().positive().optional(),
+  adultCount: z.number().int().min(1).max(6).optional(),
+  childWithSeatCount: z.number().int().min(0).max(5).optional(),
+  childWithoutSeatCount: z.number().int().min(0).max(4).optional(),
 });
 
 export const passengerInputSchema = z.object({

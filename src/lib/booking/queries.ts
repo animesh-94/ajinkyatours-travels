@@ -146,6 +146,7 @@ export async function searchPublicTrips(
       amenities: row.vehicle.amenities,
       totalSeats: row.vehicle.totalSeats,
       seatsAvailable: availableCount,
+      baseFarePaise: row.trip.baseFarePaise,
       finalPriceInclusivePaise: fare.finalInclusivePaise,
     });
   }
@@ -164,6 +165,7 @@ export interface RouteStopOption {
 export interface TripDetailData {
   tripId: string;
   routeCode?: string;
+  baseFarePaise?: number;
   routeNameEn: string;
   routeNameMr: string;
   departureTimeIso: string;
@@ -257,6 +259,7 @@ export async function getTripDetailWithSeats(
       colIndex: s.colIndex,
       isLadiesOnly: s.isLadiesOnly,
       status: s.status,
+      baseFarePaise: s.seatFarePaise,
       fareInclusivePaise: seatFare.finalInclusivePaise,
     };
   });
@@ -264,6 +267,7 @@ export async function getTripDetailWithSeats(
   return {
     tripId: row.trip.id,
     routeCode: row.route.code,
+    baseFarePaise: row.trip.baseFarePaise,
     routeNameEn: row.route.nameEn,
     routeNameMr: row.route.nameMr,
     departureTimeIso: row.trip.departureTime.toISOString(),
@@ -320,6 +324,7 @@ export interface CheckoutHoldView {
   quotedSubtotalPaise: number;
   quotedGstPaise: number;
   quotedTotalPaise: number;
+  passengerMixSummary?: string | null;
   heldSeats: {
     id: string;
     seatNumber: string;
@@ -377,6 +382,15 @@ export async function getCheckoutHoldDetails(
   const boarding = stops.find((s) => s.id === row.hold.boardingStopId);
   const dropping = stops.find((s) => s.id === row.hold.droppingStopId);
 
+  const mixRule = Array.isArray(row.hold.appliedPricingRules)
+    ? row.hold.appliedPricingRules.find((r) =>
+        r.name.startsWith("Travellers: "),
+      )
+    : undefined;
+  const passengerMixSummary = mixRule
+    ? mixRule.name.replace(/^Travellers:\s*/, "")
+    : null;
+
   return {
     holdToken,
     tripId: row.hold.tripId,
@@ -394,6 +408,7 @@ export async function getCheckoutHoldDetails(
     quotedSubtotalPaise: row.hold.quotedSubtotalPaise,
     quotedGstPaise: row.hold.quotedGstPaise,
     quotedTotalPaise: row.hold.quotedTotalPaise,
+    passengerMixSummary,
     heldSeats: heldSeats.map((s) => ({
       id: s.id,
       seatNumber: s.seatNumber,

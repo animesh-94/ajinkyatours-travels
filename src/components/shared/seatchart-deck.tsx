@@ -327,7 +327,9 @@ export function SeatchartDeck({
                       ? "ladies"
                       : "available";
 
-              const fareRs = Math.round(seat.fareInclusivePaise / 100);
+              const displayFarePaise =
+                seat.baseFarePaise ?? seat.fareInclusivePaise;
+              const fareRs = Math.round(displayFarePaise / 100);
               const subCaption =
                 seat.status === "BOOKED" || seat.status === "BLOCKED"
                   ? "Sold"
@@ -341,7 +343,7 @@ export function SeatchartDeck({
                 `Seat ${seat.seatNumber}`,
                 seat.seatType === "SLEEPER" ? "Sleeper" : "Seater",
                 isSelected ? "Selected" : seat.status,
-                formatInrFromPaise(seat.fareInclusivePaise),
+                formatInrFromPaise(displayFarePaise),
                 seat.isLadiesOnly ? "Ladies Only" : null,
               ]
                 .filter(Boolean)

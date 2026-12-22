@@ -600,14 +600,20 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
     weeksCount: 8,
   });
 
-  // 7. Pricing Rules (insert only if table empty so admin toggles stay intact)
-  const existingRules = await db.select({ id: pricingRules.id }).from(pricingRules).limit(1);
+  // 7. Pricing Rules (insert only if table empty; keep Friday weekend surcharge OFF by default)
+  const existingRules = await db
+    .select({
+      id: pricingRules.id,
+      ruleType: pricingRules.ruleType,
+      isEnabled: pricingRules.isEnabled,
+    })
+    .from(pricingRules);
   if (existingRules.length === 0) {
     await db.insert(pricingRules).values([
       {
         name: "Last 10% Seats Inventory Surge",
         ruleType: "LOW_INVENTORY_SURGE",
-        isEnabled: true,
+        isEnabled: false,
         priority: 10,
         thresholdPct: 10,
         multiplierBps: 1500,
@@ -616,7 +622,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       {
         name: "Weekend Yatra Departure Surcharge",
         ruleType: "WEEKEND_SURCHARGE",
-        isEnabled: true,
+        isEnabled: false,
         priority: 20,
         multiplierBps: 1000,
         flatAdjustmentPaise: 0,
@@ -630,6 +636,12 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
         flatAdjustmentPaise: 0,
       },
     ]);
+  } else {
+    // Ensure default Friday departures use exact published brochure base rates
+    await db
+      .update(pricingRules)
+      .set({ isEnabled: false, updatedAt: new Date() })
+      .where(eq(pricingRules.ruleType, "WEEKEND_SURCHARGE"));
   }
 
   return {

@@ -17,6 +17,7 @@ export type TripCardItem = {
   amenities: string[];
   totalSeats: number;
   seatsAvailable: number;
+  baseFarePaise?: number;
   finalPriceInclusivePaise: number;
 };
 
@@ -36,6 +37,7 @@ export type SeatMapCell = {
   colIndex: number;
   isLadiesOnly: boolean;
   status: "AVAILABLE" | "HELD" | "BOOKED" | "BLOCKED";
+  baseFarePaise?: number;
   fareInclusivePaise: number;
 };
 

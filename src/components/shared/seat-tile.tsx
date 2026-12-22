@@ -77,6 +77,8 @@ export function SeatTile({
             ? "bg-pink-400/35"
             : "bg-emerald-500/25";
 
+  const displayFarePaise = seat.baseFarePaise ?? seat.fareInclusivePaise;
+
   return (
     <motion.button
       type="button"
@@ -84,7 +86,7 @@ export function SeatTile({
       tabIndex={isBooked ? -1 : 0}
       onClick={() => onToggle(seat)}
       aria-pressed={selected}
-      aria-label={`Seat ${seat.seatNumber}, ${deckLabel}, ${posLabel}, ${statusLabel}, ${formatCompactInr(seat.fareInclusivePaise)}`}
+      aria-label={`Seat ${seat.seatNumber}, ${deckLabel}, ${posLabel}, ${statusLabel}, ${formatCompactInr(displayFarePaise)}`}
       whileHover={
         disabled || reducedMotion ? undefined : { y: -1.5, scale: 1.03 }
       }
@@ -130,7 +132,7 @@ export function SeatTile({
             ) : isBooked ? (
               "Sold"
             ) : showPrice ? (
-              formatCompactInr(seat.fareInclusivePaise)
+              formatCompactInr(displayFarePaise)
             ) : null}
           </span>
         </>
@@ -167,7 +169,7 @@ export function SeatTile({
             ) : isBooked ? (
               "Sold"
             ) : showPrice ? (
-              formatCompactInr(seat.fareInclusivePaise)
+              formatCompactInr(displayFarePaise)
             ) : null}
           </span>
         </>

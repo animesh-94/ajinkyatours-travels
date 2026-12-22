@@ -698,18 +698,28 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
               </div>
 
               {/* Selected Seat Chips */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3.5 text-xs">
-                <span className="font-medium text-zinc-500">Selected Seats</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {hold.heldSeats.map((s) => (
-                    <span
-                      key={s.id}
-                      className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-800"
-                    >
-                      {s.seatNumber}
-                    </span>
-                  ))}
+              <div className="space-y-2 border-t border-zinc-100 pt-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-zinc-500">Selected Seats</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {hold.heldSeats.map((s) => (
+                      <span
+                        key={s.id}
+                        className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-800"
+                      >
+                        {s.seatNumber}
+                      </span>
+                    ))}
+                  </div>
                 </div>
+                {hold.passengerMixSummary ? (
+                  <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5">
+                    <span className="font-medium text-zinc-600">Travellers</span>
+                    <span className="font-bold text-zinc-900">
+                      {hold.passengerMixSummary}
+                    </span>
+                  </div>
+                ) : null}
               </div>
 
               {/* Fare Breakdown */}

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Clock, MapPin, Search, X } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Minus, Plus, Search, Users, X } from "lucide-react";
 import { holdSeatsAction } from "@/actions/booking";
 import { triggerBusRouteLoader } from "@/components/layout/bus-route-loader";
 import { useLocale } from "@/components/layout/locale-provider";
@@ -10,6 +10,10 @@ import { SeatMap } from "@/components/shared/seat-map";
 import { ErrorState } from "@/components/ui/error-state";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
+import {
+  computePassengerFareBreakdown,
+  resolvePassengerTariff,
+} from "@/lib/booking/passenger-pricing";
 import type { RouteStopOption, TripDetailData } from "@/lib/booking/queries";
 import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -72,6 +76,8 @@ export function TripSeatPicker({
   const [stopSearch, setStopSearch] = React.useState("");
   const [previewNotice, setPreviewNotice] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [childWithSeatCount, setChildWithSeatCount] = React.useState(0);
+  const [childWithoutSeatCount, setChildWithoutSeatCount] = React.useState(0);
   const [isPending, startTransition] = React.useTransition();
 
   const selectedSeats = React.useMemo(() => {
@@ -79,18 +85,90 @@ export function TripSeatPicker({
     return trip.seats.filter((s) => set.has(s.id));
   }, [trip.seats, selectedSeatIds]);
 
-  const totalPaise = React.useMemo(() => {
-    if (trip.bookingMode === "FULL_VEHICLE") {
-      return selectedSeats.length > 0 ? trip.fullVehiclePricePaise : 0;
+  const fallbackAdultBase = React.useMemo(() => {
+    if (typeof trip.baseFarePaise === "number" && trip.baseFarePaise > 0) {
+      return trip.baseFarePaise;
     }
-    return selectedSeats.reduce((sum, s) => sum + s.fareInclusivePaise, 0);
-  }, [trip.bookingMode, trip.fullVehiclePricePaise, selectedSeats]);
+    const firstSeatInclusive = trip.seats[0]?.fareInclusivePaise ?? 600000;
+    // Reverse 5% GST and 5% discount cleanly if preview trip lacks explicit baseFarePaise
+    const gstBps = SITE_CONFIG.bookingRules.gstRateBps;
+    const discBps = SITE_CONFIG.bookingRules.universalDiscountBps;
+    const beforeGst = (firstSeatInclusive * 10000) / (10000 + gstBps);
+    return Math.round((beforeGst * 10000) / (10000 - discBps));
+  }, [trip.baseFarePaise, trip.seats]);
 
-  const gstRateBps = SITE_CONFIG.bookingRules.gstRateBps;
-  const subtotalPaise = Math.round(
-    (totalPaise * 10000) / (10000 + gstRateBps),
+  const tariff = React.useMemo(
+    () =>
+      resolvePassengerTariff(
+        trip.routeCode,
+        trip.vehicleName,
+        fallbackAdultBase,
+      ),
+    [trip.routeCode, trip.vehicleName, fallbackAdultBase],
   );
-  const gstPaise = totalPaise - subtotalPaise;
+
+  // Keep Child (with seat) bounded so at least 1 Adult is always assigned to selected seats
+  const maxChildWithSeat =
+    trip.bookingMode === "PER_SEAT" && tariff.childWithSeatBasePaise !== null
+      ? Math.max(0, selectedSeats.length - 1)
+      : 0;
+  const effectiveChildWithSeat = Math.min(childWithSeatCount, maxChildWithSeat);
+  const adultCount = Math.max(0, selectedSeats.length - effectiveChildWithSeat);
+  const effectiveChildWithoutSeat =
+    trip.bookingMode === "PER_SEAT" &&
+    tariff.childWithoutSeatBasePaise !== null &&
+    selectedSeats.length > 0
+      ? childWithoutSeatCount
+      : 0;
+
+  React.useEffect(() => {
+    if (childWithSeatCount > maxChildWithSeat) {
+      setChildWithSeatCount(maxChildWithSeat);
+    }
+  }, [childWithSeatCount, maxChildWithSeat]);
+
+  const fareBreakdown = React.useMemo(() => {
+    if (trip.bookingMode === "FULL_VEHICLE") {
+      const total = selectedSeats.length > 0 ? trip.fullVehiclePricePaise : 0;
+      const gstRateBps = SITE_CONFIG.bookingRules.gstRateBps;
+      const sub = Math.round((total * 10000) / (10000 + gstRateBps));
+      return {
+        adultCount: selectedSeats.length,
+        childWithSeatCount: 0,
+        childWithoutSeatCount: 0,
+        adultBaseSubtotalPaise: sub,
+        childWithSeatBaseSubtotalPaise: 0,
+        childWithoutSeatBaseSubtotalPaise: 0,
+        baseTotalPaise: sub,
+        discountPaise: 0,
+        subtotalAfterDiscountPaise: sub,
+        gstPaise: total - sub,
+        totalPayablePaise: total,
+        summaryLabel: `${selectedSeats.length} Seats`,
+      };
+    }
+
+    return computePassengerFareBreakdown({
+      adultCount,
+      childWithSeatCount: effectiveChildWithSeat,
+      childWithoutSeatCount: effectiveChildWithoutSeat,
+      adultUnitBasePaise: tariff.adultBasePaise,
+      childWithSeatUnitBasePaise: tariff.childWithSeatBasePaise,
+      childWithoutSeatUnitBasePaise: tariff.childWithoutSeatBasePaise,
+    });
+  }, [
+    trip.bookingMode,
+    trip.fullVehiclePricePaise,
+    selectedSeats.length,
+    adultCount,
+    effectiveChildWithSeat,
+    effectiveChildWithoutSeat,
+    tariff,
+  ]);
+
+  const totalPaise = fareBreakdown.totalPayablePaise;
+  const subtotalPaise = fareBreakdown.subtotalAfterDiscountPaise;
+  const gstPaise = fareBreakdown.gstPaise;
 
   function handleSelectBoarding(stop: RouteStopOption) {
     setBoardingStopId(stop.id);
@@ -141,6 +219,9 @@ export function TripSeatPicker({
         boardingStopId,
         droppingStopId,
         quotedTotalPaise: totalPaise,
+        adultCount: Math.max(1, adultCount),
+        childWithSeatCount: effectiveChildWithSeat,
+        childWithoutSeatCount: effectiveChildWithoutSeat,
       });
 
       if (!res.ok) {
@@ -452,14 +533,191 @@ export function TripSeatPicker({
               )}
             </div>
 
-            {/* Fare Breakdown */}
-            <div className="space-y-2.5 border-t border-zinc-200 pt-4 text-base">
-              <div className="flex justify-between font-medium text-zinc-800">
-                <span>{messages.checkout.subtotal}</span>
-                <span className="font-bold tabular-nums text-zinc-950">
-                  {formatInrFromPaise(subtotalPaise)}
-                </span>
+            {/* Adult & Child Passenger Breakdown (Matches Official Price Chart) */}
+            {trip.bookingMode === "PER_SEAT" &&
+            (tariff.childWithSeatBasePaise !== null ||
+              tariff.childWithoutSeatBasePaise !== null) ? (
+              <div className="space-y-3 border-t border-zinc-200 pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-sm font-bold text-zinc-950">
+                    <Users
+                      className="h-4 w-4 text-[#9A0606]"
+                      aria-hidden="true"
+                    />
+                    <span>Passenger Count (Adult / Child)</span>
+                  </p>
+                  <span className="text-[11px] font-semibold text-zinc-600">
+                    Base tariff · 5% off at checkout
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  {/* Adult Count (Auto-synced with selected seats minus child-with-seat) */}
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-zinc-950">
+                        Adult <span className="text-[#9A0606]">*</span>
+                      </p>
+                      <p className="text-[11px] font-medium tabular-nums text-zinc-600">
+                        {formatInrFromPaise(tariff.adultBasePaise)} / seat
+                      </p>
+                    </div>
+                    <span className="inline-flex h-8 min-w-[44px] items-center justify-center rounded-md border border-zinc-300 bg-white px-2.5 text-sm font-extrabold tabular-nums text-zinc-950">
+                      {adultCount}
+                    </span>
+                  </div>
+
+                  {/* Child with Bus Seat */}
+                  {tariff.childWithSeatBasePaise !== null ? (
+                    <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-zinc-950">
+                          {tariff.childWithSeatLabel}
+                        </p>
+                        <p className="text-[11px] font-medium tabular-nums text-zinc-600">
+                          {formatInrFromPaise(tariff.childWithSeatBasePaise)} / seat
+                          {selectedSeats.length < 2
+                            ? " · select 2+ seats to assign"
+                            : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-label="Decrease child with seat"
+                          disabled={effectiveChildWithSeat <= 0}
+                          onClick={() =>
+                            setChildWithSeatCount((c) => Math.max(0, c - 1))
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="w-6 text-center text-sm font-extrabold tabular-nums text-zinc-950">
+                          {effectiveChildWithSeat}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Increase child with seat"
+                          disabled={effectiveChildWithSeat >= maxChildWithSeat}
+                          onClick={() =>
+                            setChildWithSeatCount((c) =>
+                              Math.min(maxChildWithSeat, c + 1),
+                            )
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* Child without Bus Seat & Bed */}
+                  {tariff.childWithoutSeatBasePaise !== null ? (
+                    <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-zinc-950">
+                          {tariff.childWithoutSeatLabel}
+                        </p>
+                        <p className="text-[11px] font-medium tabular-nums text-zinc-600">
+                          {formatInrFromPaise(tariff.childWithoutSeatBasePaise)} · no bus seat needed
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-label="Decrease child without seat"
+                          disabled={effectiveChildWithoutSeat <= 0}
+                          onClick={() =>
+                            setChildWithoutSeatCount((c) => Math.max(0, c - 1))
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="w-6 text-center text-sm font-extrabold tabular-nums text-zinc-950">
+                          {effectiveChildWithoutSeat}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Increase child without seat"
+                          disabled={
+                            selectedSeats.length === 0 ||
+                            effectiveChildWithoutSeat >= 4
+                          }
+                          onClick={() =>
+                            setChildWithoutSeatCount((c) => Math.min(4, c + 1))
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               </div>
+            ) : null}
+
+            {/* Fare Breakdown — Transparent Base Rate -> 5% Discount -> 5% GST -> Total */}
+            <div className="space-y-2 border-t border-zinc-200 pt-4 text-sm">
+              {selectedSeats.length > 0 && trip.bookingMode === "PER_SEAT" ? (
+                <>
+                  <div className="flex justify-between font-medium text-zinc-800">
+                    <span>
+                      Adults ({adultCount} ×{" "}
+                      {formatInrFromPaise(tariff.adultBasePaise)})
+                    </span>
+                    <span className="font-bold tabular-nums text-zinc-950">
+                      {formatInrFromPaise(fareBreakdown.adultBaseSubtotalPaise)}
+                    </span>
+                  </div>
+                  {effectiveChildWithSeat > 0 &&
+                  tariff.childWithSeatBasePaise !== null ? (
+                    <div className="flex justify-between font-medium text-zinc-800">
+                      <span>
+                        Child with seat ({effectiveChildWithSeat} ×{" "}
+                        {formatInrFromPaise(tariff.childWithSeatBasePaise)})
+                      </span>
+                      <span className="font-bold tabular-nums text-zinc-950">
+                        {formatInrFromPaise(
+                          fareBreakdown.childWithSeatBaseSubtotalPaise,
+                        )}
+                      </span>
+                    </div>
+                  ) : null}
+                  {effectiveChildWithoutSeat > 0 &&
+                  tariff.childWithoutSeatBasePaise !== null ? (
+                    <div className="flex justify-between font-medium text-zinc-800">
+                      <span>
+                        Child without seat ({effectiveChildWithoutSeat} ×{" "}
+                        {formatInrFromPaise(tariff.childWithoutSeatBasePaise)})
+                      </span>
+                      <span className="font-bold tabular-nums text-zinc-950">
+                        {formatInrFromPaise(
+                          fareBreakdown.childWithoutSeatBaseSubtotalPaise,
+                        )}
+                      </span>
+                    </div>
+                  ) : null}
+                  {fareBreakdown.discountPaise > 0 ? (
+                    <div className="flex justify-between font-semibold text-emerald-800">
+                      <span>5% Online Discount</span>
+                      <span className="tabular-nums">
+                        −{formatInrFromPaise(fareBreakdown.discountPaise)}
+                      </span>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="flex justify-between font-medium text-zinc-800">
+                  <span>{messages.checkout.subtotal}</span>
+                  <span className="font-bold tabular-nums text-zinc-950">
+                    {formatInrFromPaise(subtotalPaise)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between font-medium text-zinc-800">
                 <span>{messages.checkout.gst}</span>
                 <span className="font-bold tabular-nums text-zinc-950">

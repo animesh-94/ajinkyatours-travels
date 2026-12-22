@@ -104,6 +104,7 @@ export default async function TripDetailPage({
           tierId: meta.tierId,
           seatsAvailable: t.seatsAvailable,
           totalSeats: t.totalSeats,
+          baseFarePaise: t.baseFarePaise ?? t.finalPriceInclusivePaise,
           finalPriceInclusivePaise: t.finalPriceInclusivePaise,
         });
       }

@@ -19,6 +19,7 @@ export interface RouteDepartureOption {
   tierId: string;
   seatsAvailable: number;
   totalSeats: number;
+  baseFarePaise: number;
   finalPriceInclusivePaise: number;
 }
 
@@ -178,10 +179,10 @@ export function TripDateSwitcher({
                           </div>
                           <div className="text-right tabular-nums">
                             <p className="text-base font-extrabold text-[#9A0606]">
-                              {formatInrFromPaise(opt.finalPriceInclusivePaise)}
+                              {formatInrFromPaise(opt.baseFarePaise)}
                             </p>
-                            <p className="text-[10px] font-semibold text-zinc-600">
-                              incl. 5% off &amp; GST
+                            <p className="text-[10px] font-semibold text-emerald-700">
+                              5% off at checkout
                             </p>
                           </div>
                         </button>

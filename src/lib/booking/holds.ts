@@ -5,6 +5,7 @@ import type { Database } from "@/db";
 import {
   bookings,
   bookingSeats,
+  routes,
   routeStops,
   seatHolds,
   tripSeats,
@@ -15,6 +16,10 @@ import type { AppliedPricingRuleSnapshot } from "@/db/types";
 import { logInfo } from "@/lib/logger";
 import { calculateTripFare } from "@/lib/pricing/engine";
 import { loadPricingConfig } from "@/lib/pricing/load-rules";
+import {
+  formatPassengerMixLabel,
+  resolvePassengerTariff,
+} from "./passenger-pricing";
 
 type DbOrTx = Pick<Database, "select" | "insert" | "update">;
 
@@ -97,6 +102,9 @@ export interface AcquireHoldParams {
   boardingStopId: string;
   droppingStopId: string;
   quotedTotalPaise?: number;
+  adultCount?: number;
+  childWithSeatCount?: number;
+  childWithoutSeatCount?: number;
   createdByUserId?: string | null;
 }
 
@@ -136,9 +144,11 @@ export async function acquireSeatHold(
     const tripRows = await tx
       .select({
         trip: trips,
+        route: routes,
         vehicle: vehicles,
       })
       .from(trips)
+      .innerJoin(routes, eq(trips.routeId, routes.id))
       .innerJoin(vehicles, eq(trips.vehicleId, vehicles.id))
       .where(eq(trips.id, params.tripId))
       .limit(1);
@@ -257,25 +267,85 @@ export async function acquireSeatHold(
       quotedTotalPaise = fare.finalInclusivePaise;
       appliedPricingRules = fare.appliedRules;
     } else {
-      for (const seat of lockedSeats) {
-        const fare = calculateTripFare({
-          baseFarePaise: seat.seatFarePaise,
-          routeId: tripRow.trip.routeId,
-          vehicleType: tripRow.vehicle.vehicleType,
-          totalSeats: tripRow.vehicle.totalSeats,
-          availableSeats: availableCountBeforeHold,
-          departureTime: tripRow.trip.departureTime,
-          evaluatedAt: now,
-          maxMultiplierBps: pricingConfig.maxMultiplierBps,
-          gstRateBps: pricingConfig.gstRateBps,
-          rules: pricingConfig.rules,
-        });
-        quotedSubtotalPaise += fare.subtotalBeforeGstPaise;
-        quotedGstPaise += fare.gstPaise;
-        quotedTotalPaise += fare.finalInclusivePaise;
-        if (appliedPricingRules.length === 0) {
-          appliedPricingRules = fare.appliedRules;
+      const tariff = resolvePassengerTariff(
+        tripRow.route.code,
+        tripRow.vehicle.name,
+        tripRow.trip.baseFarePaise,
+      );
+
+      const requestedChildWithSeat =
+        tariff.childWithSeatBasePaise !== null
+          ? Math.max(0, params.childWithSeatCount ?? 0)
+          : 0;
+      const requestedChildWithoutSeat =
+        tariff.childWithoutSeatBasePaise !== null
+          ? Math.max(0, Math.min(4, params.childWithoutSeatCount ?? 0))
+          : 0;
+      const requestedAdults =
+        params.adultCount !== undefined
+          ? params.adultCount
+          : Math.max(1, lockedSeats.length - requestedChildWithSeat);
+
+      const hasValidMix =
+        requestedAdults >= 1 &&
+        requestedAdults + requestedChildWithSeat === lockedSeats.length;
+
+      const effectiveChildWithSeat = hasValidMix ? requestedChildWithSeat : 0;
+      const effectiveAdults = lockedSeats.length - effectiveChildWithSeat;
+
+      // Compute total base across all selected seats (adults + children with seat) + children without seat
+      let combinedBasePaise = 0;
+      lockedSeats.forEach((seat, idx) => {
+        const isChildSeat = idx >= effectiveAdults;
+        if (isChildSeat && tariff.childWithSeatBasePaise !== null) {
+          combinedBasePaise += tariff.childWithSeatBasePaise;
+        } else {
+          combinedBasePaise += seat.seatFarePaise;
         }
+      });
+
+      if (
+        requestedChildWithoutSeat > 0 &&
+        tariff.childWithoutSeatBasePaise !== null
+      ) {
+        combinedBasePaise +=
+          requestedChildWithoutSeat * tariff.childWithoutSeatBasePaise;
+      }
+
+      const combinedFare = calculateTripFare({
+        baseFarePaise: combinedBasePaise,
+        routeId: tripRow.trip.routeId,
+        vehicleType: tripRow.vehicle.vehicleType,
+        totalSeats: tripRow.vehicle.totalSeats,
+        availableSeats: availableCountBeforeHold,
+        departureTime: tripRow.trip.departureTime,
+        evaluatedAt: now,
+        maxMultiplierBps: pricingConfig.maxMultiplierBps,
+        gstRateBps: pricingConfig.gstRateBps,
+        rules: pricingConfig.rules,
+      });
+
+      quotedSubtotalPaise = combinedFare.subtotalBeforeGstPaise;
+      quotedGstPaise = combinedFare.gstPaise;
+      quotedTotalPaise = combinedFare.finalInclusivePaise;
+      appliedPricingRules = [...combinedFare.appliedRules];
+
+      if (effectiveChildWithSeat > 0 || requestedChildWithoutSeat > 0) {
+        appliedPricingRules.push({
+          ruleId: null,
+          name: `Travellers: ${formatPassengerMixLabel(
+            effectiveAdults,
+            effectiveChildWithSeat,
+            requestedChildWithoutSeat,
+          )}`,
+          ruleType: "FLAT_ADJUSTMENT",
+          priority: 99998,
+          multiplierBps: 0,
+          flatAdjustmentPaise:
+            requestedChildWithoutSeat *
+            (tariff.childWithoutSeatBasePaise ?? 0),
+          deltaPaise: 0,
+        });
       }
     }
 
