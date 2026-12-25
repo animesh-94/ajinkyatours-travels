@@ -267,6 +267,7 @@ export async function getAdminOverviewData() {
 
   const webChannel = channelRows.find((c) => c.channel === "GUEST_WEB");
   const brokerChannel = channelRows.find((c) => c.channel === "BROKER_PORTAL");
+  const adminChannel = channelRows.find((c) => c.channel === "ADMIN_DESK");
 
   return {
     pendingBrokersCount: brokersByStatus["PENDING"] ?? 0,
@@ -300,6 +301,12 @@ export async function getAdminOverviewData() {
         label: "Broker & Agent Portal",
         bookingsCount: brokerChannel?.count ?? 0,
         revenuePaise: brokerChannel?.revenuePaise ?? 0,
+      },
+      {
+        channel: "ADMIN_DESK" as const,
+        label: "Admin Office Desk",
+        bookingsCount: adminChannel?.count ?? 0,
+        revenuePaise: adminChannel?.revenuePaise ?? 0,
       },
     ],
     recentTransactions: recentPaymentRows.map((p) => ({
@@ -1118,7 +1125,7 @@ export interface AdminDateManifestPassenger {
   registrationNumber: string;
   departureTimeIso: string;
   bookingStatus: string;
-  channel: "GUEST_WEB" | "BROKER_PORTAL";
+  channel: "GUEST_WEB" | "BROKER_PORTAL" | "ADMIN_DESK";
   brokerAgencyName: string | null;
   brokerCommissionPaise: number;
   farePaise: number;

@@ -30,7 +30,7 @@ export default function BrokerRegisterPage() {
               </h2>
               <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
                 Apply once with your Aadhaar card and bank details to access
-                partner coach bookings, 5% broker coupon codes, and instant ₹500
+                partner coach bookings, 5-char broker codes, and instant ₹500
                 commission tracking.
               </p>
             </div>

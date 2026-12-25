@@ -18,7 +18,7 @@ export interface AdminBookingRow {
   id: string;
   pnr: string;
   tripId: string;
-  channel: "GUEST_WEB" | "BROKER_PORTAL";
+  channel: "GUEST_WEB" | "BROKER_PORTAL" | "ADMIN_DESK";
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -275,7 +275,9 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
           <p className="text-muted-foreground">
             {row.channel === "BROKER_PORTAL"
               ? row.brokerAgencyName ?? "Broker Portal"
-              : "Direct Web"}
+              : row.channel === "ADMIN_DESK"
+                ? "Admin Desk"
+                : "Direct Web"}
           </p>
         </div>
       ),

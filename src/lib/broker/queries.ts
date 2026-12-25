@@ -219,7 +219,7 @@ export interface BrokerBookingRow {
   id: string;
   pnr: string;
   seats: string[];
-  channel: "GUEST_WEB" | "BROKER_PORTAL";
+  channel: "GUEST_WEB" | "BROKER_PORTAL" | "ADMIN_DESK";
   customerName: string;
   customerPhone: string;
   routeNameEn: string;

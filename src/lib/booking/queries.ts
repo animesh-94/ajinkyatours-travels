@@ -258,7 +258,8 @@ export async function getTripDetailWithSeats(
       rowIndex: s.rowIndex,
       colIndex: s.colIndex,
       isLadiesOnly: s.isLadiesOnly,
-      status: s.status,
+      // Admin-held seats (BLOCKED in DB) appear as BOOKED on the public frontend
+      status: s.status === "BLOCKED" ? ("BOOKED" as const) : s.status,
       baseFarePaise: s.seatFarePaise,
       fareInclusivePaise: seatFare.finalInclusivePaise,
     };

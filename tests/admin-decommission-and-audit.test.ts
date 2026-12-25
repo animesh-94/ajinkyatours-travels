@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import {
+  adminDirectBookSchema,
+  adminHoldSeatsSchema,
+} from "@/lib/admin/admin-booking";
 import { partitionTripsByEffectiveDate } from "@/lib/admin/decommission";
 import { calculateTripFare } from "@/lib/pricing/engine";
 import {
@@ -202,6 +206,51 @@ describe("admin pricing preview & surge clamp behavior", () => {
     expect(calc.appliedRules.some((r) => r.ruleType === "CAP_CLAMP")).toBe(
       true,
     );
+  });
+
+  it("validates admin whole-bus seat holds (49 seats) and offline payment modes (Cash/POS/UPI)", () => {
+    const fortyNineSeatIds = Array.from(
+      { length: 49 },
+      (_, idx) => `11111111-1111-4111-8111-${String(idx + 1).padStart(12, "0")}`,
+    );
+
+    const holdOk = adminHoldSeatsSchema.safeParse({
+      tripId: "22222222-2222-4222-8222-222222222222",
+      seatIds: fortyNineSeatIds,
+      groupLabel: "Full Bus Charter — Patil Group",
+      contactName: "Rajesh Patil",
+      contactPhone: "9822045123",
+    });
+    expect(holdOk.success).toBe(true);
+
+    const bookOk = adminDirectBookSchema.safeParse({
+      tripId: "22222222-2222-4222-8222-222222222222",
+      seatIds: fortyNineSeatIds.slice(0, 2),
+      boardingStopId: "33333333-3333-4333-8333-333333333333",
+      droppingStopId: "44444444-4444-4444-8444-444444444444",
+      customerName: "Rajesh Patil",
+      customerPhone: "9822045123",
+      paymentMethod: "POS_CARD",
+      paymentReference: "POS-998811",
+      collectedAmountPaise: 1150000,
+      passengers: [
+        {
+          tripSeatId: fortyNineSeatIds[0]!,
+          seatNumber: "A",
+          passengerName: "Rajesh Patil",
+          passengerAge: 42,
+          passengerGender: "MALE",
+        },
+        {
+          tripSeatId: fortyNineSeatIds[1]!,
+          seatNumber: "B",
+          passengerName: "Sunita Patil",
+          passengerAge: 39,
+          passengerGender: "FEMALE",
+        },
+      ],
+    });
+    expect(bookOk.success).toBe(true);
   });
 });
 

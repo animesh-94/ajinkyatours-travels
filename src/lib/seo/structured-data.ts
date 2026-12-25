@@ -189,10 +189,10 @@ export function buildHomepageJsonLd() {
           },
           {
             "@type": "Question",
-            name: "What are the tour fares and are broker coupon codes accepted?",
+            name: "What are the tour fares and instant online discount?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Ashtavinayak–Jejuri–Prati Balaji (3 Days) is ₹6,000 (Non-AC Room) / ₹6,500 (AC Room), Shastrokta Ashtavinayak (3 Days) is ₹7,000 (Non-AC Room) / ₹7,500 (AC Room), and Ashtavinayak (2 Days) is ₹4,700 / ₹4,900, with exact seat selection on our 49-seat 2x2 coach layout. Verified travel partner / broker coupon codes can be applied at checkout for a 5% discount.",
+              text: "Ashtavinayak–Jejuri–Prati Balaji (3 Days) is ₹6,000 (Non-AC Room) / ₹6,500 (AC Room), Shastrokta Ashtavinayak (3 Days) is ₹7,000 (Non-AC Room) / ₹7,500 (AC Room), and Ashtavinayak (2 Days) is ₹4,700 / ₹4,900, with exact seat selection on our 49-seat 2x2 coach layout. Every online booking automatically gets a flat ₹500 instant discount at checkout.",
             },
           },
           {

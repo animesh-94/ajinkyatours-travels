@@ -26,6 +26,7 @@ import type {
   CheckoutFormInput,
 } from "@/lib/validation/booking";
 import { generatePnr } from "./pnr";
+import { computeCheckoutTotals } from "./passenger-pricing";
 import { processSingleRefund } from "./refunds";
 
 export async function validateReferralCode(
@@ -343,41 +344,41 @@ export async function createPendingBookingAndOrder(
         ? tripRow.trip.baseFarePaise
         : heldSeats.reduce((sum, s) => sum + s.seatFarePaise, 0);
 
-    // Apply Broker Coupon Code discount ONLY when a valid broker code is entered or booked via Broker Portal
-    const couponDiscountBps = resolvedBrokerId
-      ? SITE_CONFIG.bookingRules.brokerCouponDiscountBps
-      : 0;
-    const couponDiscountPaise =
-      couponDiscountBps > 0
-        ? Math.round((hold.quotedSubtotalPaise * couponDiscountBps) / 10000)
-        : 0;
-    const finalSubtotalPaise = Math.max(
-      100,
-      hold.quotedSubtotalPaise - couponDiscountPaise,
-    );
-    const finalGstPaise =
-      SITE_CONFIG.bookingRules.gstRateBps > 0 && hold.quotedGstPaise > 0
-        ? Math.round(
-            (finalSubtotalPaise * SITE_CONFIG.bookingRules.gstRateBps) / 10000,
-          )
-        : 0;
-    const finalTotalPaise = finalSubtotalPaise + finalGstPaise;
+    // Apply ₹500 instant checkout discount on every transaction,
+    // plus 5% Broker Coupon discount when a valid broker code is entered or booked via Broker Portal
+    const checkoutTotals = computeCheckoutTotals({
+      subtotalPaise: hold.quotedSubtotalPaise,
+      hasBrokerCoupon: Boolean(resolvedBrokerId),
+      gstRateBps:
+        hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,
+    });
+    const finalSubtotalPaise = checkoutTotals.netSubtotalPaise;
+    const finalGstPaise = checkoutTotals.gstPaise;
+    const finalTotalPaise = checkoutTotals.totalPayablePaise;
 
-    const finalAppliedRules =
-      couponDiscountPaise > 0
-        ? [
-            ...(hold.appliedPricingRules ?? []),
-            {
-              ruleId: null,
-              name: `Broker Coupon${brokerReferralCode ? ` (${brokerReferralCode})` : ""} -${couponDiscountBps / 100}%`,
-              ruleType: "FLAT_ADJUSTMENT" as const,
-              priority: 99999,
-              multiplierBps: -couponDiscountBps,
-              flatAdjustmentPaise: -couponDiscountPaise,
-              deltaPaise: -couponDiscountPaise,
-            },
-          ]
-        : hold.appliedPricingRules;
+    const finalAppliedRules = [...(hold.appliedPricingRules ?? [])];
+    if (checkoutTotals.instantDiscountPaise > 0) {
+      finalAppliedRules.push({
+        ruleId: null,
+        name: `Instant Checkout Discount (-₹${Math.round(checkoutTotals.instantDiscountPaise / 100)})`,
+        ruleType: "FLAT_ADJUSTMENT" as const,
+        priority: 99998,
+        multiplierBps: 0,
+        flatAdjustmentPaise: -checkoutTotals.instantDiscountPaise,
+        deltaPaise: -checkoutTotals.instantDiscountPaise,
+      });
+    }
+    if (checkoutTotals.couponDiscountPaise > 0) {
+      finalAppliedRules.push({
+        ruleId: null,
+        name: `Broker Coupon${brokerReferralCode ? ` (${brokerReferralCode})` : ""} -${checkoutTotals.couponDiscountBps / 100}%`,
+        ruleType: "FLAT_ADJUSTMENT" as const,
+        priority: 99999,
+        multiplierBps: -checkoutTotals.couponDiscountBps,
+        flatAdjustmentPaise: -checkoutTotals.couponDiscountPaise,
+        deltaPaise: -checkoutTotals.couponDiscountPaise,
+      });
+    }
 
     // If a customer applies a broker's 5-char code OR a broker books directly,
     // mark the transaction as broker-attributed ("BROKER_PORTAL") for commission split.

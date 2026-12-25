@@ -49,7 +49,7 @@ ${pkg.shrinesSubtitle}
 - **Duration:** ${pkg.durationLabel}
 - **Coach:** ${pkg.vehicleLabel}
 - **Pickup Corridor:** ${pkg.pickupCorridorSummary}
-- **Tariff:** Published brochure rates (optional 5% broker coupon code discount at checkout)
+- **Tariff:** Published brochure rates with instant ₹500 discount at checkout
 - **Book Online:** ${canonical}
 
 ## Published Tariffs (Per Person)
@@ -164,7 +164,7 @@ Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName
 - **3 Official Circuits:** Ashtavinayak–Jejuri–Balaji (3 Days, Every Friday), Shastrokta Ashtavinayak (3 Days, Every Friday), & Ashtavinayak (2 Days, Every Month)
 - **Coach Standard:** Official 49-seat 2x2 Push-Back AC Luxury Bus (Seats A–N & 1–35)
 - **Pickup Corridor:** 24 timed Mumbai, Thane & Navi Mumbai boarding stops (Borivali 4:45 AM through Kalamboli 8:00 AM) with matching return drops
-- **Fare Policy:** Published brochure tariffs across all 3 routes with 7-minute checkout seat hold (optional 5% broker coupon code discount at checkout)
+- **Fare Policy:** Published brochure tariffs across all 3 routes with instant ₹500 checkout discount and 7-minute seat hold
 
 ## Contact
 
@@ -199,7 +199,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 # Terms & Conditions — ${SITE_CONFIG.legalEntityName}
 
 1. **Seat Holds & Reservations:** Seats selected on the 49-seat 2x2 AC Luxury Bus map are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes during Razorpay checkout. Maximum ${SITE_CONFIG.bookingRules.maxSeatsPerBooking} seats per online transaction.
-2. **Tariff & Broker Coupons:** Published brochure tariffs apply across all 3 official routes. Verified travel partner / broker coupon codes entered at checkout receive ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% off.
+2. **Tariff & Checkout Discount:** Published brochure tariffs apply across all 3 official routes with a flat ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} instant discount on every checkout transaction.
 3. **Reporting & Photo ID:** Report 15 minutes prior to your selected pickup stop time (Borivali 4:45 AM – Kalamboli 8:00 AM) with a valid government photo ID.
 4. **Cancellations & Refunds:** Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours before departure are eligible for a refund processed via Razorpay within 5–7 business days.
 5. **Contact:** ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.supportEmail}.

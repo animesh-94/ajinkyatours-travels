@@ -13,6 +13,7 @@ import {
   Megaphone,
   Moon,
   PanelLeft,
+  PlusCircle,
   Search,
   ShieldAlert,
   Sun,
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 
 export type AdminSectionKey =
   | "overview"
+  | "book"
   | "schedule"
   | "bookings"
   | "fleet"
@@ -59,6 +61,12 @@ const NAV_GROUPS: Array<{
     label: "Operations",
     items: [
       { key: "overview", href: "/admin", label: "Overview", icon: LayoutDashboard },
+      {
+        key: "book",
+        href: "/admin/book",
+        label: "Book & Hold Seats",
+        icon: PlusCircle,
+      },
       {
         key: "schedule",
         href: "/admin/schedule",

@@ -289,7 +289,9 @@ export function DateScheduleAdminClient({
         p.droppingStopName,
         p.channel === "BROKER_PORTAL"
           ? `Broker: ${p.brokerAgencyName ?? "Partner"}`
-          : "Direct Website",
+          : p.channel === "ADMIN_DESK"
+            ? "Admin Desk"
+            : "Direct Website",
         p.bookingStatus,
         (p.farePaise / 100).toFixed(2),
         p.gatewayPaymentId ?? p.paymentStatus,
@@ -719,6 +721,10 @@ export function DateScheduleAdminClient({
                                   Broker
                                 </p>
                               </div>
+                            ) : p.channel === "ADMIN_DESK" ? (
+                              <span className="font-semibold text-[#9A0606]">
+                                Admin Desk
+                              </span>
                             ) : (
                               <span className="text-muted-foreground">
                                 Direct Web

@@ -61,6 +61,13 @@ export const tripSeatStatusEnum = pgEnum("trip_seat_status", [
 export const bookingChannelEnum = pgEnum("booking_channel", [
   "GUEST_WEB",
   "BROKER_PORTAL",
+  "ADMIN_DESK",
+]);
+
+export const adminHoldStatusEnum = pgEnum("admin_hold_status", [
+  "ACTIVE",
+  "CONVERTED",
+  "RELEASED",
 ]);
 
 export const bookingStatusEnum = pgEnum("booking_status", [

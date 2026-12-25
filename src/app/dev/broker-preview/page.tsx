@@ -171,7 +171,7 @@ export default async function DevBrokerPreviewPage({
                 ₹500
               </p>
               <p className="mt-1 text-xs font-medium text-zinc-500">
-                Per confirmed booking · 5% broker coupon
+                Per confirmed booking · ₹500 instant customer discount
               </p>
             </div>
 

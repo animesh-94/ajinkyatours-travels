@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
+import { computeCheckoutTotals } from "@/lib/booking/passenger-pricing";
 import type { CheckoutHoldView } from "@/lib/booking/queries";
 import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/time";
@@ -153,25 +154,16 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     }
   }, [watchedReferralCode, appliedBrokerCode]);
 
-  const couponDiscountBps = appliedBrokerCode
-    ? SITE_CONFIG.bookingRules.brokerCouponDiscountBps
-    : 0;
-  const couponDiscountPaise =
-    couponDiscountBps > 0
-      ? Math.round((hold.quotedSubtotalPaise * couponDiscountBps) / 10000)
-      : 0;
-  const discountedSubtotalPaise = Math.max(
-    0,
-    hold.quotedSubtotalPaise - couponDiscountPaise,
-  );
-  const effectiveGstPaise =
-    SITE_CONFIG.bookingRules.gstRateBps > 0 && hold.quotedGstPaise > 0
-      ? Math.round(
-          (discountedSubtotalPaise * SITE_CONFIG.bookingRules.gstRateBps) /
-            10000,
-        )
-      : 0;
-  const payableTotalPaise = discountedSubtotalPaise + effectiveGstPaise;
+  const checkoutTotals = computeCheckoutTotals({
+    subtotalPaise: hold.quotedSubtotalPaise,
+    hasBrokerCoupon: Boolean(appliedBrokerCode),
+    gstRateBps:
+      hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,
+  });
+  const instantDiscountPaise = checkoutTotals.instantDiscountPaise;
+  const couponDiscountPaise = checkoutTotals.couponDiscountPaise;
+  const effectiveGstPaise = checkoutTotals.gstPaise;
+  const payableTotalPaise = checkoutTotals.totalPayablePaise;
 
   const handleExpire = React.useCallback(() => {
     setExpired(true);
@@ -199,9 +191,9 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
       setAppliedBrokerCode(normalized);
       setReferralNote({
         valid: true,
-        text: `${formatMessage(messages.checkout.referralValid, {
+        text: formatMessage(messages.checkout.referralValid, {
           agency: res.agencyName,
-        })} · ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% broker coupon discount applied`,
+        }),
       });
     } else {
       setAppliedBrokerCode(null);
@@ -659,10 +651,9 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
               </h2>
             </div>
             <p className="mt-1 text-xs text-zinc-500">
-              Have a travel partner coupon code? Enter their 5-character Broker
-              Code and click Apply to unlock{" "}
-              {SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% off your
-              booking.
+              Booking through a travel agent? Enter their 5-character Broker
+              Code for agency attribution. Your ₹500 instant discount is already
+              applied.
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
@@ -771,6 +762,14 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                     {formatInrFromPaise(hold.quotedSubtotalPaise)}
                   </span>
                 </div>
+                {instantDiscountPaise > 0 ? (
+                  <div className="flex justify-between text-xs font-semibold text-emerald-700">
+                    <span>Instant Online Discount</span>
+                    <span className="tabular-nums">
+                      −{formatInrFromPaise(instantDiscountPaise)}
+                    </span>
+                  </div>
+                ) : null}
                 {couponDiscountPaise > 0 ? (
                   <div className="flex justify-between text-xs text-emerald-700">
                     <span>

@@ -77,7 +77,7 @@ export const MUMBAI_PICKUP_BAYS = OFFICIAL_MUMBAI_PICKUP_POINTS.map((p) => ({
 const COMMON_TERMS = [
   "Reporting time is 15 minutes prior to your selected pickup point timing (Borivali 4:45 AM through Kalamboli 8:00 AM).",
   "Carry a valid government photo ID (Aadhaar / PAN / Voter ID) for hotel check-in.",
-  "Official brochure tariffs apply across all routes with zero hidden charges. Travel agent / broker coupon codes can be entered at checkout for partner discount.",
+  "Official brochure tariffs apply across all routes with an instant ₹500 discount applied at checkout on every online booking.",
   "Bus seating follows Ajinkya Tours' official 49-seat 2x2 push-back AC luxury coach matrix (Seats A–N & 1–35).",
   "Seat numbers selected on the coach map are held exclusively for 7 minutes during checkout.",
   "Cancellations requested at least 24 hours before scheduled departure are eligible for a refund processed via Razorpay within 5–7 business days. Cancellations within 24 hours or no-shows are non-refundable.",

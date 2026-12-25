@@ -725,6 +725,15 @@ export function TripSeatPicker({
                   {formatInrFromPaise(totalPaise)}
                 </span>
               </div>
+              {SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise > 0 ? (
+                <p className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800">
+                  Instant{" "}
+                  {formatInrFromPaise(
+                    SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise,
+                  )}{" "}
+                  discount applied automatically on checkout
+                </p>
+              ) : null}
             </div>
 
             {previewNotice ? (

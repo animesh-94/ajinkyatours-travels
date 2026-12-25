@@ -11,6 +11,7 @@ import {
   finalizeCapturedPayment,
 } from "@/lib/booking/checkout";
 import { acquireSeatHold } from "@/lib/booking/holds";
+import { computeCheckoutTotals } from "@/lib/booking/passenger-pricing";
 import { getTripDetailWithSeats, searchPublicTrips } from "@/lib/booking/queries";
 import {
   computeBrokerCommission,
@@ -95,23 +96,15 @@ export async function brokerHoldSeatsAction(rawInput: unknown) {
     };
   }
 
-  const couponDiscountBps = SITE_CONFIG.bookingRules.brokerCouponDiscountBps;
-  const couponDiscountPaise =
-    couponDiscountBps > 0
-      ? Math.round((hold.quotedSubtotalPaise * couponDiscountBps) / 10000)
-      : 0;
-  const discountedSubtotalPaise = Math.max(
-    100,
-    hold.quotedSubtotalPaise - couponDiscountPaise,
-  );
-  const effectiveGstPaise =
-    SITE_CONFIG.bookingRules.gstRateBps > 0 && hold.quotedGstPaise > 0
-      ? Math.round(
-          (discountedSubtotalPaise * SITE_CONFIG.bookingRules.gstRateBps) /
-            10000,
-        )
-      : 0;
-  const effectiveTotalPaise = discountedSubtotalPaise + effectiveGstPaise;
+  const checkoutTotals = computeCheckoutTotals({
+    subtotalPaise: hold.quotedSubtotalPaise,
+    hasBrokerCoupon: true,
+    gstRateBps:
+      hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,
+  });
+  const discountedSubtotalPaise = checkoutTotals.netSubtotalPaise;
+  const effectiveGstPaise = checkoutTotals.gstPaise;
+  const effectiveTotalPaise = checkoutTotals.totalPayablePaise;
 
   const effectiveRateBps = await getBrokerEffectiveRateBps(
     db,

@@ -50,7 +50,7 @@ export interface AdminOverviewData {
     monthRevenuePaise: number;
   };
   channelBreakdown: Array<{
-    channel: "GUEST_WEB" | "BROKER_PORTAL";
+    channel: "GUEST_WEB" | "BROKER_PORTAL" | "ADMIN_DESK";
     label: string;
     bookingsCount: number;
     revenuePaise: number;

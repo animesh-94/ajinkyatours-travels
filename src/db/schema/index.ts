@@ -9,6 +9,7 @@ export * from "./ops";
 
 import { brokerKycDocuments, brokers, users } from "./auth";
 import {
+  adminSeatHolds,
   bookingSeats,
   bookings,
   brokerCommissionLedger,
@@ -210,6 +211,21 @@ export const pricingRulesRelations = relations(pricingRules, ({ one }) => ({
   route: one(routes, {
     fields: [pricingRules.appliesToRouteId],
     references: [routes.id],
+  }),
+}));
+
+export const adminSeatHoldsRelations = relations(adminSeatHolds, ({ one }) => ({
+  trip: one(trips, {
+    fields: [adminSeatHolds.tripId],
+    references: [trips.id],
+  }),
+  booking: one(bookings, {
+    fields: [adminSeatHolds.bookingId],
+    references: [bookings.id],
+  }),
+  createdBy: one(users, {
+    fields: [adminSeatHolds.createdByUserId],
+    references: [users.id],
   }),
 }));
 

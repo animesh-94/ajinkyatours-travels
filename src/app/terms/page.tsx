@@ -24,7 +24,7 @@ const SECTIONS = [
     title: "2. Fares, Broker Coupons & Billing",
     points: [
       "Published per-person tariffs cover 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and breakfast, lunch & dinner as listed on each package page.",
-      `Verified travel agent / broker coupon codes entered at checkout receive a ${SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100}% partner discount on the booking total.`,
+      `Every online booking receives a flat ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} instant discount applied at checkout (same discount applies for direct and travel agent / broker bookings).`,
       `All confirmed online bookings receive an official digital e-ticket and payment receipt issued under ${SITE_CONFIG.legalEntityName}.`,
     ],
   },

@@ -161,3 +161,73 @@ export function computePassengerFareBreakdown(input: {
     ),
   };
 }
+
+export interface CheckoutTotals {
+  grossSubtotalPaise: number;
+  instantDiscountPaise: number;
+  couponDiscountPaise: number;
+  couponDiscountBps: number;
+  netSubtotalPaise: number;
+  gstPaise: number;
+  totalPayablePaise: number;
+}
+
+/**
+ * Single source of truth for checkout totals shared by the Checkout UI,
+ * Broker Portal confirmation drawer, and Razorpay order creation.
+ * Applies a flat per-transaction instant checkout discount (₹500) on every
+ * booking, plus the 5% broker coupon discount when a verified broker code is used.
+ */
+export function computeCheckoutTotals(input: {
+  subtotalPaise: number;
+  hasBrokerCoupon: boolean;
+  gstRateBps?: number;
+  instantDiscountPaise?: number;
+  brokerCouponDiscountBps?: number;
+}): CheckoutTotals {
+  const grossSubtotalPaise = Math.max(0, input.subtotalPaise);
+  const configuredInstant =
+    input.instantDiscountPaise ??
+    SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise;
+  const instantDiscountPaise =
+    grossSubtotalPaise > 100
+      ? Math.min(configuredInstant, grossSubtotalPaise - 100)
+      : 0;
+
+  const couponDiscountBps = input.hasBrokerCoupon
+    ? (input.brokerCouponDiscountBps ??
+      SITE_CONFIG.bookingRules.brokerCouponDiscountBps)
+    : 0;
+  const rawCouponDiscountPaise =
+    couponDiscountBps > 0
+      ? Math.round((grossSubtotalPaise * couponDiscountBps) / 10000)
+      : 0;
+  const maxRemainingDiscount = Math.max(
+    0,
+    grossSubtotalPaise - instantDiscountPaise - 100,
+  );
+  const couponDiscountPaise = Math.min(
+    rawCouponDiscountPaise,
+    maxRemainingDiscount,
+  );
+
+  const netSubtotalPaise = Math.max(
+    grossSubtotalPaise > 0 ? 100 : 0,
+    grossSubtotalPaise - instantDiscountPaise - couponDiscountPaise,
+  );
+  const gstRateBps = input.gstRateBps ?? SITE_CONFIG.bookingRules.gstRateBps;
+  const gstPaise =
+    gstRateBps > 0 && netSubtotalPaise > 0
+      ? Math.round((netSubtotalPaise * gstRateBps) / 10000)
+      : 0;
+
+  return {
+    grossSubtotalPaise,
+    instantDiscountPaise,
+    couponDiscountPaise,
+    couponDiscountBps,
+    netSubtotalPaise,
+    gstPaise,
+    totalPayablePaise: netSubtotalPaise + gstPaise,
+  };
+}

@@ -130,8 +130,8 @@ function buildBusinessInfoPayload() {
     currency: SITE_CONFIG.currency,
     timezone: SITE_CONFIG.timezone,
     bookingPolicy: {
-      brokerCouponDiscountPct:
-        SITE_CONFIG.bookingRules.brokerCouponDiscountBps / 100,
+      instantCheckoutDiscountInr:
+        SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100,
       seatHoldMinutes: Math.round(
         SITE_CONFIG.bookingRules.holdDurationSeconds / 60,
       ),

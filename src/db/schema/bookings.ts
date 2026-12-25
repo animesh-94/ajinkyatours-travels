@@ -14,6 +14,7 @@ import {
 import type { AppliedPricingRuleSnapshot } from "../types";
 import { brokers, users } from "./auth";
 import {
+  adminHoldStatusEnum,
   bookingChannelEnum,
   bookingStatusEnum,
   ledgerEntryTypeEnum,
@@ -342,6 +343,40 @@ export const brokerWalletTopupRequests = pgTable(
     index("broker_wallet_topup_broker_created_idx").on(t.brokerId, t.createdAt),
     index("broker_wallet_topup_status_created_idx").on(t.status, t.createdAt),
     check("broker_wallet_topup_amount_chk", sql`${t.amountPaise} > 0`),
+  ],
+);
+
+export const adminSeatHolds = pgTable(
+  "admin_seat_holds",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tripId: uuid("trip_id")
+      .notNull()
+      .references(() => trips.id, { onDelete: "cascade" }),
+    groupLabel: text("group_label").notNull(),
+    contactName: text("contact_name").notNull(),
+    contactPhone: text("contact_phone").notNull(),
+    contactEmail: text("contact_email"),
+    note: text("note"),
+    seatIds: jsonb("seat_ids").$type<string[]>().notNull(),
+    seatNumbers: jsonb("seat_numbers").$type<string[]>().notNull(),
+    status: adminHoldStatusEnum("status").notNull().default("ACTIVE"),
+    bookingId: uuid("booking_id").references(() => bookings.id, {
+      onDelete: "set null",
+    }),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("admin_seat_holds_trip_status_idx").on(t.tripId, t.status),
+    index("admin_seat_holds_status_created_idx").on(t.status, t.createdAt),
   ],
 );
 

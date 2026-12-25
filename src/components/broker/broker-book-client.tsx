@@ -434,7 +434,7 @@ export function BrokerBookClient({
           </button>
         ) : (
           <span className="text-xs font-semibold text-emerald-700">
-            5% Broker Coupon Discount + ₹500 Partner Commission
+            ₹500 Instant Customer Discount + ₹500 Partner Commission
           </span>
         )}
       </div>
@@ -791,7 +791,7 @@ export function BrokerBookClient({
             <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4">
               <div className="flex justify-between">
                 <span className="text-zinc-600">
-                  Broker Coupon Subtotal (5% Off)
+                  Net Fare (₹500 Instant Discount)
                 </span>
                 <span className="font-semibold tabular-nums text-zinc-950">
                   {formatInrFromPaise(heldSummary.quotedSubtotalPaise)}

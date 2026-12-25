@@ -33,7 +33,7 @@ export function GET() {
 - Booking Helpline: ${SITE_CONFIG.supportPhone} (Daily 6:00 AM – 10:00 PM IST)
 - 24x7 On-Route Emergency Support: ${SITE_CONFIG.emergencyPhone}
 - Email: ${SITE_CONFIG.supportEmail}
-- Online Booking Benefit: Published brochure tariffs with zero hidden charges, exact seat selection on a 49-seat 2x2 coach map (Seats A–N & 1–35), optional 5% broker coupon code discount at checkout, and 7-minute atomic seat holds during Razorpay checkout.
+- Online Booking Benefit: Published brochure tariffs with an instant ₹500 discount at checkout, exact seat selection on a 49-seat 2x2 coach map (Seats A–N & 1–35), and 7-minute atomic seat holds during Razorpay checkout.
 
 ## Yatra Packages
 ${packageLines}

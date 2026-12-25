@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { generatePdfBytesCheck } from "./pdf-helper";
+import { computeCheckoutTotals } from "@/lib/booking/passenger-pricing";
 import { generatePnr } from "@/lib/booking/pnr";
 import { RazorpayGateway } from "@/lib/payments/razorpay";
 import { calculateTripFare, type PricingRuleInput } from "@/lib/pricing/engine";
@@ -128,6 +129,26 @@ describe("Phase 2 pricing engine", () => {
     expect(res.finalInclusivePaise).toBe(220000);
     expect(res.appliedRules).toHaveLength(1);
     expect(res.appliedRules[0]?.ruleType).toBe("WEEKEND_SURCHARGE");
+  });
+
+  it("applies flat Rs 500 instant checkout discount per transaction with no additional broker discount", () => {
+    const direct = computeCheckoutTotals({
+      subtotalPaise: 600000, // Rs 6,000
+      hasBrokerCoupon: false,
+      gstRateBps: 0,
+    });
+    expect(direct.instantDiscountPaise).toBe(50000); // -Rs 500
+    expect(direct.couponDiscountPaise).toBe(0);
+    expect(direct.totalPayablePaise).toBe(550000); // Rs 5,500
+
+    const withBroker = computeCheckoutTotals({
+      subtotalPaise: 1200000, // 2 seats x Rs 6,000 = Rs 12,000
+      hasBrokerCoupon: true,
+      gstRateBps: 0,
+    });
+    expect(withBroker.instantDiscountPaise).toBe(50000); // -Rs 500 per transaction
+    expect(withBroker.couponDiscountPaise).toBe(0); // no additional broker discount
+    expect(withBroker.totalPayablePaise).toBe(1150000); // Rs 11,500
   });
 });
 
