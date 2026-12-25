@@ -11,6 +11,7 @@ import {
   TicketCheck,
   Unlock,
   Users,
+  X,
 } from "lucide-react";
 import {
   adminBookSeatsAction,
@@ -85,6 +86,11 @@ export function AdminBookClient({
   const [highlightedHoldId, setHighlightedHoldId] = React.useState<
     string | null
   >(null);
+  const [clickedHeldSeat, setClickedHeldSeat] = React.useState<{
+    holdId: string;
+    seatId: string;
+    seatNumber: string;
+  } | null>(null);
 
   // Hold Drawer state
   const [holdDrawerOpen, setHoldDrawerOpen] = React.useState(false);
@@ -168,6 +174,7 @@ export function AdminBookClient({
       setConsoleData(res.data);
       setSelectedSeatIds([]);
       setHighlightedHoldId(null);
+      setClickedHeldSeat(null);
       setBookBoardingId(res.data.boardingStops[0]?.id ?? "");
       setBookDroppingId(
         res.data.droppingStops[res.data.droppingStops.length - 1]?.id ??
@@ -181,9 +188,17 @@ export function AdminBookClient({
   function toggleSeat(seat: AdminTripConsoleSeat) {
     if (seat.status === "BLOCKED") {
       setHighlightedHoldId(seat.adminHoldId);
+      if (seat.adminHoldId) {
+        setClickedHeldSeat({
+          holdId: seat.adminHoldId,
+          seatId: seat.id,
+          seatNumber: seat.seatNumber,
+        });
+      }
       return;
     }
     if (seat.status !== "AVAILABLE") return;
+    setClickedHeldSeat(null);
     setSelectedSeatIds((prev) =>
       prev.includes(seat.id)
         ? prev.filter((id) => id !== seat.id)
@@ -321,9 +336,44 @@ export function AdminBookClient({
         setFeedback({ type: "err", text: res.error });
         return;
       }
+      setClickedHeldSeat((prev) => (prev?.holdId === hold.id ? null : prev));
+      setHighlightedHoldId((prev) => (prev === hold.id ? null : prev));
       setFeedback({
         type: "ok",
-        text: `Released ${res.releasedSeatNumbers.length} held seat(s) (${res.releasedSeatNumbers.join(", ")}) back to Available.`,
+        text: `Released ${res.releasedSeatNumbers.length} held seat(s) (${res.releasedSeatNumbers.join(", ")}) from "${hold.groupLabel}". They are now Free / Available globally for every passenger on the website.`,
+      });
+      if (consoleData && consoleData.tripId === hold.tripId) {
+        const reloaded = await adminLoadTripConsoleAction(consoleData.tripId);
+        if (reloaded.ok) setConsoleData(reloaded.data);
+      }
+      router.refresh();
+    });
+  }
+
+  function handleReleaseSingleSeat(
+    hold: AdminSeatHoldItem,
+    seatId: string,
+    seatNumber: string,
+  ) {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await adminReleaseHoldAction({
+        holdId: hold.id,
+        seatIdsToRelease: [seatId],
+      });
+      if (!res.ok) {
+        setFeedback({ type: "err", text: res.error });
+        return;
+      }
+      setClickedHeldSeat((prev) =>
+        prev?.seatId === seatId || res.remainingCount === 0 ? null : prev,
+      );
+      if (res.remainingCount === 0) {
+        setHighlightedHoldId((prev) => (prev === hold.id ? null : prev));
+      }
+      setFeedback({
+        type: "ok",
+        text: `Released seat ${seatNumber} from "${hold.groupLabel}". It is now Free / Available globally for every passenger on the website.`,
       });
       if (consoleData && consoleData.tripId === hold.tripId) {
         const reloaded = await adminLoadTripConsoleAction(consoleData.tripId);
@@ -434,6 +484,11 @@ export function AdminBookClient({
   const visibleHolds = consoleData
     ? consoleData.activeHolds
     : activeHolds;
+
+  const activeClickedHold = React.useMemo(() => {
+    if (!clickedHeldSeat) return null;
+    return visibleHolds.find((h) => h.id === clickedHeldSeat.holdId) ?? null;
+  }, [clickedHeldSeat, visibleHolds]);
 
   return (
     <div className="space-y-5">
@@ -647,6 +702,8 @@ export function AdminBookClient({
               onClick={() => {
                 setConsoleData(null);
                 setSelectedSeatIds([]);
+                setClickedHeldSeat(null);
+                setHighlightedHoldId(null);
               }}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -845,6 +902,86 @@ export function AdminBookClient({
                   for other passengers until you confirm or release them.
                 </p>
               </div>
+
+              {clickedHeldSeat && activeClickedHold ? (
+                <div className="space-y-3 rounded-xl border-2 border-purple-400 bg-purple-50/70 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-purple-800">
+                        Admin Hold Selected · Seat {clickedHeldSeat.seatNumber}
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-foreground">
+                        {activeClickedHold.groupLabel}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {activeClickedHold.contactName} ·{" "}
+                        <span className="font-mono tabular-nums">
+                          {activeClickedHold.contactPhone}
+                        </span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setClickedHeldSeat(null)}
+                      aria-label="Close held seat panel"
+                      className="cursor-pointer rounded p-1 text-purple-700 hover:bg-purple-100"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-purple-950">
+                    Releasing frees the seat immediately in the database so
+                    every passenger on the website sees it as{" "}
+                    <strong>Free (Available)</strong>.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() =>
+                        handleReleaseSingleSeat(
+                          activeClickedHold,
+                          clickedHeldSeat.seatId,
+                          clickedHeldSeat.seatNumber,
+                        )
+                      }
+                      className="bg-emerald-700 text-white hover:bg-emerald-800"
+                    >
+                      <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        Release Seat {clickedHeldSeat.seatNumber} (Make Free)
+                      </span>
+                    </Button>
+                    {activeClickedHold.seatIds.length > 1 ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={isPending}
+                        onClick={() => handleReleaseHold(activeClickedHold)}
+                      >
+                        <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          Release All ({activeClickedHold.seatIds.length} Seats)
+                        </span>
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleConvertHoldClick(activeClickedHold)}
+                      className="bg-[#9A0606] text-white hover:bg-[#7D0505]"
+                    >
+                      <TicketCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Confirm &amp; Book Hold</span>
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -861,7 +998,9 @@ export function AdminBookClient({
             </h3>
             <p className="text-xs text-muted-foreground">
               Seats listed here are blocked in the database and displayed as
-              Booked to customers online.
+              Booked to customers online. Click × on any seat or{" "}
+              <strong>Release Hold</strong> to make seats Free globally for all
+              passengers immediately.
             </p>
           </div>
           <Badge tone={visibleHolds.length > 0 ? "amber" : "neutral"}>
@@ -904,15 +1043,32 @@ export function AdminBookClient({
                     </span>
                     {hold.note ? ` · Note: ${hold.note}` : ""}
                   </p>
-                  <div className="flex flex-wrap gap-1 pt-1">
-                    {hold.seatNumbers.map((sn) => (
-                      <span
-                        key={sn}
-                        className="rounded border border-purple-300 bg-purple-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-purple-900"
-                      >
-                        {sn}
-                      </span>
-                    ))}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {hold.seatNumbers.map((sn, idx) => {
+                      const seatId = hold.seatIds[idx];
+                      return (
+                        <span
+                          key={seatId ?? sn}
+                          className="inline-flex items-center gap-1 rounded border border-purple-300 bg-purple-50 pl-2 pr-1 py-0.5 font-mono text-[11px] font-bold text-purple-900"
+                        >
+                          <span>{sn}</span>
+                          {seatId ? (
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() =>
+                                handleReleaseSingleSeat(hold, seatId, sn)
+                              }
+                              title={`Release seat ${sn} back to Free globally`}
+                              aria-label={`Release seat ${sn} back to Free`}
+                              className="cursor-pointer rounded p-0.5 text-purple-700 transition-colors hover:bg-purple-200 hover:text-purple-950 disabled:opacity-50"
+                            >
+                              <X className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          ) : null}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -935,7 +1091,11 @@ export function AdminBookClient({
                     onClick={() => handleReleaseHold(hold)}
                   >
                     <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Release Hold</span>
+                    <span>
+                      {hold.seatNumbers.length > 1
+                        ? `Release All (${hold.seatNumbers.length})`
+                        : "Release Hold"}
+                    </span>
                   </Button>
                 </div>
               </div>

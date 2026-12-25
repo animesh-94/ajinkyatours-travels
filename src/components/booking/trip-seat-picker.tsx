@@ -80,6 +80,29 @@ export function TripSeatPicker({
   const [childWithoutSeatCount, setChildWithoutSeatCount] = React.useState(0);
   const [isPending, startTransition] = React.useTransition();
 
+  // Keep seat availability synced with DB when passenger returns to an open tab
+  React.useEffect(() => {
+    if (isPreview) return;
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        router.refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [isPreview, router]);
+
+  // If a previously selected seat becomes Booked/Held in DB, deselect it cleanly
+  React.useEffect(() => {
+    const availableIds = new Set(
+      trip.seats.filter((s) => s.status === "AVAILABLE").map((s) => s.id),
+    );
+    setSelectedSeatIds((prev) => {
+      const next = prev.filter((id) => availableIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [trip.seats]);
+
   const selectedSeats = React.useMemo(() => {
     const set = new Set(selectedSeatIds);
     return trip.seats.filter((s) => set.has(s.id));

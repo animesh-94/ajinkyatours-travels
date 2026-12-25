@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   adminDirectBookSchema,
   adminHoldSeatsSchema,
+  adminReleaseHoldSchema,
 } from "@/lib/admin/admin-booking";
 import { partitionTripsByEffectiveDate } from "@/lib/admin/decommission";
 import { calculateTripFare } from "@/lib/pricing/engine";
@@ -251,6 +252,17 @@ describe("admin pricing preview & surge clamp behavior", () => {
       ],
     });
     expect(bookOk.success).toBe(true);
+
+    const releaseAllOk = adminReleaseHoldSchema.safeParse({
+      holdId: "55555555-5555-4555-8555-555555555555",
+    });
+    expect(releaseAllOk.success).toBe(true);
+
+    const releaseSingleOk = adminReleaseHoldSchema.safeParse({
+      holdId: "55555555-5555-4555-8555-555555555555",
+      seatIdsToRelease: [fortyNineSeatIds[0]!],
+    });
+    expect(releaseSingleOk.success).toBe(true);
   });
 });
 

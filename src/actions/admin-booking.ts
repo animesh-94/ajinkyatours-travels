@@ -19,6 +19,7 @@ function revalidateBookingSurfaces(tripId?: string) {
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
   revalidatePath("/broker/book");
+  revalidatePath("/packages", "layout");
   revalidatePath("/");
   if (tripId) {
     revalidatePath(`/trips/${tripId}`);
@@ -82,7 +83,7 @@ export async function adminReleaseHoldAction(rawInput: unknown) {
     const res = await releaseAdminSeatHold(db, parsed.data, admin.userId);
     if (!res.ok) return res;
 
-    revalidateBookingSurfaces();
+    revalidateBookingSurfaces(res.tripId);
     return res;
   } catch (err) {
     return {

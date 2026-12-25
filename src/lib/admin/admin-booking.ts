@@ -439,7 +439,11 @@ export async function createAdminSeatHold(
       };
     }
 
-    const seatNumbers = lockedSeats.map((s) => s.seatNumber);
+    const orderedLockedSeats = [...lockedSeats].sort((a, b) =>
+      a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true }),
+    );
+    const orderedSeatIds = orderedLockedSeats.map((s) => s.id);
+    const seatNumbers = orderedLockedSeats.map((s) => s.seatNumber);
 
     await tx
       .update(tripSeats)
@@ -466,7 +470,7 @@ export async function createAdminSeatHold(
         contactPhone: input.contactPhone,
         contactEmail: input.contactEmail?.trim() || null,
         note: input.note?.trim() || null,
-        seatIds: uniqueSeatIds,
+        seatIds: orderedSeatIds,
         seatNumbers,
         status: "ACTIVE",
         createdByUserId: adminUserId,
@@ -502,7 +506,12 @@ export async function releaseAdminSeatHold(
   input: z.infer<typeof adminReleaseHoldSchema>,
   adminUserId: string,
 ): Promise<
-  | { ok: true; releasedSeatNumbers: string[]; remainingCount: number }
+  | {
+      ok: true;
+      tripId: string;
+      releasedSeatNumbers: string[];
+      remainingCount: number;
+    }
   | { ok: false; error: string }
 > {
   const now = new Date();
@@ -555,12 +564,16 @@ export async function releaseAdminSeatHold(
             .where(inArray(tripSeats.id, remainingIds))
         : [];
 
+    const orderedRemainingSeats = [...remainingSeats].sort((a, b) =>
+      a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true }),
+    );
+
     await tx
       .update(adminSeatHolds)
       .set({
-        seatIds: remainingSeats.map((s) => s.id),
-        seatNumbers: remainingSeats.map((s) => s.seatNumber),
-        status: remainingSeats.length === 0 ? "RELEASED" : "ACTIVE",
+        seatIds: orderedRemainingSeats.map((s) => s.id),
+        seatNumbers: orderedRemainingSeats.map((s) => s.seatNumber),
+        status: orderedRemainingSeats.length === 0 ? "RELEASED" : "ACTIVE",
         updatedAt: now,
       })
       .where(eq(adminSeatHolds.id, hold.id));
@@ -583,6 +596,7 @@ export async function releaseAdminSeatHold(
 
     return {
       ok: true,
+      tripId: hold.tripId,
       releasedSeatNumbers,
       remainingCount: remainingSeats.length,
     };
