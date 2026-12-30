@@ -97,9 +97,8 @@ export function TicketConfirmation({ ticket }: { ticket: BookingTicketView }) {
         pnr={ticket.pnr}
         status={ticket.status}
         routeName={routeName}
-        vehicleSummary={`${ticket.vehicleName} · ${ticket.vehicleRegistration} (${ticket.acType})`}
+        vehicleSummary={ticket.vehicleName}
         departureLabel={formatIstDateTime(ticket.departureTimeIso)}
-        arrivalLabel={formatIstDateTime(ticket.arrivalTimeIso)}
         boardingPoint={ticket.boardingPoint}
         droppingPoint={ticket.droppingPoint}
         customerEmail={ticket.customerEmail}

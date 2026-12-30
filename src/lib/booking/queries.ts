@@ -313,11 +313,13 @@ export interface CheckoutHoldView {
   tripId: string;
   expired: boolean;
   expiresAtIso: string;
+  routeCode: string;
   routeNameEn: string;
   routeNameMr: string;
   departureTimeIso: string;
   vehicleName: string;
   bookingMode: "PER_SEAT" | "FULL_VEHICLE";
+  baseFarePaise: number;
   boardingStopId: string;
   droppingStopId: string;
   boardingStopName: string;
@@ -326,6 +328,9 @@ export interface CheckoutHoldView {
   quotedGstPaise: number;
   quotedTotalPaise: number;
   passengerMixSummary?: string | null;
+  initialAdultCount: number;
+  initialChildWithSeatCount: number;
+  initialChildWithoutSeatCount: number;
   heldSeats: {
     id: string;
     seatNumber: string;
@@ -392,16 +397,36 @@ export async function getCheckoutHoldDetails(
     ? mixRule.name.replace(/^Travellers:\s*/, "")
     : null;
 
+  const childWithMatch = passengerMixSummary?.match(
+    /(\d+)\s+Child(?:ren)?\s*\(with seat\)/i,
+  );
+  const childNoSeatMatch = passengerMixSummary?.match(
+    /(\d+)\s+Child(?:ren)?\s*\(no seat\)/i,
+  );
+  const initialChildWithSeatCount = Math.min(
+    Math.max(0, heldSeats.length - 1),
+    childWithMatch ? Number.parseInt(childWithMatch[1] ?? "0", 10) || 0 : 0,
+  );
+  const initialChildWithoutSeatCount = childNoSeatMatch
+    ? Math.max(0, Number.parseInt(childNoSeatMatch[1] ?? "0", 10) || 0)
+    : 0;
+  const initialAdultCount = Math.max(
+    1,
+    heldSeats.length - initialChildWithSeatCount,
+  );
+
   return {
     holdToken,
     tripId: row.hold.tripId,
     expired,
     expiresAtIso: row.hold.expiresAt.toISOString(),
+    routeCode: row.route.code,
     routeNameEn: row.route.nameEn,
     routeNameMr: row.route.nameMr,
     departureTimeIso: row.trip.departureTime.toISOString(),
     vehicleName: row.vehicle.name,
     bookingMode: row.vehicle.bookingMode,
+    baseFarePaise: row.trip.baseFarePaise,
     boardingStopId: row.hold.boardingStopId,
     droppingStopId: row.hold.droppingStopId,
     boardingStopName: boarding?.stopNameEn ?? row.route.originCity,
@@ -410,6 +435,9 @@ export async function getCheckoutHoldDetails(
     quotedGstPaise: row.hold.quotedGstPaise,
     quotedTotalPaise: row.hold.quotedTotalPaise,
     passengerMixSummary,
+    initialAdultCount,
+    initialChildWithSeatCount,
+    initialChildWithoutSeatCount,
     heldSeats: heldSeats.map((s) => ({
       id: s.id,
       seatNumber: s.seatNumber,

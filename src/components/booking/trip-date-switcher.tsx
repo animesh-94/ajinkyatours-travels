@@ -174,7 +174,8 @@ export function TripDateSwitcher({
                               {opt.roomLabel}
                             </p>
                             <p className="text-xs font-semibold text-emerald-700 tabular-nums">
-                              {opt.seatsAvailable} of {opt.totalSeats} seats open
+                              {opt.seatsAvailable} seat
+                              {opt.seatsAvailable === 1 ? "" : "s"} open
                             </p>
                           </div>
                           <div className="text-right tabular-nums">

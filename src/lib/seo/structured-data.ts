@@ -147,7 +147,7 @@ export function buildHomepageJsonLd() {
         url: baseUrl,
         name: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
         description:
-          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai across 24 pickup points with exact seat selection.",
+          "Book 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) Yatra packages from Mumbai with exact seat selection.",
         isPartOf: {
           "@id": `${baseUrl}/#website`,
         },
@@ -176,7 +176,7 @@ export function buildHomepageJsonLd() {
             name: "When does the Ashtavinayak – Jejuri – Prati Balaji bus depart from Mumbai?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Our 3-Day Ashtavinayak – Jejuri – Prati Balaji 2x2 AC Luxury Bus departs every Friday morning across 24 scheduled Mumbai, Thane, and Navi Mumbai pickup points starting at 4:45 AM from Borivali National Park through 8:00 AM at Kalamboli McDonald's.",
+              text: "Our 3-Day Ashtavinayak – Jejuri – Prati Balaji 2x2 AC Luxury Bus departs every Friday morning across scheduled Mumbai, Thane, and Navi Mumbai pickup points starting at 4:45 AM from Borivali Gokul Point through 8:00 AM at Kalamboli McDonald's.",
             },
           },
           {
@@ -184,7 +184,7 @@ export function buildHomepageJsonLd() {
             name: "What are the pickup and drop points in Mumbai, Thane, and Navi Mumbai?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Ajinkya Tours operates 24 timed boarding points from Borivali National Park (4:45 AM), Kandivali, Malad, Goregaon, Andheri, Bandra, Dadar Veer Kotwal Udyan (5:45 AM), Sion, Kurla, Chembur, Ghatkopar, Mulund, Thane Teen Haath Naka (6:45 AM), Airoli, Nerul, CBD Belapur, to Kalamboli McDonald's (8:00 AM), with matching reverse return drops.",
+              text: "Ajinkya Tours operates timed boarding points from Borivali Gokul Point & National Park (4:45 AM), Kandivali, Malad, Goregaon, Andheri, Bandra, Dadar Veer Kotwal Udyan (5:45 AM), Sion, Kurla, Chembur, Ghatkopar, Mulund, Thane Teen Haath Naka (6:45 AM), Airoli, Nerul, CBD Belapur, to Kalamboli McDonald's (8:00 AM). Return drops are available at Sion, Bandra, Borivali, or anywhere along the Eastern Expressway and Western Expressway (till Borivali).",
             },
           },
           {
@@ -192,7 +192,7 @@ export function buildHomepageJsonLd() {
             name: "What are the tour fares and instant online discount?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Ashtavinayak–Jejuri–Prati Balaji (3 Days) is ₹6,000 (Non-AC Room) / ₹6,500 (AC Room), Shastrokta Ashtavinayak (3 Days) is ₹7,000 (Non-AC Room) / ₹7,500 (AC Room), and Ashtavinayak (2 Days) is ₹4,700 / ₹4,900, with exact seat selection on our 49-seat 2x2 coach layout. Every online booking automatically gets a flat ₹500 instant discount at checkout.",
+              text: "Ashtavinayak–Jejuri–Prati Balaji (3 Days) is ₹6,000 (Non-AC Room) / ₹6,500 (AC Room), Shastrokta Ashtavinayak (3 Days) is ₹7,000 (Non-AC Room) / ₹7,500 (AC Room), and Ashtavinayak (2 Days) is ₹4,700 / ₹4,900, with exact seat selection on our 2x2 coach layout. Every seat booked online or via broker automatically gets a ₹500 per-seat instant discount at checkout.",
             },
           },
           {
@@ -200,7 +200,7 @@ export function buildHomepageJsonLd() {
             name: "What is the cancellation and refund policy?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Cancellations requested at least 24 hours before the scheduled departure time are eligible for a full refund under Ajinkya Tours' booking terms. Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
+              text: "Cancellations requested 72+ hours before departure are eligible for a full refund or batch transfer; cancellations between 24 and 48 hours incur a 20% cancellation fee (80% refund); cancellations within 24 hours or no-shows are non-refundable. Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
             },
           },
         ],

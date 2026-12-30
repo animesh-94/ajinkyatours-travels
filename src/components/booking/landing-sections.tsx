@@ -21,14 +21,14 @@ const STATS_EN = [
     note: "Jejuri–Balaji (3D), Shastrokta (3D) & 2-Day",
   },
   {
-    value: "24 Stops",
-    label: "Mumbai Pickup Points",
-    note: "Borivali to Dadar · Dadar to Thane & Kalamboli",
+    value: "Every Friday",
+    label: "Scheduled Departures",
+    note: "Borivali to Dadar · Dadar to Thane & Navi Mumbai",
   },
   {
-    value: "49 Seats",
-    label: "2×2 AC Luxury Coaches",
-    note: "24 Borivali–Kalamboli pickup points",
+    value: "2×2 AC",
+    label: "Push-Back Luxury Coaches",
+    note: "Verified hotel stays & pure veg meals",
   },
 ] as const;
 
@@ -44,14 +44,14 @@ const STATS_MR = [
     note: "जेजुरी–बालाजी (३ दि.), शास्त्रोक्त (३ दि.) व २ दिवस",
   },
   {
-    value: "२४ थांबे",
-    label: "मुंबई पिकअप ठिकाणे",
-    note: "बोरिवली ते दादर · दादर ते ठाणे व कळंबोली",
+    value: "दर शुक्रवारी",
+    label: "नियोजित प्रस्थान",
+    note: "बोरिवली ते दादर · दादर ते ठाणे व नवी मुंबई",
   },
   {
-    value: "४९ आसने",
-    label: "२×२ एसी लक्झरी बस",
-    note: "बोरिवली ते कळंबोली २४ पिकअप ठिकाणे",
+    value: "२×२ एसी",
+    label: "पुश-बॅक लक्झरी बस",
+    note: "स्वच्छ हॉटेल निवास व शाकाहारी भोजन",
   },
 ] as const;
 

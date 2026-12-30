@@ -27,9 +27,9 @@ const FLEET_COACHES: readonly FleetCoachCard[] = [
   {
     id: "ajinkya-hero",
     src: "/images/yatra/slide-2-coach.jpg",
-    alt: "Ajinkya Tours flagship 49-seat AC luxury coach on the Sahyadri highway",
+    alt: "Ajinkya Tours flagship AC luxury coach on the Sahyadri highway",
     objectPosition: "52% 72%",
-    tag: "Ajinkya Flagship 49-Seater",
+    tag: "Ajinkya Flagship Coach",
     slot: "center-left",
   },
   {
@@ -319,7 +319,7 @@ export function AboutFleetHero() {
             and deeply cared for from the first pickup to the final drop.
           </p>
           <p>
-            We combine modern 49-seat 2×2 push-back AC luxury coaches, verified
+            We combine modern 2×2 push-back AC luxury coaches, verified
             Pune and Ozar–Narayangaon hotel stays, and wholesome daily
             vegetarian meals across three dedicated Ashtavinayak routes so
             families and senior citizens travel with complete peace of mind.

@@ -7,6 +7,7 @@ import {
   Bell,
   Bus,
   CalendarDays,
+  CalendarPlus,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils";
 export type AdminSectionKey =
   | "overview"
   | "book"
+  | "on-demand"
   | "schedule"
   | "bookings"
   | "fleet"
@@ -66,6 +68,12 @@ const NAV_GROUPS: Array<{
         href: "/admin/book",
         label: "Book & Hold Seats",
         icon: PlusCircle,
+      },
+      {
+        key: "on-demand",
+        href: "/admin/on-demand",
+        label: "On-Demand / Extra Bus",
+        icon: CalendarPlus,
       },
       {
         key: "schedule",

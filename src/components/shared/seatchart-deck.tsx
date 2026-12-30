@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { SITE_CONFIG } from "@/config/site";
 import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { SeatMapCell } from "./types";
@@ -216,7 +215,6 @@ export function SeatchartDeck({
   bookingMode,
   selectedSeatIds,
   priceFilterPaise,
-  showPrice,
   onSelectionChange,
   onLimitNotice,
 }: SeatchartDeckProps) {
@@ -273,13 +271,6 @@ export function SeatchartDeck({
       return;
     }
 
-    if (selectedSeatIds.length >= SITE_CONFIG.bookingRules.maxSeatsPerBooking) {
-      onLimitNotice?.(
-        `Maximum ${SITE_CONFIG.bookingRules.maxSeatsPerBooking} seats can be booked together.`,
-      );
-      return;
-    }
-
     onLimitNotice?.(null);
     onSelectionChange([...selectedSeatIds, seat.id]);
   }
@@ -329,15 +320,12 @@ export function SeatchartDeck({
 
               const displayFarePaise =
                 seat.baseFarePaise ?? seat.fareInclusivePaise;
-              const fareRs = Math.round(displayFarePaise / 100);
               const subCaption =
                 seat.status === "BOOKED" || seat.status === "BLOCKED"
                   ? "Sold"
                   : seat.status === "HELD"
                     ? "Held"
-                    : showPrice
-                      ? `₹${fareRs.toLocaleString("en-IN")}`
-                      : "";
+                    : "";
 
               const ariaLabel = [
                 `Seat ${seat.seatNumber}`,

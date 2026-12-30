@@ -24,8 +24,8 @@ export function SiteFooter() {
   const isMr = locale === "mr";
   const brand = isMr ? SITE_CONFIG.brandNameMr : SITE_CONFIG.brandName;
   const description = isMr
-    ? "मुंबई येथून अष्टविनायक यात्रा २×२ एसी लक्झरी बस सेवा. निश्चित वेळापत्रक, स्वच्छ हॉटेल निवास व पारदर्शक दर."
-    : "Dedicated Ashtavinayak Yatra 2×2 AC luxury coach packages departing from Mumbai. Fixed Friday timings, verified stays, and transparent fares.";
+    ? "मुंबई येथून अष्टविनायक यात्रा २×२ एसी लक्झरी बस सेवा. निश्चित वेळापत्रक व स्वच्छ हॉटेल निवास."
+    : "Dedicated Ashtavinayak Yatra 2×2 AC luxury coach packages departing from Mumbai with fixed Friday timings and verified stays.";
 
   const columns: DuneHaulColumn[] = [
     {

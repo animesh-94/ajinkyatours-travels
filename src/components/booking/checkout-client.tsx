@@ -8,12 +8,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Lock,
   Mail,
+  Minus,
   Phone,
+  Plus,
   ShieldCheck,
   Tag,
   User,
+  Users,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import {
@@ -28,7 +30,11 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
-import { computeCheckoutTotals } from "@/lib/booking/passenger-pricing";
+import {
+  computeCheckoutTotals,
+  computePassengerFareBreakdown,
+  resolvePassengerTariff,
+} from "@/lib/booking/passenger-pricing";
 import type { CheckoutHoldView } from "@/lib/booking/queries";
 import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/time";
@@ -114,6 +120,11 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
   const [appliedBrokerCode, setAppliedBrokerCode] = React.useState<string | null>(
     null,
   );
+  const [childWithSeatCount, setChildWithSeatCount] = React.useState<number>(
+    () => hold.initialChildWithSeatCount,
+  );
+  const [childWithoutSeatCount, setChildWithoutSeatCount] =
+    React.useState<number>(() => hold.initialChildWithoutSeatCount);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [paymentOverlayPhase, setPaymentOverlayPhase] =
     React.useState<PaymentOverlayPhase | null>(null);
@@ -154,8 +165,53 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     }
   }, [watchedReferralCode, appliedBrokerCode]);
 
+  const tariff = React.useMemo(
+    () =>
+      resolvePassengerTariff(
+        hold.routeCode,
+        hold.vehicleName,
+        hold.baseFarePaise,
+      ),
+    [hold.routeCode, hold.vehicleName, hold.baseFarePaise],
+  );
+
+  const maxChildWithSeat =
+    hold.bookingMode === "PER_SEAT"
+      ? Math.max(0, hold.heldSeats.length - 1)
+      : 0;
+  const effectiveChildWithSeat = Math.min(childWithSeatCount, maxChildWithSeat);
+  const adultCount = Math.max(1, hold.heldSeats.length - effectiveChildWithSeat);
+  const effectiveChildWithoutSeat =
+    hold.bookingMode === "PER_SEAT" ? Math.max(0, childWithoutSeatCount) : 0;
+
+  const mixBreakdown = React.useMemo(() => {
+    if (hold.bookingMode !== "PER_SEAT") {
+      return null;
+    }
+    return computePassengerFareBreakdown({
+      adultCount,
+      childWithSeatCount: effectiveChildWithSeat,
+      childWithoutSeatCount: effectiveChildWithoutSeat,
+      adultUnitBasePaise: tariff.adultBasePaise,
+      childWithSeatUnitBasePaise: tariff.childWithSeatBasePaise,
+      childWithoutSeatUnitBasePaise: tariff.childWithoutSeatBasePaise,
+      discountBps: SITE_CONFIG.bookingRules.universalDiscountBps,
+      gstRateBps: 0,
+    });
+  }, [
+    hold.bookingMode,
+    adultCount,
+    effectiveChildWithSeat,
+    effectiveChildWithoutSeat,
+    tariff,
+  ]);
+
+  const effectiveGrossSubtotalPaise =
+    mixBreakdown ? mixBreakdown.baseTotalPaise : hold.quotedSubtotalPaise;
+
   const checkoutTotals = computeCheckoutTotals({
-    subtotalPaise: hold.quotedSubtotalPaise,
+    subtotalPaise: effectiveGrossSubtotalPaise,
+    seatCount: hold.heldSeats.length,
     hasBrokerCoupon: Boolean(appliedBrokerCode),
     gstRateBps:
       hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,
@@ -209,7 +265,16 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
     setIsSubmitting(true);
 
     try {
-      const orderRes = await initiateCheckoutAction(values);
+      const orderRes = await initiateCheckoutAction({
+        ...values,
+        ...(hold.bookingMode === "PER_SEAT"
+          ? {
+              adultCount,
+              childWithSeatCount: effectiveChildWithSeat,
+              childWithoutSeatCount: effectiveChildWithoutSeat,
+            }
+          : {}),
+      });
       if (!orderRes.ok) {
         if (orderRes.code === "HOLD_EXPIRED") {
           setExpired(true);
@@ -507,6 +572,140 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
             </div>
           </section>
 
+          {/* Card 1B: Traveller Count (Adults / Child with seat / Child without seat) */}
+          {hold.bookingMode === "PER_SEAT" ? (
+            <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-bold text-zinc-950">
+                    <Users
+                      className="h-4 w-4 text-[#9A0606]"
+                      aria-hidden="true"
+                    />
+                    <span>Passenger Count (Adult / Child)</span>
+                  </h2>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Set adults, children (with bus seat), and children (without
+                    seat &amp; bed) — fare updates live.
+                  </p>
+                </div>
+                <span className="rounded-md bg-zinc-100 px-2.5 py-1 font-mono text-xs font-bold text-zinc-700">
+                  {mixBreakdown?.summaryLabel ??
+                    `${hold.heldSeats.length} Seat${hold.heldSeats.length === 1 ? "" : "s"}`}
+                </span>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {/* Adults */}
+                <div className="flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5">
+                  <div>
+                    <p className="text-xs font-bold text-zinc-950">
+                      Adult <span className="text-[#9A0606]">*</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium tabular-nums text-zinc-600">
+                      {formatInrFromPaise(tariff.adultBasePaise)} / seat
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-zinc-500">Auto-synced</span>
+                    <span className="inline-flex h-8 min-w-[44px] items-center justify-center rounded-md border border-zinc-300 bg-white px-2.5 text-sm font-extrabold tabular-nums text-zinc-950">
+                      {adultCount}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Child (with seat) */}
+                <div className="flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5">
+                  <div>
+                    <p className="text-xs font-bold text-zinc-950">
+                      Child (with seat)
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium tabular-nums text-zinc-600">
+                      {formatInrFromPaise(
+                        tariff.childWithSeatBasePaise ?? tariff.adultBasePaise,
+                      )}{" "}
+                      / seat
+                      {hold.heldSeats.length < 2
+                        ? " · needs 2+ seats"
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-end gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      aria-label="Decrease child with seat"
+                      disabled={effectiveChildWithSeat <= 0}
+                      onClick={() =>
+                        setChildWithSeatCount((c) => Math.max(0, c - 1))
+                      }
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <span className="w-7 text-center text-sm font-extrabold tabular-nums text-zinc-950">
+                      {effectiveChildWithSeat}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase child with seat"
+                      disabled={effectiveChildWithSeat >= maxChildWithSeat}
+                      onClick={() =>
+                        setChildWithSeatCount((c) =>
+                          Math.min(maxChildWithSeat, c + 1),
+                        )
+                      }
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Child (without seat) */}
+                <div className="flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5">
+                  <div>
+                    <p className="text-xs font-bold text-zinc-950">
+                      Child (without seat)
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium tabular-nums text-zinc-600">
+                      {formatInrFromPaise(
+                        tariff.childWithoutSeatBasePaise ?? 150000,
+                      )}{" "}
+                      · no seat needed
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-end gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      aria-label="Decrease child without seat"
+                      disabled={effectiveChildWithoutSeat <= 0}
+                      onClick={() =>
+                        setChildWithoutSeatCount((c) => Math.max(0, c - 1))
+                      }
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <span className="w-7 text-center text-sm font-extrabold tabular-nums text-zinc-950">
+                      {effectiveChildWithoutSeat}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase child without seat"
+                      disabled={effectiveChildWithoutSeat >= 10}
+                      onClick={() =>
+                        setChildWithoutSeatCount((c) => Math.min(10, c + 1))
+                      }
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
           {/* Card 2: Passenger Details (RedBus per-seat rows with Gender toggle pills) */}
           <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs sm:p-6">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
@@ -652,8 +851,9 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
             </div>
             <p className="mt-1 text-xs text-zinc-500">
               Booking through a travel agent? Enter their 5-character Broker
-              Code for agency attribution. Your ₹500 instant discount is already
-              applied.
+              Code for agency attribution. Your ₹
+              {SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100}/seat
+              instant discount is already applied.
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
@@ -744,11 +944,11 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                     ))}
                   </div>
                 </div>
-                {hold.passengerMixSummary ? (
+                {(mixBreakdown?.summaryLabel ?? hold.passengerMixSummary) ? (
                   <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5">
                     <span className="font-medium text-zinc-600">Travellers</span>
                     <span className="font-bold text-zinc-900">
-                      {hold.passengerMixSummary}
+                      {mixBreakdown?.summaryLabel ?? hold.passengerMixSummary}
                     </span>
                   </div>
                 ) : null}
@@ -759,12 +959,18 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                 <div className="flex justify-between text-zinc-600">
                   <span>{messages.checkout.subtotal}</span>
                   <span className="font-medium tabular-nums text-zinc-900">
-                    {formatInrFromPaise(hold.quotedSubtotalPaise)}
+                    {formatInrFromPaise(effectiveGrossSubtotalPaise)}
                   </span>
                 </div>
                 {instantDiscountPaise > 0 ? (
                   <div className="flex justify-between text-xs font-semibold text-emerald-700">
-                    <span>Instant Online Discount</span>
+                    <span>
+                      Instant Discount (₹
+                      {SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise /
+                        100}{" "}
+                      × {hold.heldSeats.length}{" "}
+                      {hold.heldSeats.length === 1 ? "seat" : "seats"})
+                    </span>
                     <span className="tabular-nums">
                       −{formatInrFromPaise(instantDiscountPaise)}
                     </span>
@@ -819,11 +1025,6 @@ export function CheckoutClient({ hold }: { hold: CheckoutHoldView }) {
                   aria-hidden="true"
                 />
               </button>
-
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
-                <Lock className="h-3 w-3 text-emerald-600" aria-hidden="true" />
-                <span>256-bit secured Razorpay checkout · Instant receipt</span>
-              </p>
             </div>
           </div>
         </aside>

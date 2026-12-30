@@ -98,6 +98,7 @@ export async function brokerHoldSeatsAction(rawInput: unknown) {
 
   const checkoutTotals = computeCheckoutTotals({
     subtotalPaise: hold.quotedSubtotalPaise,
+    seatCount: parsed.data.seatIds.length,
     hasBrokerCoupon: true,
     gstRateBps:
       hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,

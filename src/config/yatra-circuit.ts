@@ -168,9 +168,9 @@ export const YATRA_FAQS: FaqEntry[] = [
     questionEn: "What is the cancellation cutoff and refund policy?",
     questionMr: "तिकीट रद्द करण्याची अंतिम मुदत आणि परतावा नियम काय आहेत?",
     answerEn:
-      "Confirmed bookings can be cancelled on the Track Booking page up to 24 hours before departure for a 100% refund. Within 24 hours of departure, call our helpline.",
+      "Cancellations requested 72+ hours before departure are eligible for a full refund or batch transfer. Cancellations between 24 and 48 hours incur a 20% fee (80% refund). Within 24 hours of departure or no-show, bookings are non-refundable.",
     answerMr:
-      "प्रस्थानाच्या २४ तास आधीपर्यंत तिकीट पहा/रद्द करा पृष्ठावरून १००% परताव्यासाठी तिकीट रद्द करता येते. शेवटच्या २४ तासांत मदत क्रमांकावर संपर्क साधा.",
+      "प्रस्थानाच्या ७२+ तास आधी रद्द केल्यास पूर्ण परतावा किंवा तारीख बदलता येते. २४ ते ४८ तासांच्या दरम्यान रद्द केल्यास २०% कपात (८०% परतावा) लागू होते. २४ तासांच्या आत रद्द केल्यास परतावा मिळत नाही.",
   },
   {
     id: "private-car",

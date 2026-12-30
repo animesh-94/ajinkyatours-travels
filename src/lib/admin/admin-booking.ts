@@ -17,6 +17,10 @@ import {
 } from "@/db/schema";
 import { sweepExpiredHolds } from "@/lib/booking/holds";
 import { generatePnr } from "@/lib/booking/pnr";
+import {
+  ADMIN_FRONT_QUOTA_TOKEN,
+  isDefaultAdminFrontQuotaSeat,
+} from "@/lib/fleet/seat-layouts";
 import { dispatchOutboxBatch, enqueueNotification } from "@/lib/notifications/outbox";
 import { toIstDateKey } from "@/lib/time";
 import { indianPhoneSchema } from "@/lib/validation/booking";
@@ -53,6 +57,46 @@ export const adminHoldSeatsSchema = z.object({
 export const adminReleaseHoldSchema = z.object({
   holdId: z.string().uuid(),
   seatIdsToRelease: z.array(z.string().uuid()).optional(),
+});
+
+export const adminToggleQuotaSeatsSchema = z.object({
+  tripId: z.string().uuid(),
+  seatIds: z.array(z.string().uuid()).min(1, "Select at least 1 seat").max(60),
+  mode: z.enum(["MAKE_PUBLIC", "MAKE_ADMIN_ONLY"]),
+});
+
+export const adminCreateOnDemandBusSchema = z.object({
+  mode: z.enum(["ADDITIONAL_SERVICE", "DIRECT_FULL_BUS", "HOLD_WHOLE_BUS"]),
+  routeId: z.string().uuid("Select a tour route"),
+  vehicleId: z.string().uuid("Select a bus / room package"),
+  departureDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid departure date"),
+  departureTimeIst: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/, "Select a valid departure time")
+    .default("04:45"),
+  durationHours: z.coerce.number().int().min(12).max(168),
+  baseFarePaise: z
+    .number()
+    .int()
+    .min(10000, "Per-seat fare must be at least ₹100"),
+  openAllSeatsPublic: z.boolean().default(true),
+  groupLabel: z.string().trim().max(120).optional().or(z.literal("")),
+  customerName: z.string().trim().max(80).optional().or(z.literal("")),
+  customerPhone: z.string().trim().max(20).optional().or(z.literal("")),
+  customerEmail: z
+    .string()
+    .trim()
+    .email("Enter a valid email")
+    .optional()
+    .or(z.literal("")),
+  boardingStopId: z.string().uuid().optional().or(z.literal("")),
+  droppingStopId: z.string().uuid().optional().or(z.literal("")),
+  paymentMethod: z.enum(ADMIN_PAYMENT_METHODS).optional(),
+  paymentReference: z.string().trim().max(100).optional().or(z.literal("")),
+  collectedAmountPaise: z.number().int().min(100).optional(),
+  note: z.string().trim().max(300).optional().or(z.literal("")),
 });
 
 export const adminDirectBookSchema = z.object({
@@ -106,6 +150,7 @@ export interface AdminBookableTripItem {
   availableSeats: number;
   bookedSeats: number;
   adminHeldSeats: number;
+  adminQuotaSeats: number;
   customerHeldSeats: number;
 }
 
@@ -138,6 +183,7 @@ export interface AdminTripConsoleSeat {
   isLadiesOnly: boolean;
   status: "AVAILABLE" | "HELD" | "BOOKED" | "BLOCKED";
   seatFarePaise: number;
+  isAdminQuotaBlocked: boolean;
   adminHoldId: string | null;
   adminHoldLabel: string | null;
 }
@@ -204,6 +250,7 @@ export async function listAdminBookableTripsAndHolds(db: Database): Promise<{
           .select({
             tripId: tripSeats.tripId,
             status: tripSeats.status,
+            heldByToken: tripSeats.heldByToken,
           })
           .from(tripSeats)
           .where(inArray(tripSeats.tripId, tripIds))
@@ -211,19 +258,28 @@ export async function listAdminBookableTripsAndHolds(db: Database): Promise<{
 
   const countsByTrip = new Map<
     string,
-    { available: number; booked: number; blocked: number; held: number }
+    {
+      available: number;
+      booked: number;
+      blocked: number;
+      quota: number;
+      held: number;
+    }
   >();
   for (const s of seatStatusRows) {
     const c = countsByTrip.get(s.tripId) ?? {
       available: 0,
       booked: 0,
       blocked: 0,
+      quota: 0,
       held: 0,
     };
     if (s.status === "AVAILABLE") c.available += 1;
     else if (s.status === "BOOKED") c.booked += 1;
-    else if (s.status === "BLOCKED") c.blocked += 1;
-    else if (s.status === "HELD") c.held += 1;
+    else if (s.status === "BLOCKED") {
+      if (s.heldByToken === ADMIN_FRONT_QUOTA_TOKEN) c.quota += 1;
+      else c.blocked += 1;
+    } else if (s.status === "HELD") c.held += 1;
     countsByTrip.set(s.tripId, c);
   }
 
@@ -233,6 +289,7 @@ export async function listAdminBookableTripsAndHolds(db: Database): Promise<{
         available: 0,
         booked: 0,
         blocked: 0,
+        quota: 0,
         held: 0,
       };
       return {
@@ -251,6 +308,7 @@ export async function listAdminBookableTripsAndHolds(db: Database): Promise<{
         availableSeats: c.available,
         bookedSeats: c.booked,
         adminHeldSeats: c.blocked,
+        adminQuotaSeats: c.quota,
         customerHeldSeats: c.held,
       };
     }),
@@ -348,6 +406,8 @@ export async function getAdminTripSeatConsole(
     hasUpperDeck: row.vehicle.seatLayout.hasUpperDeck,
     seats: rawSeats.map((s) => {
       const holdInfo = holdBySeatId.get(s.id);
+      const isAdminQuotaBlocked =
+        s.status === "BLOCKED" && s.heldByToken === ADMIN_FRONT_QUOTA_TOKEN;
       return {
         id: s.id,
         seatNumber: s.seatNumber,
@@ -358,6 +418,7 @@ export async function getAdminTripSeatConsole(
         isLadiesOnly: s.isLadiesOnly,
         status: s.status,
         seatFarePaise: s.seatFarePaise,
+        isAdminQuotaBlocked,
         adminHoldId: holdInfo?.id ?? null,
         adminHoldLabel: holdInfo?.label ?? null,
       };
@@ -431,7 +492,11 @@ export async function createAdminSeatHold(
       };
     }
 
-    const unavailable = lockedSeats.filter((s) => s.status !== "AVAILABLE");
+    const unavailable = lockedSeats.filter(
+      (s) =>
+        s.status !== "AVAILABLE" &&
+        !(s.status === "BLOCKED" && s.heldByToken === ADMIN_FRONT_QUOTA_TOKEN),
+    );
     if (unavailable.length > 0) {
       return {
         ok: false,
@@ -457,7 +522,6 @@ export async function createAdminSeatHold(
         and(
           eq(tripSeats.tripId, input.tripId),
           inArray(tripSeats.id, uniqueSeatIds),
-          eq(tripSeats.status, "AVAILABLE"),
         ),
       );
 
@@ -696,9 +760,13 @@ export async function createAdminDirectBooking(
       };
     }
 
-    // Seats must be AVAILABLE, or BLOCKED belonging to the adminHoldId being converted
+    // Seats must be AVAILABLE, admin-only front quota (vacant for admin),
+    // or BLOCKED belonging to the adminHoldId being converted
     const badSeats = lockedSeats.filter((s) => {
       if (s.status === "AVAILABLE") return false;
+      if (s.status === "BLOCKED" && s.heldByToken === ADMIN_FRONT_QUOTA_TOKEN) {
+        return false;
+      }
       if (s.status === "BLOCKED" && heldSeatSet.has(s.id)) return false;
       return true;
     });
@@ -904,5 +972,597 @@ export async function createAdminDirectBooking(
     pnr: txResult.pnr,
     phone: txResult.phone,
     seats: txResult.seats,
+  };
+}
+
+/**
+ * Toggles visibility of admin-controlled seats (such as Ashtavinayak 2-Days front
+ * seats A–L, 1, 2) between:
+ * - MAKE_PUBLIC: status = AVAILABLE (shown as vacant/free globally to all passengers)
+ * - MAKE_ADMIN_ONLY: status = BLOCKED + heldByToken = ADMIN_FRONT_QUOTA (shown as
+ *   booked/blocked to public passengers, but vacant & bookable in the Admin Panel)
+ */
+export async function toggleAdminQuotaSeatsVisibility(
+  db: Database,
+  input: z.infer<typeof adminToggleQuotaSeatsSchema>,
+  adminUserId: string,
+): Promise<
+  | { ok: true; updatedSeatNumbers: string[]; mode: "MAKE_PUBLIC" | "MAKE_ADMIN_ONLY" }
+  | { ok: false; error: string }
+> {
+  const uniqueSeatIds = Array.from(new Set(input.seatIds));
+  const now = new Date();
+
+  return db.transaction(async (tx) => {
+    await sweepExpiredHolds(tx, input.tripId, now);
+
+    const lockedSeats = await tx
+      .select()
+      .from(tripSeats)
+      .where(
+        and(
+          eq(tripSeats.tripId, input.tripId),
+          inArray(tripSeats.id, uniqueSeatIds),
+        ),
+      )
+      .orderBy(asc(tripSeats.id))
+      .for("update");
+
+    if (lockedSeats.length === 0) {
+      return { ok: false, error: "No matching seats found on this bus." };
+    }
+
+    const eligible =
+      input.mode === "MAKE_PUBLIC"
+        ? lockedSeats.filter(
+            (s) =>
+              s.status === "BLOCKED" &&
+              s.heldByToken === ADMIN_FRONT_QUOTA_TOKEN,
+          )
+        : lockedSeats.filter((s) => s.status === "AVAILABLE");
+
+    if (eligible.length === 0) {
+      return {
+        ok: false,
+        error:
+          input.mode === "MAKE_PUBLIC"
+            ? "Selected seats are already public or booked."
+            : "Only currently available (unbooked) seats can be hidden for admin-only control.",
+      };
+    }
+
+    const eligibleIds = eligible.map((s) => s.id);
+    const orderedSeatNumbers = [...eligible]
+      .sort((a, b) =>
+        a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true }),
+      )
+      .map((s) => s.seatNumber);
+
+    await tx
+      .update(tripSeats)
+      .set(
+        input.mode === "MAKE_PUBLIC"
+          ? {
+              status: "AVAILABLE",
+              heldByToken: null,
+              heldUntil: null,
+              version: sql`${tripSeats.version} + 1`,
+            }
+          : {
+              status: "BLOCKED",
+              heldByToken: ADMIN_FRONT_QUOTA_TOKEN,
+              heldUntil: null,
+              version: sql`${tripSeats.version} + 1`,
+            },
+      )
+      .where(
+        and(
+          eq(tripSeats.tripId, input.tripId),
+          inArray(tripSeats.id, eligibleIds),
+        ),
+      );
+
+    await tx.insert(auditLogs).values({
+      actorUserId: adminUserId,
+      actorRole: "ADMIN",
+      entityType: "TRIP",
+      entityId: input.tripId,
+      action:
+        input.mode === "MAKE_PUBLIC"
+          ? "ADMIN_QUOTA_OPENED_PUBLIC"
+          : "ADMIN_QUOTA_LOCKED_ADMIN_ONLY",
+      beforeState: {
+        seats: orderedSeatNumbers,
+        visibility: input.mode === "MAKE_PUBLIC" ? "ADMIN_ONLY" : "PUBLIC",
+      },
+      afterState: {
+        seats: orderedSeatNumbers,
+        visibility: input.mode === "MAKE_PUBLIC" ? "PUBLIC" : "ADMIN_ONLY",
+      },
+      reason:
+        input.mode === "MAKE_PUBLIC"
+          ? `Opened seats to public passengers: ${orderedSeatNumbers.join(", ")}`
+          : `Set seats to admin-only vacant control: ${orderedSeatNumbers.join(", ")}`,
+    });
+
+    return {
+      ok: true,
+      updatedSeatNumbers: orderedSeatNumbers,
+      mode: input.mode,
+    };
+  });
+}
+
+export interface AdminOnDemandRouteOption {
+  id: string;
+  code: string;
+  nameEn: string;
+  durationHours: number;
+  boardingStops: Array<{ id: string; labelEn: string }>;
+  droppingStops: Array<{ id: string; labelEn: string }>;
+}
+
+export interface AdminOnDemandVehicleOption {
+  id: string;
+  name: string;
+  registrationNumber: string;
+  acType: "AC" | "NON_AC";
+  bookingMode: "PER_SEAT" | "FULL_VEHICLE";
+  totalSeats: number;
+}
+
+export async function getAdminOnDemandCatalog(db: Database): Promise<{
+  routes: AdminOnDemandRouteOption[];
+  vehicles: AdminOnDemandVehicleOption[];
+  upcomingTrips: AdminBookableTripItem[];
+}> {
+  const [routeRows, stopRows, vehicleRows, bookable] = await Promise.all([
+    db
+      .select()
+      .from(routes)
+      .where(eq(routes.isActive, true))
+      .orderBy(asc(routes.code)),
+    db.select().from(routeStops).orderBy(asc(routeStops.stopOrder)),
+    db
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.status, "ACTIVE"))
+      .orderBy(asc(vehicles.name)),
+    listAdminBookableTripsAndHolds(db),
+  ]);
+
+  const stopsByRoute = new Map<
+    string,
+    {
+      boarding: Array<{ id: string; labelEn: string }>;
+      dropping: Array<{ id: string; labelEn: string }>;
+    }
+  >();
+
+  for (const s of stopRows) {
+    const entry = stopsByRoute.get(s.routeId) ?? {
+      boarding: [],
+      dropping: [],
+    };
+    if (s.isBoardingPoint) {
+      entry.boarding.push({ id: s.id, labelEn: s.stopNameEn });
+    }
+    if (s.isDroppingPoint) {
+      entry.dropping.push({ id: s.id, labelEn: s.stopNameEn });
+    }
+    stopsByRoute.set(s.routeId, entry);
+  }
+
+  return {
+    routes: routeRows.map((r) => {
+      const stops = stopsByRoute.get(r.id) ?? { boarding: [], dropping: [] };
+      return {
+        id: r.id,
+        code: r.code,
+        nameEn: r.nameEn,
+        durationHours: r.durationHours,
+        boardingStops: stops.boarding,
+        droppingStops: stops.dropping,
+      };
+    }),
+    vehicles: vehicleRows.map((v) => ({
+      id: v.id,
+      name: v.name,
+      registrationNumber: v.registrationNumber,
+      acType: v.acType,
+      bookingMode: v.bookingMode,
+      totalSeats: v.totalSeats,
+    })),
+    upcomingTrips: bookable.trips,
+  };
+}
+
+export async function createAdminOnDemandBus(
+  db: Database,
+  input: z.infer<typeof adminCreateOnDemandBusSchema>,
+  adminUserId: string,
+): Promise<
+  | {
+      ok: true;
+      mode: "ADDITIONAL_SERVICE" | "DIRECT_FULL_BUS" | "HOLD_WHOLE_BUS";
+      tripId: string;
+      seatCount: number;
+      pnr?: string;
+      phone?: string;
+      holdId?: string;
+    }
+  | { ok: false; error: string }
+> {
+  const departureTime = new Date(
+    `${input.departureDate}T${input.departureTimeIst}:00.000+05:30`,
+  );
+  if (Number.isNaN(departureTime.getTime())) {
+    return { ok: false, error: "Invalid departure date or time." };
+  }
+  const arrivalTime = new Date(
+    departureTime.getTime() + input.durationHours * 60 * 60 * 1000,
+  );
+  const now = new Date();
+
+  if (input.mode === "DIRECT_FULL_BUS" || input.mode === "HOLD_WHOLE_BUS") {
+    const phoneCheck = indianPhoneSchema.safeParse(input.customerPhone ?? "");
+    if (!phoneCheck.success) {
+      return {
+        ok: false,
+        error: "Enter a valid 10-digit Indian mobile number for the party.",
+      };
+    }
+    if (!input.customerName || input.customerName.trim().length < 2) {
+      return { ok: false, error: "Enter contact person / party name." };
+    }
+  }
+
+  if (input.mode === "DIRECT_FULL_BUS") {
+    if (!input.collectedAmountPaise || input.collectedAmountPaise < 100) {
+      return { ok: false, error: "Enter collected charter amount (at least ₹1)." };
+    }
+  }
+
+  const txResult = await db.transaction(async (tx) => {
+    const [routeRow] = await tx
+      .select()
+      .from(routes)
+      .where(eq(routes.id, input.routeId))
+      .limit(1);
+    if (!routeRow) {
+      return { ok: false as const, error: "Selected tour route was not found." };
+    }
+
+    const [vehicleRow] = await tx
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.id, input.vehicleId))
+      .limit(1);
+    if (!vehicleRow || vehicleRow.status !== "ACTIVE") {
+      return {
+        ok: false as const,
+        error: "Selected bus is not active.",
+      };
+    }
+
+    const [createdTrip] = await tx
+      .insert(trips)
+      .values({
+        routeId: routeRow.id,
+        vehicleId: vehicleRow.id,
+        departureTime,
+        arrivalTime,
+        baseFarePaise: input.baseFarePaise,
+        status: "SCHEDULED",
+      })
+      .returning({ id: trips.id });
+
+    if (!createdTrip) {
+      throw new Error("Failed to create on-demand bus trip.");
+    }
+
+    const seatsToInsert = vehicleRow.seatLayout.seats.map((cell) => {
+      if (input.mode === "DIRECT_FULL_BUS") {
+        return {
+          tripId: createdTrip.id,
+          seatNumber: cell.seatNumber,
+          deck: cell.deck,
+          seatType: cell.seatType,
+          rowIndex: cell.rowIndex,
+          colIndex: cell.colIndex,
+          isLadiesOnly: cell.isLadiesOnly,
+          seatFarePaise: Math.max(100, input.baseFarePaise + cell.fareDeltaPaise),
+          status: "BOOKED" as const,
+          heldByToken: null,
+          heldUntil: null,
+        };
+      }
+      if (input.mode === "HOLD_WHOLE_BUS") {
+        return {
+          tripId: createdTrip.id,
+          seatNumber: cell.seatNumber,
+          deck: cell.deck,
+          seatType: cell.seatType,
+          rowIndex: cell.rowIndex,
+          colIndex: cell.colIndex,
+          isLadiesOnly: cell.isLadiesOnly,
+          seatFarePaise: Math.max(100, input.baseFarePaise + cell.fareDeltaPaise),
+          status: "BLOCKED" as const,
+          heldByToken: null,
+          heldUntil: null,
+        };
+      }
+
+      const isAdminQuota =
+        !input.openAllSeatsPublic &&
+        isDefaultAdminFrontQuotaSeat(routeRow.code, cell.seatNumber);
+      return {
+        tripId: createdTrip.id,
+        seatNumber: cell.seatNumber,
+        deck: cell.deck,
+        seatType: cell.seatType,
+        rowIndex: cell.rowIndex,
+        colIndex: cell.colIndex,
+        isLadiesOnly: cell.isLadiesOnly,
+        seatFarePaise: Math.max(100, input.baseFarePaise + cell.fareDeltaPaise),
+        status: isAdminQuota ? ("BLOCKED" as const) : ("AVAILABLE" as const),
+        heldByToken: isAdminQuota ? ADMIN_FRONT_QUOTA_TOKEN : null,
+        heldUntil: null,
+      };
+    });
+
+    const insertedSeats = await tx
+      .insert(tripSeats)
+      .values(seatsToInsert)
+      .returning({
+        id: tripSeats.id,
+        seatNumber: tripSeats.seatNumber,
+        seatFarePaise: tripSeats.seatFarePaise,
+      });
+
+    const orderedSeats = [...insertedSeats].sort((a, b) =>
+      a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true }),
+    );
+
+    if (input.mode === "ADDITIONAL_SERVICE") {
+      await tx.insert(auditLogs).values({
+        actorUserId: adminUserId,
+        actorRole: "ADMIN",
+        entityType: "TRIP",
+        entityId: createdTrip.id,
+        action: "ON_DEMAND_BUS_ADDED",
+        beforeState: null,
+        afterState: {
+          routeCode: routeRow.code,
+          departureTimeIso: departureTime.toISOString(),
+          baseFarePaise: input.baseFarePaise,
+          seatCount: orderedSeats.length,
+        },
+        reason: input.note?.trim() || "Additional on-demand bus service added",
+      });
+
+      return {
+        ok: true as const,
+        mode: "ADDITIONAL_SERVICE" as const,
+        tripId: createdTrip.id,
+        seatCount: orderedSeats.length,
+        hasEmail: false,
+      };
+    }
+
+    if (input.mode === "HOLD_WHOLE_BUS") {
+      const label =
+        input.groupLabel?.trim() ||
+        `On-Demand Full Bus — ${input.customerName!.trim()}`;
+      const [hold] = await tx
+        .insert(adminSeatHolds)
+        .values({
+          tripId: createdTrip.id,
+          groupLabel: label,
+          contactName: input.customerName!.trim(),
+          contactPhone: input.customerPhone!.trim(),
+          contactEmail: input.customerEmail?.trim() || null,
+          note: input.note?.trim() || "On-demand extra bus reserved by Admin",
+          seatIds: orderedSeats.map((s) => s.id),
+          seatNumbers: orderedSeats.map((s) => s.seatNumber),
+          status: "ACTIVE",
+          createdByUserId: adminUserId,
+        })
+        .returning({ id: adminSeatHolds.id });
+
+      await tx.insert(auditLogs).values({
+        actorUserId: adminUserId,
+        actorRole: "ADMIN",
+        entityType: "TRIP",
+        entityId: createdTrip.id,
+        action: "ON_DEMAND_BUS_HELD",
+        beforeState: null,
+        afterState: {
+          holdId: hold?.id,
+          groupLabel: label,
+          seatCount: orderedSeats.length,
+        },
+        reason: `On-demand bus created & held for ${label}`,
+      });
+
+      return {
+        ok: true as const,
+        mode: "HOLD_WHOLE_BUS" as const,
+        tripId: createdTrip.id,
+        holdId: hold?.id,
+        seatCount: orderedSeats.length,
+        hasEmail: false,
+      };
+    }
+
+    // DIRECT_FULL_BUS
+    const routeStopList = await tx
+      .select()
+      .from(routeStops)
+      .where(eq(routeStops.routeId, routeRow.id))
+      .orderBy(asc(routeStops.stopOrder));
+
+    const boardingStop =
+      routeStopList.find(
+        (s) => s.id === input.boardingStopId && s.isBoardingPoint,
+      ) ?? routeStopList.find((s) => s.isBoardingPoint);
+    const droppingStop =
+      routeStopList.find(
+        (s) => s.id === input.droppingStopId && s.isDroppingPoint,
+      ) ?? routeStopList.find((s) => s.isDroppingPoint);
+
+    if (!boardingStop || !droppingStop) {
+      return {
+        ok: false as const,
+        error: "Boarding or dropping stop is missing for this route.",
+      };
+    }
+
+    const pnr = generatePnr(now);
+    const idempotencyKey = `ondemand_${crypto.randomUUID()}`;
+    const customerName = input.customerName!.trim();
+    const customerPhone = input.customerPhone!.trim();
+    const customerEmail =
+      input.customerEmail?.trim() || SITE_CONFIG.supportEmail;
+    const baseFareTotalPaise = orderedSeats.reduce(
+      (sum, s) => sum + s.seatFarePaise,
+      0,
+    );
+    const totalAmountPaise = input.collectedAmountPaise!;
+    const payMethod = input.paymentMethod ?? "CASH";
+    const groupTitle = input.groupLabel?.trim() || customerName;
+
+    const [booking] = await tx
+      .insert(bookings)
+      .values({
+        pnr,
+        idempotencyKey,
+        holdId: null,
+        tripId: createdTrip.id,
+        boardingStopId: boardingStop.id,
+        droppingStopId: droppingStop.id,
+        channel: "ADMIN_DESK",
+        customerName,
+        customerPhone,
+        customerEmail,
+        brokerId: null,
+        bookedByUserId: adminUserId,
+        baseFareTotalPaise,
+        pricingAdjustmentPaise: totalAmountPaise - baseFareTotalPaise,
+        gstPaise: 0,
+        totalAmountPaise,
+        appliedPricingRules: [
+          {
+            ruleId: null,
+            name: `On-Demand Full Bus (${payMethod})${input.note ? ` — ${input.note}` : ""}`,
+            ruleType: "FLAT_ADJUSTMENT" as const,
+            priority: 99999,
+            multiplierBps: 0,
+            flatAdjustmentPaise: totalAmountPaise - baseFareTotalPaise,
+            deltaPaise: totalAmountPaise - baseFareTotalPaise,
+          },
+        ],
+        brokerCommissionRateBps: null,
+        brokerCommissionPaise: null,
+        status: "CONFIRMED",
+      })
+      .returning();
+
+    if (!booking) {
+      throw new Error("Failed to insert direct full-bus booking.");
+    }
+
+    const perSeatPaise = Math.floor(totalAmountPaise / orderedSeats.length);
+    const remainder = totalAmountPaise % orderedSeats.length;
+
+    await tx.insert(bookingSeats).values(
+      orderedSeats.map((seat, idx) => ({
+        bookingId: booking.id,
+        tripId: createdTrip.id,
+        tripSeatId: seat.id,
+        seatNumber: seat.seatNumber,
+        passengerName:
+          idx === 0 ? customerName : `${groupTitle} (Seat ${seat.seatNumber})`,
+        passengerAge: 35,
+        passengerGender: "MALE" as const,
+        farePaise: perSeatPaise + (idx === 0 ? remainder : 0),
+        isActive: true,
+      })),
+    );
+
+    await tx.insert(payments).values({
+      bookingId: booking.id,
+      idempotencyKey: `pay_${idempotencyKey}`,
+      gatewayName: `ADMIN_${payMethod}`,
+      gatewayOrderId: `ONDEMAND_${pnr}`,
+      gatewayPaymentId:
+        input.paymentReference?.trim() || `ONDEMAND_${payMethod}_${pnr}`,
+      amountPaise: totalAmountPaise,
+      currency: SITE_CONFIG.currency,
+      status: "CAPTURED",
+      capturedAt: now,
+    });
+
+    await tx.insert(auditLogs).values({
+      actorUserId: adminUserId,
+      actorRole: "ADMIN",
+      entityType: "BOOKING",
+      entityId: booking.id,
+      action: "ON_DEMAND_FULL_BUS_BOOKED",
+      beforeState: null,
+      afterState: {
+        tripId: createdTrip.id,
+        pnr,
+        groupLabel: groupTitle,
+        paymentMethod: payMethod,
+        totalAmountPaise,
+        seatCount: orderedSeats.length,
+      },
+      reason: `On-demand full bus booked directly (${payMethod}) for ${groupTitle}`,
+    });
+
+    if (input.customerEmail?.trim()) {
+      await enqueueNotification(tx, {
+        eventType: "BOOKING_CONFIRMED",
+        channel: "EMAIL",
+        recipient: customerEmail,
+        subject: `Full Bus Booking Confirmed — ${routeRow.nameEn}`,
+        payload: {
+          pnr,
+          customerName,
+          routeName: routeRow.nameEn,
+          departureTimeIso: departureTime.toISOString(),
+          boardingPoint: boardingStop.stopNameEn,
+          seats: orderedSeats.map((s) => s.seatNumber),
+          totalAmountPaise,
+        },
+      });
+    }
+
+    return {
+      ok: true as const,
+      mode: "DIRECT_FULL_BUS" as const,
+      tripId: createdTrip.id,
+      pnr,
+      phone: customerPhone,
+      seatCount: orderedSeats.length,
+      hasEmail: Boolean(input.customerEmail?.trim()),
+    };
+  });
+
+  if (!txResult.ok) return txResult;
+
+  if (txResult.hasEmail) {
+    await dispatchOutboxBatch(db, { limit: 10 }).catch(() => undefined);
+  }
+
+  return {
+    ok: true,
+    mode: txResult.mode,
+    tripId: txResult.tripId,
+    seatCount: txResult.seatCount,
+    pnr: "pnr" in txResult ? txResult.pnr : undefined,
+    phone: "phone" in txResult ? txResult.phone : undefined,
+    holdId: "holdId" in txResult ? txResult.holdId : undefined,
   };
 }

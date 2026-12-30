@@ -72,7 +72,7 @@
     "backToSeatMap": "Back to seat map",
     "contactHeading": "Primary Contact",
     "fullName": "Full Name",
-    "phone": "10-Digit Mobile Number",
+    "phone": "WhatsApp Number",
     "email": "Email Address (for e-ticket)",
     "boardingStop": "Boarding Point",
     "droppingStop": "Dropping Point",
@@ -111,7 +111,7 @@
     "title": "Track or Cancel Booking",
     "subtitle": "Enter your PNR and the 10-digit mobile number used during booking.",
     "pnrPlaceholder": "e.g. AT261116A1B2C3",
-    "phonePlaceholder": "10-digit mobile number",
+    "phonePlaceholder": "10-digit WhatsApp number",
     "lookupButton": "Find booking"
   },
   "states": {

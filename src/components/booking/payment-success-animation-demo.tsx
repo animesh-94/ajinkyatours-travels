@@ -188,11 +188,10 @@ export function PaymentSuccessAnimationDemo() {
                 merchantGst={SITE_CONFIG.gstNumber}
                 status="CONFIRMED"
                 routeName="Ashtavinayak – Jejuri – Prati Balaji (3 Days)"
-                vehicleSummary="Ajinkya 2x2 AC Luxury Bus (AC Room Package) · MH12AT2002 (AC)"
+                vehicleSummary="Ajinkya 2x2 AC Luxury Bus (AC Room Package)"
                 departureLabel="28 Nov 2026, 4:45 am IST"
-                arrivalLabel="30 Nov 2026, 9:00 pm IST"
                 boardingPoint="Dadar – Veer Kotwal Udyan · 5:45 AM"
-                droppingPoint="Dadar – Veer Kotwal Udyan (Drop)"
+                droppingPoint="Borivali"
                 customerEmail="rajesh.kulkarni@example.com"
                 customerPhone="9822045123"
                 passengers={SAMPLE_PASSENGERS}

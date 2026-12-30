@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminCreateOnDemandBusSchema,
   adminDirectBookSchema,
   adminHoldSeatsSchema,
   adminReleaseHoldSchema,
+  adminToggleQuotaSeatsSchema,
 } from "@/lib/admin/admin-booking";
 import { partitionTripsByEffectiveDate } from "@/lib/admin/decommission";
 import { calculateTripFare } from "@/lib/pricing/engine";
@@ -263,6 +265,25 @@ describe("admin pricing preview & surge clamp behavior", () => {
       seatIdsToRelease: [fortyNineSeatIds[0]!],
     });
     expect(releaseSingleOk.success).toBe(true);
+
+    const quotaOpenOk = adminToggleQuotaSeatsSchema.safeParse({
+      tripId: "22222222-2222-4222-8222-222222222222",
+      seatIds: fortyNineSeatIds.slice(0, 14),
+      mode: "MAKE_PUBLIC",
+    });
+    expect(quotaOpenOk.success).toBe(true);
+
+    const onDemandServiceOk = adminCreateOnDemandBusSchema.safeParse({
+      mode: "ADDITIONAL_SERVICE",
+      routeId: "22222222-2222-4222-8222-222222222222",
+      vehicleId: "33333333-3333-4333-8333-333333333333",
+      departureDate: "2027-01-12",
+      departureTimeIst: "04:45",
+      durationHours: 60,
+      baseFarePaise: 600000,
+      openAllSeatsPublic: true,
+    });
+    expect(onDemandServiceOk.success).toBe(true);
   });
 });
 

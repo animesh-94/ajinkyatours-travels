@@ -9,6 +9,10 @@ import {
   vehicles,
 } from "@/db/schema";
 import { SITE_CONFIG } from "@/config/site";
+import {
+  ADMIN_FRONT_QUOTA_TOKEN,
+  isDefaultAdminFrontQuotaSeat,
+} from "@/lib/fleet/seat-layouts";
 import { getUpcomingFridaysIst, toIstDateKey } from "@/lib/time";
 
 export interface FridaySchedulePlan {
@@ -217,17 +221,28 @@ export async function ensureUpcomingFridayTrips(
       if (!createdTrip) continue;
 
       await db.insert(tripSeats).values(
-        vehicle.seatLayout.seats.map((cell) => ({
-          tripId: createdTrip.id,
-          seatNumber: cell.seatNumber,
-          deck: cell.deck,
-          seatType: cell.seatType,
-          rowIndex: cell.rowIndex,
-          colIndex: cell.colIndex,
-          isLadiesOnly: cell.isLadiesOnly,
-          seatFarePaise: Math.max(100, plan.baseFarePaise + cell.fareDeltaPaise),
-          status: "AVAILABLE" as const,
-        })),
+        vehicle.seatLayout.seats.map((cell) => {
+          const isAdminQuota = isDefaultAdminFrontQuotaSeat(
+            plan.routeCode,
+            cell.seatNumber,
+          );
+          return {
+            tripId: createdTrip.id,
+            seatNumber: cell.seatNumber,
+            deck: cell.deck,
+            seatType: cell.seatType,
+            rowIndex: cell.rowIndex,
+            colIndex: cell.colIndex,
+            isLadiesOnly: cell.isLadiesOnly,
+            seatFarePaise: Math.max(
+              100,
+              plan.baseFarePaise + cell.fareDeltaPaise,
+            ),
+            status: isAdminQuota ? ("BLOCKED" as const) : ("AVAILABLE" as const),
+            heldByToken: isAdminQuota ? ADMIN_FRONT_QUOTA_TOKEN : null,
+            heldUntil: null,
+          };
+        }),
       );
 
       existingKeys.add(dedupKey);

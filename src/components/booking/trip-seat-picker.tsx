@@ -58,17 +58,9 @@ export function TripSeatPicker({
   const [boardingStopId, setBoardingStopId] = React.useState(
     trip.boardingStops[0]?.id ?? "",
   );
-  const [droppingStopId, setDroppingStopId] = React.useState(() => {
-    const firstBoarding = trip.boardingStops[0];
-    if (firstBoarding) {
-      const targetBase = normalizeStopBaseName(firstBoarding.labelEn);
-      const matchedDrop = trip.droppingStops.find(
-        (d) => normalizeStopBaseName(d.labelEn) === targetBase,
-      );
-      if (matchedDrop) return matchedDrop.id;
-    }
-    return trip.droppingStops[trip.droppingStops.length - 1]?.id ?? "";
-  });
+  const [droppingStopId, setDroppingStopId] = React.useState(
+    () => trip.droppingStops[0]?.id ?? "",
+  );
   const [customDropSelected, setCustomDropSelected] = React.useState(false);
   const [pointTab, setPointTab] = React.useState<"BOARDING" | "DROPPING">(
     "BOARDING",
@@ -366,7 +358,7 @@ export function TripSeatPicker({
                 </button>
               </div>
 
-              {/* Instant Stop Search Filter for 24 Pickup Points */}
+              {/* Instant Stop Search Filter */}
               <div className="relative mt-3.5">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-700"
@@ -520,10 +512,8 @@ export function TripSeatPicker({
                   {messages.seatMap.selectedSeatsLabel}
                 </p>
                 <span className="text-sm font-bold tabular-nums text-zinc-800">
-                  {selectedSeats.length} /{" "}
-                  {trip.bookingMode === "FULL_VEHICLE"
-                    ? trip.seats.length
-                    : SITE_CONFIG.bookingRules.maxSeatsPerBooking}
+                  {selectedSeats.length}{" "}
+                  {selectedSeats.length === 1 ? "seat" : "seats"}
                 </span>
               </div>
 
@@ -569,7 +559,7 @@ export function TripSeatPicker({
                     <span>Passenger Count (Adult / Child)</span>
                   </p>
                   <span className="text-[11px] font-semibold text-zinc-600">
-                    Broker coupon applied at checkout
+                    ₹500/seat discount at checkout
                   </span>
                 </div>
 
@@ -666,10 +656,10 @@ export function TripSeatPicker({
                           aria-label="Increase child without seat"
                           disabled={
                             selectedSeats.length === 0 ||
-                            effectiveChildWithoutSeat >= 4
+                            effectiveChildWithoutSeat >= 10
                           }
                           onClick={() =>
-                            setChildWithoutSeatCount((c) => Math.min(4, c + 1))
+                            setChildWithoutSeatCount((c) => Math.min(10, c + 1))
                           }
                           className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 hover:border-[#9A0606] disabled:cursor-not-allowed disabled:opacity-40"
                         >
@@ -752,9 +742,11 @@ export function TripSeatPicker({
                 <p className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800">
                   Instant{" "}
                   {formatInrFromPaise(
-                    SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise,
+                    SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise *
+                      Math.max(1, selectedSeats.length),
                   )}{" "}
-                  discount applied automatically on checkout
+                  discount ({formatInrFromPaise(SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise)}
+                  /seat) applied automatically on checkout
                 </p>
               ) : null}
             </div>

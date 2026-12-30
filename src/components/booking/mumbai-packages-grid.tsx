@@ -58,8 +58,8 @@ export function MumbaiPackagesGrid({
           </h1>
           <p className="mt-3 text-base leading-relaxed font-medium text-zinc-800 sm:text-lg">
             {isMr
-              ? "२×२ पुश-बॅक एसी लक्झरी बस, स्वच्छ हॉटेल निवास, स्वादिष्ट शाकाहारी भोजन आणि मुंबई–ठाणे–नवी मुंबईतील २४ सोयीस्कर पिकअप ठिकाणांसह संपूर्ण अष्टविनायक दर्शनाचा आनंद घ्या."
-              : "Travel comfortably in our 2×2 push-back AC luxury coaches across all eight revered Ganpati shrines — with verified hotel stays, wholesome vegetarian meals, 24 convenient Mumbai–Thane–Navi Mumbai pickups, and transparent fares."}
+              ? "२×२ पुश-बॅक एसी लक्झरी बस, स्वच्छ हॉटेल निवास आणि स्वादिष्ट शाकाहारी भोजनासह संपूर्ण अष्टविनायक दर्शनाचा आनंद घ्या."
+              : "Travel comfortably in our 2×2 push-back AC luxury coaches across all eight revered Ganpati shrines — with verified hotel stays and wholesome vegetarian meals."}
           </p>
           <p className="mt-3.5 text-sm font-bold text-zinc-950 sm:text-base">
             {isMr ? (

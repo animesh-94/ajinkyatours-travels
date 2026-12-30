@@ -22,7 +22,7 @@ export const SITE_CONFIG = {
   timezone: "Asia/Kolkata",
   currency: "INR",
   bookingRules: {
-    maxSeatsPerBooking: 6,
+    maxSeatsPerBooking: 60,
     holdDurationSeconds: 420,
     gstRateBps: 0,
     universalDiscountBps: 0,
@@ -34,6 +34,8 @@ export const SITE_CONFIG = {
     lowInventoryThresholdPct: 10,
     lowInventoryDefaultSurgeBps: 1500,
     cancellationCutoffHours: 24,
+    cancellationFullRefundHours: 72,
+    cancellationPartialDeductionBps: 2000,
     cancellationRefundPctBps: 10000,
   },
   kycUpload: {

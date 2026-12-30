@@ -1,7 +1,13 @@
 import type { SeatMapCell, TripCardItem } from "@/components/shared/types";
 import type { CityOption } from "@/components/shared/search-bar";
-import { OFFICIAL_MUMBAI_PICKUP_POINTS } from "@/config/pickup-points";
-import { buildOfficial49SeatBusLayout } from "@/lib/fleet/seat-layouts";
+import {
+  OFFICIAL_MUMBAI_DROPPING_POINTS,
+  OFFICIAL_MUMBAI_PICKUP_POINTS,
+} from "@/config/pickup-points";
+import {
+  buildOfficial49SeatBusLayout,
+  isDefaultAdminFrontQuotaSeat,
+} from "@/lib/fleet/seat-layouts";
 import type { TripDetailData } from "./queries";
 
 interface PreviewSeed {
@@ -37,9 +43,9 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 3600,
-    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
-    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus (49-Seater)",
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli",
+    droppingPoint: "Sion / Bandra / Borivali / Expressways",
+    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus",
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
@@ -64,9 +70,9 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 3600,
-    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
-    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus (49-Seater)",
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli",
+    droppingPoint: "Sion / Bandra / Borivali / Expressways",
+    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus",
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
@@ -91,9 +97,9 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 3600,
-    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
-    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus (49-Seater)",
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli",
+    droppingPoint: "Sion / Bandra / Borivali / Expressways",
+    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus",
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
@@ -118,9 +124,9 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 3600,
-    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
-    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus (49-Seater)",
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli",
+    droppingPoint: "Sion / Bandra / Borivali / Expressways",
+    vehicleName: "Ajinkya 2x2 Push-Back AC Luxury Bus",
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
@@ -145,9 +151,9 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 2400,
-    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
-    vehicleName: "Ajinkya 2x2 AC Luxury Bus (49-Seater)",
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli",
+    droppingPoint: "Sion / Bandra / Borivali / Expressways",
+    vehicleName: "Ajinkya 2x2 AC Luxury Bus",
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
@@ -172,9 +178,9 @@ const PREVIEW_CATALOG: PreviewSeed[] = [
     depHourIst: 4,
     depMinuteIst: 30,
     durationMinutes: 2400,
-    boardingPoint: "Borivali – Dadar – Thane – Kalamboli (24 Pickups)",
-    droppingPoint: "Kalamboli – Thane – Dadar – Borivali (24 Drops)",
-    vehicleName: "Ajinkya 2x2 AC Luxury Bus (49-Seater)",
+    boardingPoint: "Borivali – Dadar – Thane – Kalamboli",
+    droppingPoint: "Sion / Bandra / Borivali / Expressways",
+    vehicleName: "Ajinkya 2x2 AC Luxury Bus",
     vehicleType: "LUXURY_BUS",
     acType: "AC",
     bookingMode: "PER_SEAT",
@@ -276,10 +282,10 @@ const MUMBAI_STOPS = {
     timing: p.timing,
     cityName: p.cityName,
   })),
-  dropping: [...OFFICIAL_MUMBAI_PICKUP_POINTS].reverse().map((p) => ({
+  dropping: OFFICIAL_MUMBAI_DROPPING_POINTS.map((p) => ({
     id: `drop-mum-${p.id}`,
-    labelEn: `${p.stopNameEn} (Drop)`,
-    labelMr: `${p.stopNameMr} (उतार)`,
+    labelEn: p.stopNameEn,
+    labelMr: p.stopNameMr,
     cityName: p.cityName,
   })),
 };
@@ -296,21 +302,28 @@ function buildPreviewSeats(seed: PreviewSeed): {
   const heldSet = new Set(["5", "6"]);
   const ladiesSet = new Set(["H", "G", "I", "J"]);
 
-  const seats: SeatMapCell[] = layout.seats.map((cell) => ({
-    id: `${seed.id}-${cell.seatNumber}`,
-    seatNumber: cell.seatNumber,
-    deck: cell.deck,
-    seatType: cell.seatType,
-    rowIndex: cell.rowIndex,
-    colIndex: cell.colIndex,
-    isLadiesOnly: ladiesSet.has(cell.seatNumber),
-    status: bookedSet.has(cell.seatNumber)
-      ? "BOOKED"
-      : heldSet.has(cell.seatNumber)
-        ? "HELD"
-        : "AVAILABLE",
-    fareInclusivePaise: seed.finalPriceInclusivePaise,
-  }));
+  const seats: SeatMapCell[] = layout.seats.map((cell) => {
+    const isAdminBlocked = isDefaultAdminFrontQuotaSeat(
+      seed.routeCode,
+      cell.seatNumber,
+    );
+    return {
+      id: `${seed.id}-${cell.seatNumber}`,
+      seatNumber: cell.seatNumber,
+      deck: cell.deck,
+      seatType: cell.seatType,
+      rowIndex: cell.rowIndex,
+      colIndex: cell.colIndex,
+      isLadiesOnly: ladiesSet.has(cell.seatNumber),
+      status:
+        isAdminBlocked || bookedSet.has(cell.seatNumber)
+          ? "BOOKED"
+          : heldSet.has(cell.seatNumber)
+            ? "HELD"
+            : "AVAILABLE",
+      fareInclusivePaise: seed.finalPriceInclusivePaise,
+    };
+  });
 
   return {
     seats,

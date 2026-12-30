@@ -80,7 +80,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  webpack: (config, { isServer }) => {
+  webpack: (config, { dev, isServer }) => {
+    if (dev) {
+      // Avoid huge Webpack 5 disk packfile ArrayBuffer allocations on Windows
+      config.cache = { type: "memory" };
+    }
     if (!isServer) {
       config.resolve = config.resolve ?? {};
       config.resolve.alias = {
@@ -96,11 +100,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
-  silent: true,
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  sourcemaps: {
-    disable: !process.env.SENTRY_AUTH_TOKEN,
-  },
-});
+const shouldEnableSentryWebpack =
+  process.env.NODE_ENV === "production" ||
+  Boolean(process.env.SENTRY_AUTH_TOKEN);
+
+export default shouldEnableSentryWebpack
+  ? withSentryConfig(nextConfig, {
+      silent: true,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      sourcemaps: {
+        disable: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    })
+  : nextConfig;

@@ -23,9 +23,9 @@ const FACTS = [
       "Ashtavinayak–Jejuri–Balaji (3D), Shastrokta Ashtavinayak (3D) & Ashtavinayak (2D)",
   },
   {
-    value: "49 Seats",
-    label: "2×2 Push-Back AC Luxury Bus",
-    detail: "Standardized seating map (A–N & 1–35) with 5-seat rear bench",
+    value: "2×2 AC",
+    label: "Push-Back Luxury Bus",
+    detail: "Comfortable push-back seating with exact online seat selection",
   },
   {
     value: "Dadar, Mumbai",
@@ -35,7 +35,7 @@ const FACTS = [
   {
     value: "Every Friday",
     label: "Fixed Departures",
-    detail: "Transparent brochure tariffs with instant seat confirmation",
+    detail: "Published brochure tariffs with instant seat confirmation",
   },
 ] as const;
 
@@ -43,7 +43,7 @@ const PRINCIPLES = [
   {
     num: "01",
     title: "Published Timetables & Corridor Pickups",
-    body: "Every departure operates across 24 timed Mumbai, Thane, and Navi Mumbai boarding points (Borivali National Park 4:45 AM through Kalamboli McDonald's 8:00 AM) with matching return drops and zero last-minute bus swaps.",
+    body: "Every departure operates across timed Mumbai, Thane, and Navi Mumbai boarding points (starting from Borivali Gokul Point at 4:45 AM through Kalamboli McDonald's at 8:00 AM) with convenient return drop options.",
   },
   {
     num: "02",
@@ -52,8 +52,8 @@ const PRINCIPLES = [
   },
   {
     num: "03",
-    title: "Exact Seat Selection & Transparent Fares",
-    body: "Choose your preferred seat numbers directly on our official 49-seat 2×2 coach layout with a 7-minute checkout hold. Both AC and Non-AC hotel room tariffs are published upfront with zero hidden fees.",
+    title: "Exact Seat Selection & Instant Confirmation",
+    body: "Choose your preferred seat numbers directly on our 2×2 coach layout with a 7-minute checkout hold. Both AC and Non-AC hotel room tariffs are published upfront with zero hidden fees.",
   },
 ] as const;
 

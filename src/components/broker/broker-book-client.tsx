@@ -586,7 +586,7 @@ export function BrokerBookClient({
                   {activeTrip.vehicleName}
                 </p>
               </div>
-              <Badge tone="emerald">49-Seat Official Matrix</Badge>
+              <Badge tone="emerald">2×2 AC Luxury Coach</Badge>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -674,7 +674,7 @@ export function BrokerBookClient({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-zinc-700">
-                  10-Digit Mobile
+                  WhatsApp Number
                 </label>
                 <Input
                   {...form.register("customerPhone")}
@@ -791,7 +791,9 @@ export function BrokerBookClient({
             <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4">
               <div className="flex justify-between">
                 <span className="text-zinc-600">
-                  Net Fare (₹500 Instant Discount)
+                  Net Fare (₹{SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} ×{" "}
+                  {heldSummary.seats.length} seat
+                  {heldSummary.seats.length === 1 ? "" : "s"} Instant Discount)
                 </span>
                 <span className="font-semibold tabular-nums text-zinc-950">
                   {formatInrFromPaise(heldSummary.quotedSubtotalPaise)}

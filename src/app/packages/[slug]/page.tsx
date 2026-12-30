@@ -51,7 +51,7 @@ export async function generateMetadata({
   }
   return {
     title: `${pkg.detailTitle} — ${SITE_CONFIG.brandName}`,
-    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus package across 24 pickup points with exact seat selection.`,
+    description: `${pkg.cardTitle} departing from Mumbai (${pkg.scheduleBadge}). Official 2x2 AC Luxury Bus package with exact seat selection.`,
     alternates: {
       canonical: `/packages/${pkg.slug}`,
     },

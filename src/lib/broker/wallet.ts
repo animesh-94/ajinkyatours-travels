@@ -17,6 +17,7 @@ import {
   trips,
   vehicles,
 } from "@/db/schema";
+import { computeCheckoutTotals } from "@/lib/booking/passenger-pricing";
 import { generatePnr } from "@/lib/booking/pnr";
 import { logInfo, logWarn } from "@/lib/logger";
 import { dispatchOutboxBatch, enqueueNotification } from "@/lib/notifications/outbox";
@@ -214,12 +215,23 @@ export async function bookWithBrokerWallet(
       broker.commissionRateBps,
       defaultRateRows[0]?.valueInt,
     );
+    const checkoutTotals = computeCheckoutTotals({
+      subtotalPaise: hold.quotedSubtotalPaise,
+      seatCount: heldSeats.length,
+      hasBrokerCoupon: true,
+      gstRateBps:
+        hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,
+    });
+    const effectiveSubtotalPaise = checkoutTotals.netSubtotalPaise;
+    const effectiveGstPaise = checkoutTotals.gstPaise;
+    const effectiveTotalPaise = checkoutTotals.totalPayablePaise;
+
     const commission = computeBrokerCommission(
-      hold.quotedSubtotalPaise,
+      effectiveSubtotalPaise,
       effectiveRateBps,
     );
     const walletDebitPaise = computeBrokerWalletPayable(
-      hold.quotedTotalPaise,
+      effectiveTotalPaise,
       commission.commissionPaise,
     );
 
@@ -266,11 +278,25 @@ export async function bookWithBrokerWallet(
         brokerId: broker.id,
         bookedByUserId: actorContext.bookedByUserId,
         baseFareTotalPaise,
-        pricingAdjustmentPaise:
-          hold.quotedSubtotalPaise - baseFareTotalPaise,
-        gstPaise: hold.quotedGstPaise,
-        totalAmountPaise: hold.quotedTotalPaise,
-        appliedPricingRules: hold.appliedPricingRules,
+        pricingAdjustmentPaise: effectiveSubtotalPaise - baseFareTotalPaise,
+        gstPaise: effectiveGstPaise,
+        totalAmountPaise: effectiveTotalPaise,
+        appliedPricingRules: [
+          ...(hold.appliedPricingRules ?? []),
+          ...(checkoutTotals.instantDiscountPaise > 0
+            ? [
+                {
+                  ruleId: null,
+                  name: `Instant Seat Discount (₹${Math.round(SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100)} × ${heldSeats.length} seat${heldSeats.length === 1 ? "" : "s"} = -₹${Math.round(checkoutTotals.instantDiscountPaise / 100)})`,
+                  ruleType: "FLAT_ADJUSTMENT" as const,
+                  priority: 99998,
+                  multiplierBps: 0,
+                  flatAdjustmentPaise: -checkoutTotals.instantDiscountPaise,
+                  deltaPaise: -checkoutTotals.instantDiscountPaise,
+                },
+              ]
+            : []),
+        ],
         brokerCommissionRateBps: effectiveRateBps,
         brokerCommissionPaise: commission.commissionPaise,
         status: "CONFIRMED",
@@ -283,9 +309,9 @@ export async function bookWithBrokerWallet(
     }
 
     const perSeatBase = Math.floor(
-      hold.quotedTotalPaise / input.passengers.length,
+      effectiveTotalPaise / input.passengers.length,
     );
-    const remainder = hold.quotedTotalPaise % input.passengers.length;
+    const remainder = effectiveTotalPaise % input.passengers.length;
 
     await tx.insert(bookingSeats).values(
       input.passengers.map((pax, index) => ({

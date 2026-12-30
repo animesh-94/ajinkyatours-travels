@@ -16,32 +16,32 @@ const SECTIONS = [
     title: "1. Reservations & Seat Holds",
     points: [
       `Bookings are confirmed only after successful online payment through Razorpay or direct confirmation at our Dadar, Mumbai booking desk (${SITE_CONFIG.officeAddressEn}).`,
-      `Seats selected on the 49-seat 2x2 AC Luxury Coach layout (Seats A–N & 1–35) are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes while completing checkout.`,
-      `A maximum of ${SITE_CONFIG.bookingRules.maxSeatsPerBooking} seats may be reserved in a single online checkout. For larger family or group bookings, call ${SITE_CONFIG.supportPhone}.`,
+      `Seats selected on the 2x2 AC Luxury Coach layout are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes while completing checkout.`,
+      `Book any number of available seats in a single online checkout (including family and group bookings). For custom charter buses, call ${SITE_CONFIG.supportPhone}.`,
     ],
   },
   {
     title: "2. Fares, Broker Coupons & Billing",
     points: [
       "Published per-person tariffs cover 2x2 Push-Back AC Luxury Bus travel (Mumbai to Mumbai), scheduled hotel accommodation (Pune 2 Nights for 3-Day Ashtavinayak & Shastrokta tours; Ozar/Narayangaon 1 Night for 2-Day Ashtavinayak), and breakfast, lunch & dinner as listed on each package page.",
-      `Every online booking receives a flat ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} instant discount applied at checkout (same discount applies for direct and travel agent / broker bookings).`,
+      `Every seat booked online or through a verified travel agent / broker receives an instant ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} per-seat discount applied at checkout.`,
       `All confirmed online bookings receive an official digital e-ticket and payment receipt issued under ${SITE_CONFIG.legalEntityName}.`,
     ],
   },
   {
     title: "3. Boarding, Pickups & Identification",
     points: [
-      "Passengers must report at their selected pickup point (across our 24 official Mumbai, Thane, and Navi Mumbai stops from Borivali National Park 4:45 AM through Kalamboli McDonald's 8:00 AM) at least 15 minutes before the scheduled pickup timing.",
+      "Passengers must report at their selected Mumbai, Thane, or Navi Mumbai pickup point (starting from Borivali Gokul Point at 4:45 AM through Kalamboli McDonald's at 8:00 AM) at least 15 minutes before the scheduled pickup timing.",
       "Every passenger must carry a valid government-issued photo ID (Aadhaar, PAN, Passport, or Voter ID) for hotel check-in and travel verification.",
-      "Return drop-offs follow the reverse Mumbai highway corridor corresponding to the passenger's selected boarding point.",
+      "Return drop-offs are available at Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.",
     ],
   },
   {
     title: "4. Cancellation & Refund Policy",
     points: [
-      `Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours prior to scheduled departure are eligible for a refund of the booking amount as per company policy.`,
-      "Refunds for online Razorpay transactions are processed back to the original payment method within 5–7 business days.",
-      "No-shows at the scheduled boarding bay or cancellations within 24 hours of departure are not eligible for a refund.",
+      "Cancellations requested 72+ hours prior to scheduled departure are eligible for a full refund or batch date transfer subject to seat availability.",
+      "Cancellations requested between 24 and 48 hours before scheduled departure incur a 20% cancellation deduction (80% refunded back to the original payment method within 5–7 business days).",
+      "No-shows at the scheduled boarding point or cancellations within 24 hours of departure are not eligible for a refund.",
     ],
   },
   {

@@ -38,9 +38,9 @@ const YATRA_SLIDES: GallerySlide[] = [
     titleEn: "Ajinkya Express",
     titleMr: "अजिंक्य एक्सप्रेस",
     descEn:
-      "Official 49-seat 2×2 Push-Back AC Luxury Coaches built for ghat climbs, with reclining comfort and 7-minute seat lock booking.",
+      "Modern 2×2 Push-Back AC Luxury Coaches built for ghat climbs, with reclining comfort and 7-minute seat lock booking.",
     descMr:
-      "घाट चढण्यासाठी सक्षम ४९ आसनी २×२ पुश-बॅक एसी लक्झरी बसेस, आरामदायी आसनांसह ७ मिनिटांच्या सीट लॉक सुविधेसह.",
+      "घाट चढण्यासाठी सक्षम २×२ पुश-बॅक एसी लक्झरी बसेस, आरामदायी आसनांसह ७ मिनिटांच्या सीट लॉक सुविधेसह.",
   },
   {
     id: "siddhatek",
@@ -74,9 +74,9 @@ const YATRA_SLIDES: GallerySlide[] = [
     titleEn: "Theur Mandapam",
     titleMr: "थेऊर चिंतामणी",
     descEn:
-      "Crafted around temple aarti hours departing from Mumbai — 24 fixed pickup bays from Borivali to Kalamboli, transparent 5% GST fares, and zero surprise halts.",
+      "Crafted around temple aarti hours departing from Mumbai — timed pickup bays from Borivali to Kalamboli and comfortable evening darshan.",
     descMr:
-      "मुंबईहून आरतीच्या वेळेनुसार आखलेला प्रवास — बोरिवली ते कळंबोली २४ निश्चित पिकअप ठिकाणे आणि ५% जीएसटी सह पारदर्शक दर.",
+      "मुंबईहून आरतीच्या वेळेनुसार आखलेला प्रवास — बोरिवली ते कळंबोली निश्चित पिकअप ठिकाणे आणि शांत दर्शन.",
   },
   {
     id: "pali",

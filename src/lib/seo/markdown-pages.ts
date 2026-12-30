@@ -106,21 +106,21 @@ export function renderMarkdownForPath(rawPath: string): string | null {
     return `---
 title: "${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}"
 url: "${baseUrl}/"
-description: "Scheduled 2-day and 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji, Shastrokta Ashtavinayak, and Ashtavinayak (2 Days) tours from Mumbai across 24 pickup points."
+description: "Scheduled 2-day and 3-day 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji, Shastrokta Ashtavinayak, and Ashtavinayak (2 Days) tours from Mumbai."
 content-signal: "search=yes, ai-input=yes, ai-train=no"
 ---
 
 # ${SITE_CONFIG.brandName}
 
-> ${SITE_CONFIG.legalEntityName} operates dedicated 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai with verified hotel stays, daily vegetarian meals, exact 49-seat coach map selection, and published transparent tariffs.
+> ${SITE_CONFIG.legalEntityName} operates dedicated 2-day and 3-day 2x2 Push-Back AC Luxury Bus Ashtavinayak pilgrimage tours departing from Mumbai, Thane, and Navi Mumbai with verified hotel stays, daily vegetarian meals, and exact coach map selection.
 
 ## Official Mumbai Yatra Packages
 
 ${packagesSummary}
 
-## 24 Scheduled Pickup Points (Mumbai → Thane → Navi Mumbai)
+## Scheduled Pickup & Return Dropping Points (Mumbai → Thane → Navi Mumbai)
 
-First pickup: **01. Borivali – National Park (4:45 AM)** → Dadar – Veer Kotwal Udyan (5:45 AM) → Thane – Teen Haath Naka (6:45 AM) → Last pickup: **24. Kalamboli – McDonald's (8:00 AM)**, with matching reverse return drops.
+First pickup: **01. Borivali – Gokul Point (4:45 AM)** → Borivali – National Park (4:45 AM) → Dadar – Veer Kotwal Udyan (5:45 AM) → Thane – Teen Haath Naka (6:45 AM) → Last pickup: **Kalamboli – McDonald's (8:00 AM)**. Return dropping points: Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.
 
 ## Head Office & Helplines
 
@@ -162,9 +162,9 @@ Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName
 ## Key Operational Facts
 
 - **3 Official Circuits:** Ashtavinayak–Jejuri–Balaji (3 Days, Every Friday), Shastrokta Ashtavinayak (3 Days, Every Friday), & Ashtavinayak (2 Days, Every Month)
-- **Coach Standard:** Official 49-seat 2x2 Push-Back AC Luxury Bus (Seats A–N & 1–35)
-- **Pickup Corridor:** 24 timed Mumbai, Thane & Navi Mumbai boarding stops (Borivali 4:45 AM through Kalamboli 8:00 AM) with matching return drops
-- **Fare Policy:** Published brochure tariffs across all 3 routes with instant ₹500 checkout discount and 7-minute seat hold
+- **Coach Standard:** 2x2 Push-Back AC Luxury Bus
+- **Pickup & Drop Corridor:** Timed Mumbai, Thane & Navi Mumbai boarding stops (starting at Borivali Gokul Point 4:45 AM through Kalamboli 8:00 AM) with return drops at Sion, Bandra, Borivali, Eastern Expressway & Western Expressway (till Borivali)
+- **Fare Policy:** Published brochure tariffs across all 3 routes with instant ₹500 per-seat checkout discount and 7-minute seat hold
 
 ## Contact
 
@@ -198,10 +198,10 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 
 # Terms & Conditions — ${SITE_CONFIG.legalEntityName}
 
-1. **Seat Holds & Reservations:** Seats selected on the 49-seat 2x2 AC Luxury Bus map are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes during Razorpay checkout. Maximum ${SITE_CONFIG.bookingRules.maxSeatsPerBooking} seats per online transaction.
-2. **Tariff & Checkout Discount:** Published brochure tariffs apply across all 3 official routes with a flat ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} instant discount on every checkout transaction.
+1. **Seat Holds & Reservations:** Seats selected on the 2x2 AC Luxury Bus map are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes during Razorpay checkout with no per-order seat cap.
+2. **Tariff & Checkout Discount:** Published brochure tariffs apply across all 3 official routes with an instant ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} per-seat discount on every online and broker booking.
 3. **Reporting & Photo ID:** Report 15 minutes prior to your selected pickup stop time (Borivali 4:45 AM – Kalamboli 8:00 AM) with a valid government photo ID.
-4. **Cancellations & Refunds:** Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours before departure are eligible for a refund processed via Razorpay within 5–7 business days.
+4. **Cancellations & Refunds:** 72+ hours before departure = full refund; 24 to 48 hours before departure = 20% cancellation fee (80% refund); under 24 hours / no-show = non-refundable.
 5. **Contact:** ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.supportEmail}.
 `;
   }
@@ -215,9 +215,9 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 
 # Cancellation & Refund Policy — ${SITE_CONFIG.legalEntityName}
 
-1. **24+ Hours Before Departure:** Eligible for refund back to your original Razorpay payment source within 5–7 business days.
-2. **Less Than 24 Hours / No-Show:** Non-refundable once bus seats and hotel rooms are confirmed for the batch.
-3. **Date Rescheduling (48+ Hours Prior):** Transferable to the next available Friday or monthly batch subject to seat availability.
+1. **72+ Hours Before Departure:** Eligible for full refund (5–7 business days via Razorpay) or batch date transfer subject to seat availability.
+2. **24 to 48 Hours Before Departure:** 20% cancellation deduction applies (80% refunded back to your original payment source within 5–7 business days).
+3. **Less Than 24 Hours / No-Show:** Non-refundable once bus seats and hotel rooms are confirmed for the batch.
 4. **Operator Cancellation:** 100% full refund or free shift to the next departure date.
 5. **Cancellation Desk:** Call ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.emergencyPhone} or email ${SITE_CONFIG.supportEmail}.
 `;

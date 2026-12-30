@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.brandName}`,
   },
   description:
-    "Book scheduled 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) tours from Mumbai across 24 pickup points with exact seat selection.",
+    "Book scheduled 2x2 AC Luxury Bus Ashtavinayak–Jejuri–Balaji (3 Days), Shastrokta Ashtavinayak (3 Days), and Ashtavinayak (2 Days) tours from Mumbai with exact seat selection.",
   alternates: {
     canonical: "/",
   },
@@ -118,7 +118,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE_CONFIG.brandName} — ${SITE_CONFIG.taglineEn}`,
     description:
-      "2-day and 3-day 2x2 AC Luxury Bus Ashtavinayak pilgrimage tours from Mumbai across 24 scheduled pickup points with transparent fares and exact seat selection.",
+      "2-day and 3-day 2x2 AC Luxury Bus Ashtavinayak pilgrimage tours from Mumbai with verified stays and exact seat selection.",
     images: ["/images/yatra/slide-1-morgaon.jpg"],
   },
 };

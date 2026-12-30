@@ -767,7 +767,7 @@ export function DateScheduleAdminClient({
       >
         {loadingSeats ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Loading live 49-seat map...
+            Loading live bus seat map...
           </p>
         ) : (
           <div className="space-y-4">

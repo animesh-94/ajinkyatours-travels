@@ -11,6 +11,7 @@ import {
   PhoneCall,
   XCircle,
 } from "lucide-react";
+import { OFFICIAL_MUMBAI_DROPPING_POINTS } from "@/config/pickup-points";
 import type { MumbaiYatraPackage } from "@/config/mumbai-packages";
 import { SITE_CONFIG } from "@/config/site";
 import type { Locale } from "@/i18n";
@@ -471,37 +472,59 @@ export function PackageDetailClient({
             ) : null}
 
             {activeTab === "PICKUP" ? (
-              <div className="space-y-4">
-                <p className="text-sm font-medium text-zinc-900 sm:text-base">
-                  {isMr
-                    ? "मुंबई, ठाणे आणि नवी मुंबईतील २४ अधिकृत पिकअप ठिकाणे. कृपया दिलेल्या वेळेपूर्वी १५ मिनिटे आधी पोहोचा."
-                    : "All 24 official Mumbai, Thane & Navi Mumbai pickup points. Please arrive 15 minutes prior to your boarding timing."}
-                </p>
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <p className="text-sm font-medium text-zinc-900 sm:text-base">
+                    {isMr
+                      ? "मुंबई, ठाणे आणि नवी मुंबईतील अधिकृत पिकअप ठिकाणे. कृपया दिलेल्या वेळेपूर्वी १५ मिनिटे आधी पोहोचा."
+                      : "Official Mumbai, Thane & Navi Mumbai pickup points. Please arrive 15 minutes prior to your boarding timing."}
+                  </p>
 
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {pkg.pickupPoints.map((point) => (
-                    <div
-                      key={point.stop}
-                      className="flex items-start justify-between gap-3 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 text-sm font-bold text-zinc-950">
-                          <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-[#9A0606]"
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{point.stop}</span>
-                        </p>
-                        <p className="mt-0.5 text-xs font-medium text-zinc-700">
-                          {point.landmark}
-                        </p>
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {pkg.pickupPoints.map((point) => (
+                      <div
+                        key={point.stop}
+                        className="flex items-start justify-between gap-3 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-1.5 text-sm font-bold text-zinc-950">
+                            <MapPin
+                              className="h-3.5 w-3.5 shrink-0 text-[#9A0606]"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{point.stop}</span>
+                          </p>
+                          <p className="mt-0.5 text-xs font-medium text-zinc-700">
+                            {point.landmark}
+                          </p>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#9A0606]/25 bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-[#9A0606]">
+                          <Clock className="h-3 w-3" aria-hidden="true" />
+                          {point.time}
+                        </span>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#9A0606]/25 bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-[#9A0606]">
-                        <Clock className="h-3 w-3" aria-hidden="true" />
-                        {point.time}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t border-zinc-200 pt-5">
+                  <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-950">
+                    {isMr ? "परतीचे ड्रॉपिंग पॉईंट्स" : "Return Dropping Points"}
+                  </h3>
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {OFFICIAL_MUMBAI_DROPPING_POINTS.map((drop) => (
+                      <div
+                        key={drop.id}
+                        className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-zinc-950"
+                      >
+                        <MapPin
+                          className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                          aria-hidden="true"
+                        />
+                        <span>{isMr ? drop.stopNameMr : drop.stopNameEn}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             ) : null}

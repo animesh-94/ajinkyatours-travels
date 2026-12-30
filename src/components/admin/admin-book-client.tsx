@@ -7,6 +7,8 @@ import {
   Bus,
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   Lock,
   TicketCheck,
   Unlock,
@@ -18,6 +20,7 @@ import {
   adminHoldSeatsAction,
   adminLoadTripConsoleAction,
   adminReleaseHoldAction,
+  adminToggleQuotaSeatsAction,
 } from "@/actions/admin-booking";
 import {
   DepartureCalendar,
@@ -37,6 +40,10 @@ import type {
   AdminTripConsoleData,
   AdminTripConsoleSeat,
 } from "@/lib/admin/admin-booking";
+import {
+  ASHTAVINAYAK_2D_ROUTE_CODE,
+  isDefaultAdminFrontQuotaSeat,
+} from "@/lib/fleet/seat-layouts";
 import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDate, formatIstDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -186,7 +193,7 @@ export function AdminBookClient({
   }
 
   function toggleSeat(seat: AdminTripConsoleSeat) {
-    if (seat.status === "BLOCKED") {
+    if (seat.status === "BLOCKED" && !seat.isAdminQuotaBlocked) {
       setHighlightedHoldId(seat.adminHoldId);
       if (seat.adminHoldId) {
         setClickedHeldSeat({
@@ -197,7 +204,7 @@ export function AdminBookClient({
       }
       return;
     }
-    if (seat.status !== "AVAILABLE") return;
+    if (seat.status !== "AVAILABLE" && !seat.isAdminQuotaBlocked) return;
     setClickedHeldSeat(null);
     setSelectedSeatIds((prev) =>
       prev.includes(seat.id)
@@ -209,9 +216,39 @@ export function AdminBookClient({
   function selectAllAvailable() {
     if (!consoleData) return;
     const allAvail = consoleData.seats
-      .filter((s) => s.status === "AVAILABLE")
+      .filter((s) => s.status === "AVAILABLE" || s.isAdminQuotaBlocked)
       .map((s) => s.id);
     setSelectedSeatIds(allAvail);
+  }
+
+  function handleToggleQuotaVisibility(
+    seatIds: string[],
+    mode: "MAKE_PUBLIC" | "MAKE_ADMIN_ONLY",
+  ) {
+    if (!consoleData || seatIds.length === 0) return;
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await adminToggleQuotaSeatsAction({
+        tripId: consoleData.tripId,
+        seatIds,
+        mode,
+      });
+      if (!res.ok) {
+        setFeedback({ type: "err", text: res.error });
+        return;
+      }
+      setSelectedSeatIds([]);
+      setFeedback({
+        type: "ok",
+        text:
+          res.mode === "MAKE_PUBLIC"
+            ? `Seat(s) ${res.updatedSeatNumbers.join(", ")} are now Vacant / Open to all passengers on the website.`
+            : `Seat(s) ${res.updatedSeatNumbers.join(", ")} are now Admin-Only (shown Blocked to passengers, Vacant in Admin Panel).`,
+      });
+      const reloaded = await adminLoadTripConsoleAction(consoleData.tripId);
+      if (reloaded.ok) setConsoleData(reloaded.data);
+      router.refresh();
+    });
   }
 
   const selectedSeats = React.useMemo(() => {
@@ -257,10 +294,11 @@ export function AdminBookClient({
     setBookNote(fromHold?.note ?? "");
 
     const grossPaise = targetSeats.reduce((sum, s) => sum + s.seatFarePaise, 0);
+    const rawInstantOff =
+      SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise *
+      targetSeats.length;
     const instantOff =
-      grossPaise > SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise
-        ? SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise
-        : 0;
+      grossPaise > 100 ? Math.min(rawInstantOff, grossPaise - 100) : 0;
     const defaultNetRupees = Math.max(
       1,
       Math.round((grossPaise - instantOff) / 100),
@@ -555,7 +593,7 @@ export function AdminBookClient({
             Cash · UPI · POS · Full Bus
           </p>
           <p className="text-xs text-muted-foreground">
-            No 6-seat cap — book 1 seat or all 49 seats
+            No 6-seat cap — book 1 seat or whole bus
           </p>
         </div>
       </div>
@@ -597,7 +635,7 @@ export function AdminBookClient({
                   selectedDateKey={selectedDateKey}
                   onSelectDate={setSelectedDateKey}
                   title="Select Friday Departure Date"
-                  subtitle="Pick any scheduled Friday to open the live 49-seat bus map."
+                  subtitle="Pick any scheduled Friday to open the live bus seat map."
                 />
               </div>
 
@@ -639,6 +677,11 @@ export function AdminBookClient({
                               {trip.adminHeldSeats} Admin Hold
                             </span>
                           ) : null}
+                          {trip.adminQuotaSeats > 0 ? (
+                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-teal-800">
+                              {trip.adminQuotaSeats} Admin-Only Vacant
+                            </span>
+                          ) : null}
                         </div>
                         <p className="text-base font-bold text-foreground">
                           {trip.routeNameEn}
@@ -678,7 +721,7 @@ export function AdminBookClient({
           )}
         </div>
       ) : (
-        /* VIEW 2: Live 49-Seat Admin Booking & Hold Console */
+        /* VIEW 2: Live Admin Booking & Hold Console */
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
             <div>
@@ -712,13 +755,84 @@ export function AdminBookClient({
           </div>
 
           <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-            {/* Left: Interactive 49-Seat Bus Matrix */}
+            {/* Left: Interactive Bus Seat Matrix */}
             <div className="space-y-4 rounded-xl border border-border bg-surface p-4 sm:p-5 lg:col-span-7">
+              {(consoleData.routeCode === ASHTAVINAYAK_2D_ROUTE_CODE ||
+                consoleData.seats.some((s) => s.isAdminQuotaBlocked)) && (() => {
+                const adminOnlySeats = consoleData.seats.filter(
+                  (s) => s.isAdminQuotaBlocked,
+                );
+                const publicFrontSeats = consoleData.seats.filter(
+                  (s) =>
+                    s.status === "AVAILABLE" &&
+                    isDefaultAdminFrontQuotaSeat(
+                      consoleData.routeCode,
+                      s.seatNumber,
+                    ),
+                );
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-teal-300 bg-teal-50/70 px-3.5 py-2.5">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-teal-950">
+                        Front Seats Control (A–L, 1, 2)
+                      </p>
+                      <p className="text-[11px] text-teal-900">
+                        <strong>{adminOnlySeats.length}</strong> Admin-Only
+                        (Blocked for passengers, Vacant for Admin) ·{" "}
+                        <strong>{publicFrontSeats.length}</strong> Open to
+                        Passengers
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {adminOnlySeats.length > 0 ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={isPending}
+                          onClick={() =>
+                            handleToggleQuotaVisibility(
+                              adminOnlySeats.map((s) => s.id),
+                              "MAKE_PUBLIC",
+                            )
+                          }
+                          className="h-8 bg-teal-700 px-2.5 text-xs text-white hover:bg-teal-800"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Open All to Passengers</span>
+                        </Button>
+                      ) : null}
+                      {publicFrontSeats.length > 0 ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={isPending}
+                          onClick={() =>
+                            handleToggleQuotaVisibility(
+                              publicFrontSeats.map((s) => s.id),
+                              "MAKE_ADMIN_ONLY",
+                            )
+                          }
+                          className="h-8 px-2.5 text-xs"
+                        >
+                          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Hide Front Seats (Admin-Only)</span>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-3.5 w-3.5 rounded border-2 border-emerald-600 bg-white" />
                     Available
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-3.5 w-3.5 rounded border-2 border-dashed border-teal-600 bg-teal-50" />
+                    Admin-Only Vacant
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-3.5 w-3.5 rounded bg-emerald-600" />
@@ -783,15 +897,19 @@ export function AdminBookClient({
                               ? "cursor-not-allowed border-zinc-300 bg-zinc-200 text-zinc-500"
                               : seat.status === "HELD"
                                 ? "cursor-not-allowed border-amber-400 bg-amber-50 text-amber-800"
-                                : seat.status === "BLOCKED"
-                                  ? cn(
-                                      "cursor-pointer border-purple-600 bg-purple-100 text-purple-900 hover:bg-purple-200",
-                                      highlightedHoldId === seat.adminHoldId &&
-                                        "ring-2 ring-purple-700",
-                                    )
-                                  : isSelected
-                                    ? "cursor-pointer border-emerald-700 bg-emerald-600 text-white shadow-xs"
-                                    : "cursor-pointer border-emerald-600 bg-white text-zinc-900 hover:bg-emerald-50";
+                                : seat.isAdminQuotaBlocked
+                                  ? isSelected
+                                    ? "cursor-pointer border-teal-700 bg-teal-600 text-white shadow-xs"
+                                    : "cursor-pointer border-dashed border-teal-600 bg-teal-50 text-teal-950 hover:bg-teal-100"
+                                  : seat.status === "BLOCKED"
+                                    ? cn(
+                                        "cursor-pointer border-purple-600 bg-purple-100 text-purple-900 hover:bg-purple-200",
+                                        highlightedHoldId === seat.adminHoldId &&
+                                          "ring-2 ring-purple-700",
+                                      )
+                                    : isSelected
+                                      ? "cursor-pointer border-emerald-700 bg-emerald-600 text-white shadow-xs"
+                                      : "cursor-pointer border-emerald-600 bg-white text-zinc-900 hover:bg-emerald-50";
 
                           return (
                             <React.Fragment key={seat.id}>
@@ -799,9 +917,11 @@ export function AdminBookClient({
                                 type="button"
                                 onClick={() => toggleSeat(seat)}
                                 title={
-                                  seat.status === "BLOCKED"
-                                    ? `Seat ${seat.seatNumber} — Admin Hold (${seat.adminHoldLabel ?? "Blocked"})`
-                                    : `Seat ${seat.seatNumber} — ${seat.status}`
+                                  seat.isAdminQuotaBlocked
+                                    ? `Seat ${seat.seatNumber} — Vacant for Admin (Blocked for public passengers until opened)`
+                                    : seat.status === "BLOCKED"
+                                      ? `Seat ${seat.seatNumber} — Admin Hold (${seat.adminHoldLabel ?? "Blocked"})`
+                                      : `Seat ${seat.seatNumber} — ${seat.status}`
                                 }
                                 className={cn(
                                   "flex h-11 w-12 flex-col items-center justify-center rounded-md border-2 font-mono text-xs font-bold transition-colors",
@@ -809,7 +929,11 @@ export function AdminBookClient({
                                 )}
                               >
                                 <span>{seat.seatNumber}</span>
-                                {seat.status === "BLOCKED" ? (
+                                {seat.isAdminQuotaBlocked ? (
+                                  <span className="text-[9px] font-semibold uppercase">
+                                    Admin
+                                  </span>
+                                ) : seat.status === "BLOCKED" ? (
                                   <span className="text-[9px] font-semibold uppercase">
                                     Hold
                                   </span>
@@ -895,6 +1019,49 @@ export function AdminBookClient({
                     <span>Book &amp; Confirm</span>
                   </Button>
                 </div>
+
+                {selectedSeats.some((s) => s.isAdminQuotaBlocked) ? (
+                  <Button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() =>
+                      handleToggleQuotaVisibility(
+                        selectedSeats
+                          .filter((s) => s.isAdminQuotaBlocked)
+                          .map((s) => s.id),
+                        "MAKE_PUBLIC",
+                      )
+                    }
+                    className="h-10 w-full bg-teal-700 text-xs text-white hover:bg-teal-800"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Show Selected ({selectedSeats.filter((s) => s.isAdminQuotaBlocked).length}) as Vacant to Passengers
+                    </span>
+                  </Button>
+                ) : null}
+
+                {selectedSeats.some((s) => s.status === "AVAILABLE") ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={isPending}
+                    onClick={() =>
+                      handleToggleQuotaVisibility(
+                        selectedSeats
+                          .filter((s) => s.status === "AVAILABLE")
+                          .map((s) => s.id),
+                        "MAKE_ADMIN_ONLY",
+                      )
+                    }
+                    className="h-10 w-full text-xs"
+                  >
+                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Hide Selected ({selectedSeats.filter((s) => s.status === "AVAILABLE").length}) from Passengers (Admin-Only)
+                    </span>
+                  </Button>
+                ) : null}
 
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
                   <strong>Hold:</strong> Locks seats in Supabase immediately and
@@ -1148,7 +1315,7 @@ export function AdminBookClient({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-foreground">
-                  10-Digit Mobile *
+                  WhatsApp Number *
                 </label>
                 <Input
                   required

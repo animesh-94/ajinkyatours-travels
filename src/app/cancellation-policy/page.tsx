@@ -15,7 +15,8 @@ const POLICY_SECTIONS = [
   {
     title: "1. Standard Cancellation Window",
     points: [
-      `Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours prior to the scheduled bus departure time are eligible for a refund under Ajinkya Tours & Travels booking rules.`,
+      `Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationFullRefundHours} hours prior to the scheduled bus departure time are eligible for a full refund or batch date transfer subject to seat availability.`,
+      "Cancellations requested between 24 and 48 hours prior to scheduled departure incur a 20% cancellation deduction (80% refunded to the original payment source).",
       "Refunds for online bookings paid via Razorpay (UPI, Credit/Debit Card, or Net Banking) are initiated back to the original payment method within 5–7 business days.",
       "Once a refund is initiated, you will receive an automated confirmation email with the refund reference details.",
     ],
@@ -24,14 +25,14 @@ const POLICY_SECTIONS = [
     title: "2. Last-Minute Cancellations & No-Shows",
     points: [
       `Cancellations requested within ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours of scheduled departure are non-refundable, as 2x2 AC coach seating and Pune / Ozar-Narayangaon hotel rooms are locked in advance for your batch.`,
-      "Passengers who miss their scheduled boarding pickup point (Borivali 4:45 AM through Kalamboli 8:00 AM) or fail to board the coach without prior notice are treated as no-shows and are not eligible for a refund.",
+      "Passengers who miss their scheduled boarding pickup point (Borivali Gokul Point 4:45 AM through Kalamboli 8:00 AM) or fail to board the coach without prior notice are treated as no-shows and are not eligible for a refund.",
       "Partial refunds are not applicable for unused meals, hotel nights, or temple darshans once the tour has commenced.",
     ],
   },
   {
     title: "3. Date Rescheduling & Batch Transfer",
     points: [
-      "If you need to postpone your Ashtavinayak Yatra, call our Dadar Head Office at least 48 hours before departure to request a transfer to the next available Friday or monthly batch.",
+      `If you need to postpone your Ashtavinayak Yatra, call our Dadar Head Office at least ${SITE_CONFIG.bookingRules.cancellationFullRefundHours} hours before departure to request a transfer to the next available Friday or monthly batch.`,
       "Batch transfers are subject to seat and hotel room availability on the requested departure date. Any fare difference between room categories or packages applies.",
     ],
   },
@@ -98,7 +99,7 @@ export default function CancellationPolicyPage() {
               <tbody className="divide-y divide-zinc-200 text-zinc-900">
                 <tr>
                   <td className="px-5 py-3.5 font-bold text-zinc-950">
-                    48+ hours before departure
+                    72+ hours before departure
                   </td>
                   <td className="px-5 py-3.5">
                     Eligible for full refund (5–7 business days via Razorpay) or
@@ -110,9 +111,8 @@ export default function CancellationPolicyPage() {
                     24 to 48 hours before departure
                   </td>
                   <td className="px-5 py-3.5">
-                    Eligible for refund under company cancellation policy
-                    (processed back to original payment source in 5–7 business
-                    days).
+                    20% cancellation fee deducted; 80% refunded back to original
+                    payment source in 5–7 business days.
                   </td>
                 </tr>
                 <tr>

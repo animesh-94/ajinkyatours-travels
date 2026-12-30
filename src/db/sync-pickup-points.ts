@@ -106,17 +106,19 @@ async function syncMumbaiPickupPoints() {
         }
       }
 
-      // 3. Re-index preserved temple stops at 25..
+      // 3. Re-index preserved temple stops safely after boarding stops
+      const templeBaseOrder = boardingStops.length + 5;
       for (let i = 0; i < templeStops.length; i++) {
         const t = templeStops[i];
         if (!t) continue;
         await tx
           .update(routeStops)
-          .set({ stopOrder: 25 + i })
+          .set({ stopOrder: templeBaseOrder + i })
           .where(eq(routeStops.id, t.id));
       }
 
-      // 4. Insert all 24 official boarding stops (1..24) and 24 return dropping stops (41..64)
+      // 4. Insert all official boarding stops and return dropping stops
+      const dropBaseOrder = templeBaseOrder + templeStops.length + 5;
       await tx.insert(routeStops).values([
         ...boardingStops.map((b, idx) => ({
           routeId: route.id,
@@ -132,7 +134,7 @@ async function syncMumbaiPickupPoints() {
         })),
         ...droppingStops.map((d, idx) => ({
           routeId: route.id,
-          stopOrder: 41 + idx,
+          stopOrder: dropBaseOrder + idx,
           cityName: d.cityName,
           stopNameEn: d.stopNameEn,
           stopNameMr: d.stopNameMr,
@@ -146,7 +148,7 @@ async function syncMumbaiPickupPoints() {
     });
 
     process.stdout.write(
-      `Synced 24 boarding + 24 dropping points for ${route.code}\n`,
+      `Synced ${boardingStops.length} boarding + ${droppingStops.length} dropping points for ${route.code}\n`,
     );
   }
 }

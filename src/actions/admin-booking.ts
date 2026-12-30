@@ -4,17 +4,22 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { requireAdminAction } from "@/lib/auth/guards";
 import {
+  adminCreateOnDemandBusSchema,
   adminDirectBookSchema,
   adminHoldSeatsSchema,
   adminReleaseHoldSchema,
+  adminToggleQuotaSeatsSchema,
   createAdminDirectBooking,
+  createAdminOnDemandBus,
   createAdminSeatHold,
   getAdminTripSeatConsole,
   releaseAdminSeatHold,
+  toggleAdminQuotaSeatsVisibility,
 } from "@/lib/admin/admin-booking";
 
 function revalidateBookingSurfaces(tripId?: string) {
   revalidatePath("/admin/book");
+  revalidatePath("/admin/on-demand");
   revalidatePath("/admin/schedule");
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
@@ -115,6 +120,68 @@ export async function adminBookSeatsAction(rawInput: unknown) {
     return {
       ok: false as const,
       error: err instanceof Error ? err.message : "Failed to confirm booking.",
+    };
+  }
+}
+
+export async function adminToggleQuotaSeatsAction(rawInput: unknown) {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = adminToggleQuotaSeatsSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        ok: false as const,
+        error: parsed.error.issues[0]?.message ?? "Invalid seat visibility request.",
+      };
+    }
+
+    const db = getDb();
+    const res = await toggleAdminQuotaSeatsVisibility(
+      db,
+      parsed.data,
+      admin.userId,
+    );
+    if (!res.ok) return res;
+
+    revalidateBookingSurfaces(parsed.data.tripId);
+    return res;
+  } catch (err) {
+    return {
+      ok: false as const,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to update seat visibility for passengers.",
+    };
+  }
+}
+
+export async function adminCreateOnDemandBusAction(rawInput: unknown) {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = adminCreateOnDemandBusSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        ok: false as const,
+        error:
+          parsed.error.issues[0]?.message ??
+          "Check on-demand bus details and try again.",
+      };
+    }
+
+    const db = getDb();
+    const res = await createAdminOnDemandBus(db, parsed.data, admin.userId);
+    if (!res.ok) return res;
+
+    revalidateBookingSurfaces(res.tripId);
+    return res;
+  } catch (err) {
+    return {
+      ok: false as const,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to create on-demand bus service.",
     };
   }
 }

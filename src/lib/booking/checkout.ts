@@ -26,7 +26,11 @@ import type {
   CheckoutFormInput,
 } from "@/lib/validation/booking";
 import { generatePnr } from "./pnr";
-import { computeCheckoutTotals } from "./passenger-pricing";
+import {
+  computeCheckoutTotals,
+  computePassengerFareBreakdown,
+  resolvePassengerTariff,
+} from "./passenger-pricing";
 import { processSingleRefund } from "./refunds";
 
 export async function validateReferralCode(
@@ -201,8 +205,9 @@ export async function createPendingBookingAndOrder(
     }
 
     const tripRows = await tx
-      .select({ trip: trips, vehicle: vehicles })
+      .select({ trip: trips, route: routes, vehicle: vehicles })
       .from(trips)
+      .innerJoin(routes, eq(trips.routeId, routes.id))
       .innerJoin(vehicles, eq(trips.vehicleId, vehicles.id))
       .where(eq(trips.id, hold.tripId))
       .limit(1);
@@ -344,10 +349,49 @@ export async function createPendingBookingAndOrder(
         ? tripRow.trip.baseFarePaise
         : heldSeats.reduce((sum, s) => sum + s.seatFarePaise, 0);
 
-    // Apply ₹500 instant checkout discount on every transaction,
-    // plus 5% Broker Coupon discount when a valid broker code is entered or booked via Broker Portal
+    // Recompute gross subtotal server-side if Adult / Child mix was chosen or adjusted at checkout
+    const hasCustomMix =
+      tripRow.vehicle.bookingMode === "PER_SEAT" &&
+      (input.adultCount !== undefined ||
+        input.childWithSeatCount !== undefined ||
+        input.childWithoutSeatCount !== undefined);
+
+    let effectiveGrossSubtotalPaise = hold.quotedSubtotalPaise;
+    let updatedMixLabel: string | null = null;
+    if (hasCustomMix) {
+      const tariff = resolvePassengerTariff(
+        tripRow.route.code,
+        tripRow.vehicle.name,
+        tripRow.trip.baseFarePaise,
+      );
+      const maxChildWithSeat = Math.max(0, heldSeats.length - 1);
+      const childWithSeatCount = Math.min(
+        maxChildWithSeat,
+        Math.max(0, input.childWithSeatCount ?? 0),
+      );
+      const adultCount = Math.max(1, heldSeats.length - childWithSeatCount);
+      const childWithoutSeatCount = Math.min(
+        20,
+        Math.max(0, input.childWithoutSeatCount ?? 0),
+      );
+      const mixBreakdown = computePassengerFareBreakdown({
+        adultCount,
+        childWithSeatCount,
+        childWithoutSeatCount,
+        adultUnitBasePaise: tariff.adultBasePaise,
+        childWithSeatUnitBasePaise: tariff.childWithSeatBasePaise,
+        childWithoutSeatUnitBasePaise: tariff.childWithoutSeatBasePaise,
+        discountBps: SITE_CONFIG.bookingRules.universalDiscountBps,
+        gstRateBps: 0,
+      });
+      effectiveGrossSubtotalPaise = mixBreakdown.baseTotalPaise;
+      updatedMixLabel = mixBreakdown.summaryLabel;
+    }
+
+    // Apply ₹500 instant discount on EVERY seat booked for both direct and broker bookings
     const checkoutTotals = computeCheckoutTotals({
-      subtotalPaise: hold.quotedSubtotalPaise,
+      subtotalPaise: effectiveGrossSubtotalPaise,
+      seatCount: heldSeats.length,
       hasBrokerCoupon: Boolean(resolvedBrokerId),
       gstRateBps:
         hold.quotedGstPaise > 0 ? SITE_CONFIG.bookingRules.gstRateBps : 0,
@@ -356,11 +400,24 @@ export async function createPendingBookingAndOrder(
     const finalGstPaise = checkoutTotals.gstPaise;
     const finalTotalPaise = checkoutTotals.totalPayablePaise;
 
-    const finalAppliedRules = [...(hold.appliedPricingRules ?? [])];
+    const finalAppliedRules = (hold.appliedPricingRules ?? []).filter(
+      (r) => !(updatedMixLabel && r.name.startsWith("Travellers: ")),
+    );
+    if (updatedMixLabel) {
+      finalAppliedRules.push({
+        ruleId: null,
+        name: `Travellers: ${updatedMixLabel}`,
+        ruleType: "FLAT_ADJUSTMENT" as const,
+        priority: 99997,
+        multiplierBps: 0,
+        flatAdjustmentPaise: 0,
+        deltaPaise: 0,
+      });
+    }
     if (checkoutTotals.instantDiscountPaise > 0) {
       finalAppliedRules.push({
         ruleId: null,
-        name: `Instant Checkout Discount (-₹${Math.round(checkoutTotals.instantDiscountPaise / 100)})`,
+        name: `Instant Seat Discount (₹${Math.round(SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100)} × ${heldSeats.length} seat${heldSeats.length === 1 ? "" : "s"} = -₹${Math.round(checkoutTotals.instantDiscountPaise / 100)})`,
         ruleType: "FLAT_ADJUSTMENT" as const,
         priority: 99998,
         multiplierBps: 0,
@@ -1010,13 +1067,22 @@ export async function cancelGuestBooking(
       };
     }
 
+    const hoursBeforeDeparture =
+      (trip.departureTime.getTime() - now.getTime()) / (3600 * 1000);
+    const refundPctBps =
+      hoursBeforeDeparture >=
+      SITE_CONFIG.bookingRules.cancellationFullRefundHours
+        ? SITE_CONFIG.bookingRules.cancellationRefundPctBps
+        : Math.max(
+            0,
+            10000 - SITE_CONFIG.bookingRules.cancellationPartialDeductionBps,
+          );
     const refundBasePaise =
       payment.gatewayName === "BROKER_WALLET"
         ? payment.amountPaise
         : booking.totalAmountPaise;
     const refundAmountPaise = Math.round(
-      (refundBasePaise * SITE_CONFIG.bookingRules.cancellationRefundPctBps) /
-        10000,
+      (refundBasePaise * refundPctBps) / 10000,
     );
 
     await tx

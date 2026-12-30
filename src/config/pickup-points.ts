@@ -14,12 +14,22 @@ export interface MumbaiPickupPoint {
 }
 
 /**
- * Official Ajinkya Tours 24-stop Mumbai → Thane → Navi Mumbai pickup list
- * (Borivali National Park 4:45 AM through Kalamboli McDonald's 8:00 AM).
+ * Official Ajinkya Tours Mumbai → Thane → Navi Mumbai pickup list
+ * (Borivali Gokul Point 4:45 AM through Kalamboli McDonald's 8:00 AM).
  */
 export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
   {
     srNo: 1,
+    id: "borivali-gokul-point",
+    stopNameEn: "Borivali – Gokul Point",
+    stopNameMr: "बोरिवली – गोकुळ पॉईंट",
+    timing: "4:45 AM",
+    cityName: "Mumbai",
+    corridor: "Western Suburbs",
+    offsetMinutes: 0,
+  },
+  {
+    srNo: 2,
     id: "borivali-national-park",
     stopNameEn: "Borivali – National Park",
     stopNameMr: "बोरिवली – नॅशनल पार्क",
@@ -29,7 +39,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 0,
   },
   {
-    srNo: 2,
+    srNo: 3,
     id: "kandivali-samta-nagar",
     stopNameEn: "Kandivali – Samta Nagar Police Station",
     stopNameMr: "कांदिवली – समता नगर पोलीस स्टेशन",
@@ -39,7 +49,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 5,
   },
   {
-    srNo: 3,
+    srNo: 4,
     id: "malad-pushpa-park",
     stopNameEn: "Malad – Pushpa Park",
     stopNameMr: "मालाड – पुष्पा पार्क",
@@ -49,7 +59,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 10,
   },
   {
-    srNo: 4,
+    srNo: 5,
     id: "goregaon-veer-wani",
     stopNameEn: "Goregaon – Veer Wani",
     stopNameMr: "गोरेगाव – वीर वाणी",
@@ -59,7 +69,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 15,
   },
   {
-    srNo: 5,
+    srNo: 6,
     id: "jogeshwari-ismail-yusuf",
     stopNameEn: "Jogeshwari – Ismail Yusuf College",
     stopNameMr: "जोगेश्वरी – इस्माईल युसुफ कॉलेज",
@@ -69,7 +79,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 20,
   },
   {
-    srNo: 6,
+    srNo: 7,
     id: "andheri-airport-colony",
     stopNameEn: "Andheri – Airport Colony Signal",
     stopNameMr: "अंधेरी – एअरपोर्ट कॉलनी सिग्नल",
@@ -79,7 +89,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 30,
   },
   {
-    srNo: 7,
+    srNo: 8,
     id: "vileparle-airport-colony",
     stopNameEn: "Vile Parle – Airport Colony Signal",
     stopNameMr: "विलेपार्ले – एअरपोर्ट कॉलनी सिग्नल",
@@ -89,7 +99,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 30,
   },
   {
-    srNo: 8,
+    srNo: 9,
     id: "khar-road-teachers-colony",
     stopNameEn: "Khar Road – Teachers Colony",
     stopNameMr: "खार रोड – टीचर्स कॉलनी",
@@ -99,7 +109,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 35,
   },
   {
-    srNo: 9,
+    srNo: 10,
     id: "bandra-kherwadi-signal",
     stopNameEn: "Bandra (V) – Kherwadi Signal",
     stopNameMr: "वांद्रे (V) – खेरवाडी सिग्नल",
@@ -109,7 +119,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 40,
   },
   {
-    srNo: 10,
+    srNo: 11,
     id: "dadar-veer-kotwal-udyan",
     stopNameEn: "Dadar – Veer Kotwal Udyan",
     stopNameMr: "दादर – वीर कोतवाल उद्यान",
@@ -119,7 +129,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 60,
   },
   {
-    srNo: 11,
+    srNo: 12,
     id: "sion-circle",
     stopNameEn: "Sion – Circle",
     stopNameMr: "सायन – सर्कल",
@@ -129,7 +139,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 70,
   },
   {
-    srNo: 12,
+    srNo: 13,
     id: "kurla-priyadarshani-signal",
     stopNameEn: "Kurla – Priyadarshani Signal",
     stopNameMr: "कुर्ला – प्रियदर्शिनी सिग्नल",
@@ -139,7 +149,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 80,
   },
   {
-    srNo: 13,
+    srNo: 14,
     id: "chembur-chedda-nagar",
     stopNameEn: "Chembur – Chedda Nagar Bus Stop",
     stopNameMr: "चेंबूर – छेडानगर बस स्टॉप",
@@ -149,7 +159,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 85,
   },
   {
-    srNo: 14,
+    srNo: 15,
     id: "ghatkopar-depot-signal-eeh",
     stopNameEn: "Ghatkopar – Depot Signal (Eastern Express Hwy)",
     stopNameMr: "घाटकोपर – डेपो सिग्नल (ईस्टर्न एक्स्प्रेस हायवे)",
@@ -159,7 +169,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 90,
   },
   {
-    srNo: 15,
+    srNo: 16,
     id: "vikhroli-opp-pravin-hotel",
     stopNameEn: "Vikhroli – Opp. Pravin Hotel",
     stopNameMr: "विक्रोळी – प्रविण हॉटेल समोर",
@@ -169,7 +179,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 95,
   },
   {
-    srNo: 16,
+    srNo: 17,
     id: "bhandup-pumping",
     stopNameEn: "Bhandup – Pumping",
     stopNameMr: "भांडुप – पंपिंग",
@@ -179,7 +189,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 100,
   },
   {
-    srNo: 17,
+    srNo: 18,
     id: "mulund-mhada-colony",
     stopNameEn: "Mulund – MHADA Colony Signal",
     stopNameMr: "मुलुंड – म्हाडा कॉलनी सिग्नल",
@@ -189,7 +199,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 105,
   },
   {
-    srNo: 18,
+    srNo: 19,
     id: "thane-kts-teen-haath-naka",
     stopNameEn: "Thane – K.T.S. (Teen Haath Naka)",
     stopNameMr: "ठाणे – के.टी.एस. (तीन हात नाका)",
@@ -199,7 +209,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 120,
   },
   {
-    srNo: 19,
+    srNo: 20,
     id: "airoli-garam-masala",
     stopNameEn: "Airoli – Garam Masala",
     stopNameMr: "ऐरोली – गरम मसाला",
@@ -209,7 +219,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 135,
   },
   {
-    srNo: 20,
+    srNo: 21,
     id: "rabale-police-station",
     stopNameEn: "Rabale – Police Station",
     stopNameMr: "रबाळे – पोलीस स्टेशन",
@@ -219,7 +229,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 145,
   },
   {
-    srNo: 21,
+    srNo: 22,
     id: "turbhe-naka",
     stopNameEn: "Turbhe – Naka",
     stopNameMr: "तुर्भे – नाका",
@@ -229,7 +239,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 155,
   },
   {
-    srNo: 22,
+    srNo: 23,
     id: "nerul-lp-signal",
     stopNameEn: "Nerul – L.P. Signal",
     stopNameMr: "नेरूळ – एल.पी. सिग्नल",
@@ -239,7 +249,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 170,
   },
   {
-    srNo: 23,
+    srNo: 24,
     id: "cbd-belapur-konkan-bhavan",
     stopNameEn: "CBD Belapur – Konkan Bhavan",
     stopNameMr: "सीबीडी बेलापूर – कोकण भवन",
@@ -249,7 +259,7 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     offsetMinutes: 175,
   },
   {
-    srNo: 24,
+    srNo: 25,
     id: "kalamboli-mcdonalds",
     stopNameEn: "Kalamboli – McDonald's",
     stopNameMr: "कळंबोली – मॅकडोनाल्ड्स",
@@ -257,6 +267,45 @@ export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
     cityName: "Navi Mumbai",
     corridor: "Navi Mumbai",
     offsetMinutes: 195,
+  },
+] as const;
+
+export interface MumbaiDroppingPoint {
+  srNo: number;
+  id: string;
+  stopNameEn: string;
+  stopNameMr: string;
+  cityName: "Mumbai";
+}
+
+export const OFFICIAL_MUMBAI_DROPPING_POINTS: readonly MumbaiDroppingPoint[] = [
+  {
+    srNo: 1,
+    id: "drop-sion",
+    stopNameEn: "Sion",
+    stopNameMr: "सायन",
+    cityName: "Mumbai",
+  },
+  {
+    srNo: 2,
+    id: "drop-bandra",
+    stopNameEn: "Bandra",
+    stopNameMr: "वांद्रे",
+    cityName: "Mumbai",
+  },
+  {
+    srNo: 3,
+    id: "drop-borivali-western-expressway",
+    stopNameEn: "Borivali / Anywhere along Western Expressway (till Borivali)",
+    stopNameMr: "बोरिवली / वेस्टर्न एक्स्प्रेस वेवर कुठेही (बोरिवलीपर्यंत)",
+    cityName: "Mumbai",
+  },
+  {
+    srNo: 4,
+    id: "drop-eastern-expressway",
+    stopNameEn: "Anywhere along Eastern Expressway",
+    stopNameMr: "ईस्टर्न एक्स्प्रेस वेवर कुठेही",
+    cityName: "Mumbai",
   },
 ] as const;
 
@@ -274,14 +323,14 @@ export function buildBoardingRouteStops(includeTimingInName: boolean) {
 }
 
 /**
- * Return dropping points in reverse highway order (Kalamboli → Borivali)
- * so every passenger can be dropped at the exact point they boarded from.
+ * Official return dropping points: Sion, Bandra, Borivali,
+ * Anywhere along Eastern Expressway, and Anywhere along Western Expressway (till Borivali).
  */
 export function buildDroppingRouteStops(baseReturnOffsetMinutes = 3400) {
-  return [...OFFICIAL_MUMBAI_PICKUP_POINTS].reverse().map((p, idx) => ({
+  return OFFICIAL_MUMBAI_DROPPING_POINTS.map((p, idx) => ({
     cityName: p.cityName,
-    stopNameEn: `${p.stopNameEn} (Drop)`,
-    stopNameMr: `${p.stopNameMr} (उतार)`,
-    offsetMinutes: baseReturnOffsetMinutes + idx * 8,
+    stopNameEn: p.stopNameEn,
+    stopNameMr: p.stopNameMr,
+    offsetMinutes: baseReturnOffsetMinutes + idx * 10,
   }));
 }

@@ -25,10 +25,10 @@ export function resolvePassengerTariff(
   if (!pkg) {
     return {
       adultBasePaise: fallbackAdultBasePaise,
-      childWithSeatBasePaise: null,
+      childWithSeatBasePaise: fallbackAdultBasePaise,
       childWithSeatLabel: "Child (3–8 yrs · with seat)",
-      childWithoutSeatBasePaise: null,
-      childWithoutSeatLabel: "Child (3–5 yrs · without seat)",
+      childWithoutSeatBasePaise: 150000,
+      childWithoutSeatLabel: "Child (3–5 yrs · without seat & bed)",
     };
   }
 
@@ -52,14 +52,17 @@ export function resolvePassengerTariff(
   const childNoSeatPolicy = pkg.extraPolicies.find((pol) =>
     pol.label.toLowerCase().includes("without seat"),
   );
+  const resolvedAdultBase = tier?.perAdultPaise ?? fallbackAdultBasePaise;
 
   return {
-    adultBasePaise: tier?.perAdultPaise ?? fallbackAdultBasePaise,
+    adultBasePaise: resolvedAdultBase,
     childWithSeatBasePaise:
-      typeof tier?.child3To8Paise === "number" ? tier.child3To8Paise : null,
+      typeof tier?.child3To8Paise === "number"
+        ? tier.child3To8Paise
+        : resolvedAdultBase,
     childWithSeatLabel:
       tier?.childColumnHint ?? "Child (3–8 yrs · with seat, without bed)",
-    childWithoutSeatBasePaise: childNoSeatPolicy?.amountPaise ?? null,
+    childWithoutSeatBasePaise: childNoSeatPolicy?.amountPaise ?? 150000,
     childWithoutSeatLabel:
       childNoSeatPolicy?.label ?? "Child (3–5 yrs · without seat & bed)",
   };
@@ -174,24 +177,27 @@ export interface CheckoutTotals {
 
 /**
  * Single source of truth for checkout totals shared by the Checkout UI,
- * Broker Portal confirmation drawer, and Razorpay order creation.
- * Applies a flat per-transaction instant checkout discount (₹500) on every
- * booking, plus the 5% broker coupon discount when a verified broker code is used.
+ * Broker Portal confirmation drawer, Broker Wallet bookings, and Razorpay order creation.
+ * Applies ₹500 instant discount on EVERY seat booked (`₹500 × seatCount`) for both
+ * individual customer bookings and broker bookings.
  */
 export function computeCheckoutTotals(input: {
   subtotalPaise: number;
+  seatCount?: number;
   hasBrokerCoupon: boolean;
   gstRateBps?: number;
   instantDiscountPaise?: number;
   brokerCouponDiscountBps?: number;
 }): CheckoutTotals {
   const grossSubtotalPaise = Math.max(0, input.subtotalPaise);
-  const configuredInstant =
+  const effectiveSeatCount = Math.max(1, Math.floor(input.seatCount ?? 1));
+  const configuredPerSeat =
     input.instantDiscountPaise ??
     SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise;
+  const totalConfiguredInstant = configuredPerSeat * effectiveSeatCount;
   const instantDiscountPaise =
     grossSubtotalPaise > 100
-      ? Math.min(configuredInstant, grossSubtotalPaise - 100)
+      ? Math.min(totalConfiguredInstant, grossSubtotalPaise - 100)
       : 0;
 
   const couponDiscountBps = input.hasBrokerCoupon

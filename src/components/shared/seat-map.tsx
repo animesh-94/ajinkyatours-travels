@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useLocale } from "@/components/layout/locale-provider";
 import { Button } from "@/components/ui/button";
-import { SITE_CONFIG } from "@/config/site";
 import { formatMessage } from "@/i18n";
 import { formatInrFromPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -113,7 +112,7 @@ export function SeatMap({
           <div>
             <p className="text-base font-bold text-zinc-950">{title}</p>
             <p className="text-sm font-semibold tabular-nums text-zinc-800">
-              {availableCount} available · {deckSeats.length} total seats
+              {availableCount} seat{availableCount === 1 ? "" : "s"} available
             </p>
           </div>
           {deck === "LOWER" ? (
@@ -142,7 +141,7 @@ export function SeatMap({
           bookingMode={bookingMode}
           selectedSeatIds={selectedSeatIds}
           priceFilterPaise={priceFilterPaise}
-          showPrice={bookingMode !== "FULL_VEHICLE"}
+          showPrice={false}
           onSelectionChange={onSelectionChange}
           onLimitNotice={setLimitNotice}
         />
@@ -309,13 +308,6 @@ export function SeatMap({
                 ? selectedSeats.map((s) => s.seatNumber).join(", ")
                 : messages.seatMap.noSeatsSelected}
             </p>
-            {bookingMode === "PER_SEAT" ? (
-              <p className="text-xs text-zinc-500">
-                {formatMessage(messages.seatMap.maxSeatsNote, {
-                  max: SITE_CONFIG.bookingRules.maxSeatsPerBooking,
-                })}
-              </p>
-            ) : null}
           </div>
 
           <Button

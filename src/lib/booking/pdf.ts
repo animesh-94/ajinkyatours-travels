@@ -59,9 +59,8 @@ export async function generateTicketPdf(
 
   const rows: [string, string][] = [
     ["Route", ticket.routeNameEn],
-    ["Vehicle", `${ticket.vehicleName} (${ticket.vehicleRegistration}, ${ticket.acType})`],
+    ["Coach", ticket.vehicleName],
     ["Departure", formatIstDateTime(ticket.departureTimeIso)],
-    ["Arrival", formatIstDateTime(ticket.arrivalTimeIso)],
     ["Boarding Point", ticket.boardingPoint],
     ["Dropping Point", ticket.droppingPoint],
     ["Primary Contact", `${ticket.customerName} (${ticket.customerPhone})`],

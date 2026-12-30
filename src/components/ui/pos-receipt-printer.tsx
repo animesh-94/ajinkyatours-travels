@@ -22,7 +22,7 @@ export interface PosReceiptPrinterProps {
   routeName: string;
   vehicleSummary: string;
   departureLabel: string;
-  arrivalLabel: string;
+  arrivalLabel?: string;
   boardingPoint: string;
   droppingPoint: string;
   customerEmail: string;
@@ -76,10 +76,13 @@ function formatCompactDateLine(
 }
 
 /**
- * Keeps the vehicle line concise on a single row without dangling "(AC)" wraps.
+ * Keeps the vehicle line concise on a single row without registration numbers
+ * or dangling "(AC)" wraps (buses may be reassigned operationally).
  */
 function formatCleanCoachSummary(raw: string): string {
   return raw
+    .replace(/\s*[·\-–]\s*[A-Z]{2}[\s-]?\d{2}[\s-]?[A-Z]{1,3}[\s-]?\d{3,4}/gi, "")
+    .replace(/\s*\([A-Z]{2}[\s-]?\d{2}[\s-]?[A-Z]{1,3}[\s-]?\d{3,4}[^)]*\)/gi, "")
     .replace(/\s*\((AC|NON_AC)\)\s*$/i, "")
     .replace(/\s*\(AC Room Package\)/i, " · AC Room")
     .replace(/\s*\(Non-AC Room Package\)/i, " · Non-AC Room")
@@ -101,7 +104,6 @@ export function PosReceiptPrinter({
   routeName,
   vehicleSummary,
   departureLabel,
-  arrivalLabel,
   boardingPoint,
   droppingPoint,
   customerPhone,
@@ -136,7 +138,6 @@ export function PosReceiptPrinter({
     departureLabel,
     parsedBoarding.clock,
   );
-  const droppingSchedule = formatCompactDateLine(arrivalLabel);
   const coachLine = formatCleanCoachSummary(vehicleSummary);
 
   return (
@@ -297,9 +298,6 @@ export function PosReceiptPrinter({
                   </div>
                   <p className="text-[13px] font-semibold leading-snug text-zinc-900">
                     {parsedDropping.place}
-                  </p>
-                  <p className="text-[11px] tabular-nums text-zinc-500">
-                    {droppingSchedule}
                   </p>
                 </div>
               </div>

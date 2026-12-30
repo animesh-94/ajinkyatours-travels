@@ -23,16 +23,13 @@ export const holdSeatsInputSchema = z.object({
   seatIds: z
     .array(z.string().uuid("Invalid seat identifier"))
     .min(1, "Select at least one seat")
-    .max(
-      SITE_CONFIG.bookingRules.maxSeatsPerBooking,
-      `Maximum ${SITE_CONFIG.bookingRules.maxSeatsPerBooking} seats allowed per booking`,
-    ),
+    .max(SITE_CONFIG.bookingRules.maxSeatsPerBooking),
   boardingStopId: z.string().uuid("Select a boarding point"),
   droppingStopId: z.string().uuid("Select a dropping point"),
   quotedTotalPaise: z.number().int().positive().optional(),
-  adultCount: z.number().int().min(1).max(6).optional(),
-  childWithSeatCount: z.number().int().min(0).max(5).optional(),
-  childWithoutSeatCount: z.number().int().min(0).max(4).optional(),
+  adultCount: z.number().int().min(1).max(60).optional(),
+  childWithSeatCount: z.number().int().min(0).max(60).optional(),
+  childWithoutSeatCount: z.number().int().min(0).max(20).optional(),
 });
 
 export const passengerInputSchema = z.object({
@@ -69,6 +66,9 @@ export const checkoutFormSchema = z.object({
     .max(24)
     .optional()
     .transform((v) => (v && v.length > 0 ? v.toUpperCase() : undefined)),
+  adultCount: z.number().int().min(1).max(60).optional(),
+  childWithSeatCount: z.number().int().min(0).max(60).optional(),
+  childWithoutSeatCount: z.number().int().min(0).max(20).optional(),
   passengers: z
     .array(passengerInputSchema)
     .min(1)

@@ -289,10 +289,10 @@ export function PricingAdminClient({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wide text-foreground">
-              Official Mumbai Route Tariffs (2x2 AC Luxury Bus · 49 Seats)
+              Official Mumbai Route Tariffs (2x2 AC Luxury Bus)
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              5% universal instant discount + 5% GST apply automatically on top of base fares; fixed ₹500 broker split via Razorpay Route.
+              Published brochure base fares apply; ₹500 per-seat instant discount applies automatically at checkout on all customer &amp; broker bookings.
             </p>
           </div>
           <Badge tone="emerald">

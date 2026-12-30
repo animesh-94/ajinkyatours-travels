@@ -12,7 +12,7 @@ describe("Phase 0 schema and configuration invariants", () => {
   it("stores site config in a single module with integer rules", () => {
     expect(SITE_CONFIG.brandName).toBe("Ajinkya Tours");
     expect(SITE_CONFIG.timezone).toBe("Asia/Kolkata");
-    expect(SITE_CONFIG.bookingRules.maxSeatsPerBooking).toBe(6);
+    expect(SITE_CONFIG.bookingRules.maxSeatsPerBooking).toBeGreaterThanOrEqual(49);
     expect(SITE_CONFIG.bookingRules.holdDurationSeconds).toBe(420);
     expect(SITE_CONFIG.bookingRules.cancellationCutoffHours).toBe(24);
     expect(Number.isInteger(SITE_CONFIG.bookingRules.gstRateBps)).toBe(true);

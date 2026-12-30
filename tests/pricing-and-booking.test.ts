@@ -1,8 +1,17 @@
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
+import {
+  OFFICIAL_MUMBAI_DROPPING_POINTS,
+  OFFICIAL_MUMBAI_PICKUP_POINTS,
+} from "@/config/pickup-points";
 import { generatePdfBytesCheck } from "./pdf-helper";
 import { computeCheckoutTotals } from "@/lib/booking/passenger-pricing";
 import { generatePnr } from "@/lib/booking/pnr";
+import {
+  ASHTAVINAYAK_2D_ADMIN_SEATS,
+  ASHTAVINAYAK_2D_ROUTE_CODE,
+  isDefaultAdminFrontQuotaSeat,
+} from "@/lib/fleet/seat-layouts";
 import { RazorpayGateway } from "@/lib/payments/razorpay";
 import { calculateTripFare, type PricingRuleInput } from "@/lib/pricing/engine";
 import {
@@ -131,36 +140,76 @@ describe("Phase 2 pricing engine", () => {
     expect(res.appliedRules[0]?.ruleType).toBe("WEEKEND_SURCHARGE");
   });
 
-  it("applies flat Rs 500 instant checkout discount per transaction with no additional broker discount", () => {
-    const direct = computeCheckoutTotals({
-      subtotalPaise: 600000, // Rs 6,000
+  it("applies Rs 500 instant discount on every seat booked for both direct and broker bookings", () => {
+    const directSingle = computeCheckoutTotals({
+      subtotalPaise: 600000, // 1 seat x Rs 6,000
+      seatCount: 1,
       hasBrokerCoupon: false,
       gstRateBps: 0,
     });
-    expect(direct.instantDiscountPaise).toBe(50000); // -Rs 500
-    expect(direct.couponDiscountPaise).toBe(0);
-    expect(direct.totalPayablePaise).toBe(550000); // Rs 5,500
+    expect(directSingle.instantDiscountPaise).toBe(50000); // -Rs 500
+    expect(directSingle.couponDiscountPaise).toBe(0);
+    expect(directSingle.totalPayablePaise).toBe(550000); // Rs 5,500
+
+    const directThree = computeCheckoutTotals({
+      subtotalPaise: 1800000, // 3 seats x Rs 6,000
+      seatCount: 3,
+      hasBrokerCoupon: false,
+      gstRateBps: 0,
+    });
+    expect(directThree.instantDiscountPaise).toBe(150000); // -Rs 1,500 (Rs 500 x 3)
+    expect(directThree.totalPayablePaise).toBe(1650000); // Rs 16,500
 
     const withBroker = computeCheckoutTotals({
       subtotalPaise: 1200000, // 2 seats x Rs 6,000 = Rs 12,000
+      seatCount: 2,
       hasBrokerCoupon: true,
       gstRateBps: 0,
     });
-    expect(withBroker.instantDiscountPaise).toBe(50000); // -Rs 500 per transaction
-    expect(withBroker.couponDiscountPaise).toBe(0); // no additional broker discount
-    expect(withBroker.totalPayablePaise).toBe(1150000); // Rs 11,500
+    expect(withBroker.instantDiscountPaise).toBe(100000); // -Rs 1,000 (Rs 500 x 2)
+    expect(withBroker.couponDiscountPaise).toBe(0);
+    expect(withBroker.totalPayablePaise).toBe(1100000); // Rs 11,000
+  });
+
+  it("marks A–L, 1, 2 as admin-only front seats on Ashtavinayak 2 Days and includes updated pickup/drop points", () => {
+    for (const seat of ASHTAVINAYAK_2D_ADMIN_SEATS) {
+      expect(isDefaultAdminFrontQuotaSeat(ASHTAVINAYAK_2D_ROUTE_CODE, seat)).toBe(
+        true,
+      );
+      expect(isDefaultAdminFrontQuotaSeat("MUM-ASHTA-01", seat)).toBe(false);
+    }
+    expect(isDefaultAdminFrontQuotaSeat(ASHTAVINAYAK_2D_ROUTE_CODE, "M")).toBe(
+      false,
+    );
+    expect(isDefaultAdminFrontQuotaSeat(ASHTAVINAYAK_2D_ROUTE_CODE, "3")).toBe(
+      false,
+    );
+
+    expect(OFFICIAL_MUMBAI_PICKUP_POINTS[0]?.stopNameEn).toBe(
+      "Borivali – Gokul Point",
+    );
+    expect(OFFICIAL_MUMBAI_PICKUP_POINTS[0]?.timing).toBe("4:45 AM");
+    expect(OFFICIAL_MUMBAI_DROPPING_POINTS.map((d) => d.stopNameEn)).toEqual([
+      "Sion",
+      "Bandra",
+      "Borivali / Anywhere along Western Expressway (till Borivali)",
+      "Anywhere along Eastern Expressway",
+    ]);
   });
 });
 
 describe("Phase 2 validation, PNR, Razorpay signatures & PDF", () => {
-  it("validates hold and checkout inputs with Zod", () => {
-    const tooManySeats = holdSeatsInputSchema.safeParse({
+  it("validates hold and checkout inputs with Zod (no 6-seat cap)", () => {
+    const tenSeatsOk = holdSeatsInputSchema.safeParse({
       tripId: "11111111-1111-4111-8111-111111111111",
-      seatIds: Array.from({ length: 7 }, () => "22222222-2222-4222-8222-222222222222"),
+      seatIds: Array.from(
+        { length: 10 },
+        () => "22222222-2222-4222-8222-222222222222",
+      ),
       boardingStopId: "33333333-3333-4333-8333-333333333333",
       droppingStopId: "44444444-4444-4444-8444-444444444444",
     });
-    expect(tooManySeats.success).toBe(false);
+    expect(tenSeatsOk.success).toBe(true);
 
     const badPhone = trackBookingInputSchema.safeParse({
       pnr: "at261116abc123",

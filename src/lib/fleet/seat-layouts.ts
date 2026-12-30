@@ -1,5 +1,43 @@
 import type { SeatLayoutCell, VehicleSeatLayout } from "@/db/types";
 
+export const ASHTAVINAYAK_2D_ROUTE_CODE = "MUM-ASHTA-2D";
+export const ADMIN_FRONT_QUOTA_TOKEN = "ADMIN_FRONT_QUOTA";
+export const ASHTAVINAYAK_2D_ADMIN_SEATS = [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "1",
+  "2",
+] as const;
+
+const ASHTAVINAYAK_2D_ADMIN_SEAT_SET = new Set<string>(
+  ASHTAVINAYAK_2D_ADMIN_SEATS,
+);
+
+/**
+ * Returns true if the seat belongs to the Ashtavinayak 2-Days front quota
+ * (A–L, 1, 2) that defaults to blocked for public passengers and vacant/controlled
+ * exclusively by the Admin Panel until Admin makes it public.
+ */
+export function isDefaultAdminFrontQuotaSeat(
+  routeCode: string,
+  seatNumber: string,
+): boolean {
+  return (
+    routeCode === ASHTAVINAYAK_2D_ROUTE_CODE &&
+    ASHTAVINAYAK_2D_ADMIN_SEAT_SET.has(seatNumber.trim().toUpperCase())
+  );
+}
+
 /**
  * Official Ajinkya Tours 49-Seat 2x2 Push-Back AC Luxury Bus Seating Matrix.
  *

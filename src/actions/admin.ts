@@ -32,6 +32,10 @@ import {
 import { ensureUpcomingFridayTrips } from "@/lib/admin/friday-scheduler";
 import { requireAdminAction } from "@/lib/auth/guards";
 import {
+  ADMIN_FRONT_QUOTA_TOKEN,
+  isDefaultAdminFrontQuotaSeat,
+} from "@/lib/fleet/seat-layouts";
+import {
   processSingleRefund,
   type ProcessRefundResult,
 } from "@/lib/booking/refunds";
@@ -687,17 +691,26 @@ export async function createTripAction(
         throw new Error("Failed to insert trip.");
       }
 
-      const seatsToInsert = vehicle.seatLayout.seats.map((cell) => ({
-        tripId: trip.id,
-        seatNumber: cell.seatNumber,
-        deck: cell.deck,
-        seatType: cell.seatType,
-        rowIndex: cell.rowIndex,
-        colIndex: cell.colIndex,
-        isLadiesOnly: cell.isLadiesOnly,
-        seatFarePaise: Math.max(100, baseFarePaise + cell.fareDeltaPaise),
-        status: "AVAILABLE" as const,
-      }));
+      const routeCode = routeRows[0].code;
+      const seatsToInsert = vehicle.seatLayout.seats.map((cell) => {
+        const isAdminQuota = isDefaultAdminFrontQuotaSeat(
+          routeCode,
+          cell.seatNumber,
+        );
+        return {
+          tripId: trip.id,
+          seatNumber: cell.seatNumber,
+          deck: cell.deck,
+          seatType: cell.seatType,
+          rowIndex: cell.rowIndex,
+          colIndex: cell.colIndex,
+          isLadiesOnly: cell.isLadiesOnly,
+          seatFarePaise: Math.max(100, baseFarePaise + cell.fareDeltaPaise),
+          status: isAdminQuota ? ("BLOCKED" as const) : ("AVAILABLE" as const),
+          heldByToken: isAdminQuota ? ADMIN_FRONT_QUOTA_TOKEN : null,
+          heldUntil: null,
+        };
+      });
 
       await tx.insert(tripSeats).values(seatsToInsert);
 

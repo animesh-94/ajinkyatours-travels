@@ -408,9 +408,9 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       nameEn: "Ashtavinayak – Jejuri – Balaji (3 Days)",
       nameMr: "अष्टविनायक – जेजुरी – बालाजी (३ दिवस)",
       descriptionEn:
-        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (24 pickup points from Borivali 4:45 AM to Kalamboli 8:00 AM) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
+        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (Borivali Gokul Point 4:45 AM to Kalamboli 8:00 AM) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
       descriptionMr:
-        "दर शुक्रवारी मुंबईहून (बोरिवली ते कळंबोली २४ पिकअप ठिकाणे) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
+        "दर शुक्रवारी मुंबईहून (बोरिवली गोकुळ पॉईंट ते कळंबोली) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
       durationHours: 60,
       distanceKm: 760,
       templeStops: TEMPLE_STOPS_TEMPLATE,
@@ -521,7 +521,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
     );
   }
 
-  // 5. Fleet Vehicles (Official 49-seat 2x2 AC Luxury Buses)
+  // 5. Fleet Vehicles (2x2 AC Luxury Buses)
   const vehicleDefs = [
     {
       registrationNumber: "MH12AT1001",
@@ -533,7 +533,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       packagePersonCount: null,
       amenities: [
         "2x2 Push-Back AC Coach",
-        "49-Seat Official Matrix",
+        "Push-Back Recliner Seats",
         "Charging Port",
         "GPS",
       ],
@@ -549,7 +549,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       packagePersonCount: null,
       amenities: [
         "2x2 Push-Back AC Coach",
-        "49-Seat Official Matrix",
+        "Push-Back Recliner Seats",
         "AC Hotel Stay",
         "GPS",
       ],

@@ -39,7 +39,7 @@ function buildDemoTrips(): TripCardItem[] {
         bookingMode: "PER_SEAT",
         includedRooms: 1,
         packagePersonCount: null,
-        amenities: ["2x2 Push-Back AC Coach", "49-Seat Official Matrix"],
+        amenities: ["2x2 Push-Back AC Coach", "Push-Back Recliner"],
         totalSeats: 49,
         seatsAvailable: idx === 0 ? 34 : 49,
         finalPriceInclusivePaise: 600000,
