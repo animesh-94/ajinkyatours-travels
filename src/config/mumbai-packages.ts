@@ -10,7 +10,6 @@ export interface PackageTierPricing {
   name: string;
   roomTypeLabel: string;
   perAdultPaise: number;
-  thirdPersonPaise?: number;
   child3To8Paise?: number;
   childColumnHint?: string;
   staySummary: string;
@@ -80,7 +79,7 @@ const COMMON_TERMS = [
   "Official brochure tariffs apply across all routes with an instant ₹500 per-seat discount applied at checkout on every online and broker booking.",
   "Bus seating follows Ajinkya Tours' official 2x2 push-back AC luxury coach layout.",
   "Seat numbers selected on the coach map are held exclusively for 7 minutes during checkout.",
-  "Cancellations requested 72+ hours before departure receive a full refund; cancellations between 24 and 72 hours incur a 20% cancellation fee (80% refunded in 5–7 business days via Razorpay); cancellations within 24 hours or no-shows are non-refundable.",
+  "Cancellations requested more than 72 hours before departure incur a 20% cancellation charge (80% refunded in 5–7 business days via Razorpay); cancellations within 72 hours of departure or no-shows are non-refundable (no refund).",
   "For group bookings, cancellations, or assistance, call Ajinkya Tours Dadar office on +91 89767 77755 / +91 99306 68755.",
 ];
 
@@ -114,7 +113,6 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         name: "AC Bus + Non-AC Room",
         roomTypeLabel: "AC Bus · Non-AC Room",
         perAdultPaise: 600000,
-        thirdPersonPaise: 580000,
         child3To8Paise: 570000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
@@ -127,7 +125,6 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         name: "AC Bus + AC Room",
         roomTypeLabel: "AC Bus · AC Room",
         perAdultPaise: 650000,
-        thirdPersonPaise: 630000,
         child3To8Paise: 620000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
@@ -229,7 +226,6 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         name: "AC Bus + Non-AC Room",
         roomTypeLabel: "AC Bus · Non-AC Room",
         perAdultPaise: 700000,
-        thirdPersonPaise: 680000,
         child3To8Paise: 670000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:
@@ -242,7 +238,6 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         name: "AC Bus + AC Room",
         roomTypeLabel: "AC Bus · AC Room",
         perAdultPaise: 750000,
-        thirdPersonPaise: 730000,
         child3To8Paise: 720000,
         childColumnHint: "3 to 8 years child without bed",
         staySummary:

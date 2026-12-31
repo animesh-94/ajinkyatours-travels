@@ -1067,16 +1067,7 @@ export async function cancelGuestBooking(
       };
     }
 
-    const hoursBeforeDeparture =
-      (trip.departureTime.getTime() - now.getTime()) / (3600 * 1000);
-    const refundPctBps =
-      hoursBeforeDeparture >=
-      SITE_CONFIG.bookingRules.cancellationFullRefundHours
-        ? SITE_CONFIG.bookingRules.cancellationRefundPctBps
-        : Math.max(
-            0,
-            10000 - SITE_CONFIG.bookingRules.cancellationPartialDeductionBps,
-          );
+    const refundPctBps = SITE_CONFIG.bookingRules.cancellationRefundPctBps;
     const refundBasePaise =
       payment.gatewayName === "BROKER_WALLET"
         ? payment.amountPaise

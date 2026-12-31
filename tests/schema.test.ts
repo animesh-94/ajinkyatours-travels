@@ -14,7 +14,7 @@ describe("Phase 0 schema and configuration invariants", () => {
     expect(SITE_CONFIG.timezone).toBe("Asia/Kolkata");
     expect(SITE_CONFIG.bookingRules.maxSeatsPerBooking).toBeGreaterThanOrEqual(49);
     expect(SITE_CONFIG.bookingRules.holdDurationSeconds).toBe(420);
-    expect(SITE_CONFIG.bookingRules.cancellationCutoffHours).toBe(24);
+    expect(SITE_CONFIG.bookingRules.cancellationCutoffHours).toBe(72);
     expect(Number.isInteger(SITE_CONFIG.bookingRules.gstRateBps)).toBe(true);
   });
 

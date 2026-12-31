@@ -186,7 +186,7 @@ describe("Phase 2 pricing engine", () => {
     );
 
     expect(OFFICIAL_MUMBAI_PICKUP_POINTS[0]?.stopNameEn).toBe(
-      "Borivali – Gokul Point",
+      "Borivali – Gokul Hotel, Chamunda Circle",
     );
     expect(OFFICIAL_MUMBAI_PICKUP_POINTS[0]?.timing).toBe("4:45 AM");
     expect(OFFICIAL_MUMBAI_DROPPING_POINTS.map((d) => d.stopNameEn)).toEqual([

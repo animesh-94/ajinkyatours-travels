@@ -78,9 +78,9 @@ async function sync2DayFrontQuotaAndCopy() {
     .update(routes)
     .set({
       descriptionEn:
-        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (Borivali Gokul Point 4:45 AM to Kalamboli 8:00 AM) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
+        "Every Friday 3-Day 2x2 AC Luxury Bus tour from Mumbai (Borivali – Gokul Hotel, Chamunda Circle 4:45 AM to Kalamboli 8:00 AM) covering Mahad, Pali, Ranjangaon, Theur, Siddhatek, Morgaon, Jejuri, Prati Balaji, Ozar & Lenyadri with 2 Nights Pune hotel stay.",
       descriptionMr:
-        "दर शुक्रवारी मुंबईहून (बोरिवली गोकुळ पॉईंट ते कळंबोली) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
+        "दर शुक्रवारी मुंबईहून (बोरिवली – गोकुळ हॉटेल, चामुंडा सर्कल ते कळंबोली) सर्व अष्टविनायक मंदिरे, जेजुरी आणि प्रतिबालाजी दर्शनाची ३ दिवसांची २x२ एसी लक्झरी बस यात्रा (पुणे २ रात्री मुक्काम).",
     })
     .where(eq(routes.code, "MUM-ASHTA-01"));
 

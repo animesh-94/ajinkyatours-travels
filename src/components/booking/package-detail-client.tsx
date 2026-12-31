@@ -55,9 +55,6 @@ export function PackageDetailClient({
   const title = isMr ? pkg.cardTitleMr : pkg.cardTitle;
   const schedule = isMr ? pkg.scheduleBadgeMr : pkg.scheduleBadge;
   const shrines = isMr ? pkg.shrinesSubtitleMr : pkg.shrinesSubtitle;
-  const hasThirdPersonPricing = pkg.tiers.some(
-    (t) => typeof t.thirdPersonPaise === "number",
-  );
   const hasChildPricing = pkg.tiers.some(
     (t) => typeof t.child3To8Paise === "number",
   );
@@ -188,22 +185,6 @@ export function PackageDetailClient({
                       </div>
                     </div>
 
-                    {typeof tier.thirdPersonPaise === "number" ? (
-                      <div className="flex items-center justify-between gap-3 py-3">
-                        <div>
-                          <p className="text-sm font-bold text-zinc-950">
-                            Third Person
-                          </p>
-                          <p className="text-xs font-medium text-zinc-700">
-                            Same Room
-                          </p>
-                        </div>
-                        <p className="text-base font-bold tabular-nums text-zinc-950">
-                          {formatInrFromPaise(tier.thirdPersonPaise)}
-                        </p>
-                      </div>
-                    ) : null}
-
                     {typeof tier.child3To8Paise === "number" ? (
                       <div className="flex items-center justify-between gap-3 py-3">
                         <div>
@@ -270,27 +251,6 @@ export function PackageDetailClient({
                       </td>
                     ))}
                   </tr>
-
-                  {hasThirdPersonPricing ? (
-                    <tr className="bg-zinc-50/80">
-                      <td className="px-6 py-4 font-bold text-zinc-950">
-                        Third Person
-                        <span className="block text-sm font-medium text-zinc-800">
-                          (Same Room)
-                        </span>
-                      </td>
-                      {pkg.tiers.map((tier) => (
-                        <td
-                          key={tier.id}
-                          className="px-6 py-4 text-center text-lg font-bold tabular-nums text-zinc-950"
-                        >
-                          {typeof tier.thirdPersonPaise === "number"
-                            ? formatInrFromPaise(tier.thirdPersonPaise)
-                            : "—"}
-                        </td>
-                      ))}
-                    </tr>
-                  ) : null}
 
                   {hasChildPricing ? (
                     <tr>

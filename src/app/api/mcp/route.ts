@@ -108,9 +108,6 @@ function buildPublicPackagesPayload() {
       id: t.id,
       name: t.name,
       perAdultInr: Math.round(t.perAdultPaise / 100),
-      ...(typeof t.thirdPersonPaise === "number"
-        ? { thirdPersonInr: Math.round(t.thirdPersonPaise / 100) }
-        : {}),
       ...(typeof t.child3To8Paise === "number"
         ? { child3To8Inr: Math.round(t.child3To8Paise / 100) }
         : {}),
@@ -307,9 +304,6 @@ export async function POST(request: NextRequest) {
                   id: t.id,
                   name: t.name,
                   perAdultInr: Math.round(t.perAdultPaise / 100),
-                  ...(typeof t.thirdPersonPaise === "number"
-                    ? { thirdPersonInr: Math.round(t.thirdPersonPaise / 100) }
-                    : {}),
                   ...(typeof t.child3To8Paise === "number"
                     ? { child3To8Inr: Math.round(t.child3To8Paise / 100) }
                     : {}),

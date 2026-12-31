@@ -15,8 +15,8 @@ const POLICY_SECTIONS = [
   {
     title: "1. Standard Cancellation Window",
     points: [
-      `Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationFullRefundHours} hours prior to the scheduled bus departure time are eligible for a full refund or batch date transfer subject to seat availability.`,
-      "Cancellations requested between 24 and 72 hours prior to scheduled departure incur a 20% cancellation deduction (80% refunded to the original payment source).",
+      `Cancellations requested more than ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours prior to the scheduled bus departure time incur a 20% cancellation charge (80% refunded to the original payment source).`,
+      `Cancellations requested within ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours of scheduled departure are non-refundable (no refund).`,
       "Refunds for online bookings paid via Razorpay (UPI, Credit/Debit Card, or Net Banking) are initiated back to the original payment method within 5–7 business days.",
       "Once a refund is initiated, you will receive an automated confirmation email with the refund reference details.",
     ],
@@ -24,15 +24,15 @@ const POLICY_SECTIONS = [
   {
     title: "2. Last-Minute Cancellations & No-Shows",
     points: [
-      `Cancellations requested within ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours of scheduled departure are non-refundable, as 2x2 AC coach seating and Pune / Ozar-Narayangaon hotel rooms are locked in advance for your batch.`,
-      "Passengers who miss their scheduled boarding pickup point (Borivali Gokul Point 4:45 AM through Kalamboli 8:00 AM) or fail to board the coach without prior notice are treated as no-shows and are not eligible for a refund.",
+      `Cancellations requested within ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours of scheduled departure are non-refundable (no refund), as 2x2 AC coach seating and Pune / Ozar-Narayangaon hotel rooms are locked in advance for your batch.`,
+      "Passengers who miss their scheduled boarding pickup point (Borivali – Gokul Hotel, Chamunda Circle 4:45 AM through Kalamboli 8:00 AM) or fail to board the coach without prior notice are treated as no-shows and are not eligible for a refund.",
       "Partial refunds are not applicable for unused meals, hotel nights, or temple darshans once the tour has commenced.",
     ],
   },
   {
     title: "3. Date Rescheduling & Batch Transfer",
     points: [
-      `If you need to postpone your Ashtavinayak Yatra, call our Dadar Head Office at least ${SITE_CONFIG.bookingRules.cancellationFullRefundHours} hours before departure to request a transfer to the next available Friday or monthly batch.`,
+      `If you need to postpone your Ashtavinayak Yatra, call our Dadar Head Office more than ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours before departure to request a transfer to the next available Friday or monthly batch.`,
       "Batch transfers are subject to seat and hotel room availability on the requested departure date. Any fare difference between room categories or packages applies.",
     ],
   },
@@ -99,32 +99,24 @@ export default function CancellationPolicyPage() {
               <tbody className="divide-y divide-zinc-200 text-zinc-900">
                 <tr>
                   <td className="px-5 py-3.5 font-bold text-zinc-950">
-                    72+ hours before departure
+                    Before 72 hours of departure
                   </td>
                   <td className="px-5 py-3.5">
-                    Eligible for full refund (5–7 business days via Razorpay) or
-                    batch date transfer subject to seat availability.
+                    20% cancellation charges apply (80% refunded to original
+                    payment source in 5–7 business days via Razorpay) or batch
+                    date transfer subject to seat availability.
                   </td>
                 </tr>
                 <tr className="bg-zinc-50/70">
                   <td className="px-5 py-3.5 font-bold text-zinc-950">
-                    24 to 72 hours before departure
+                    Within 72 hours of departure / No-Show
                   </td>
-                  <td className="px-5 py-3.5">
-                    20% cancellation fee deducted; 80% refunded back to original
-                    payment source in 5–7 business days.
+                  <td className="px-5 py-3.5 font-semibold text-[#9A0606]">
+                    No refund — non-refundable (bus seats &amp; hotel rooms
+                    already confirmed for the batch).
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-5 py-3.5 font-bold text-zinc-950">
-                    Less than 24 hours / No-Show
-                  </td>
-                  <td className="px-5 py-3.5 font-semibold text-[#9A0606]">
-                    Non-refundable (bus seats &amp; hotel rooms already
-                    confirmed for the batch).
-                  </td>
-                </tr>
-                <tr className="bg-zinc-50/70">
                   <td className="px-5 py-3.5 font-bold text-zinc-950">
                     Cancelled by Ajinkya Tours
                   </td>

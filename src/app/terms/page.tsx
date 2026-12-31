@@ -31,7 +31,7 @@ const SECTIONS = [
   {
     title: "3. Boarding, Pickups & Identification",
     points: [
-      "Passengers must report at their selected Mumbai, Thane, or Navi Mumbai pickup point (starting from Borivali Gokul Point at 4:45 AM through Kalamboli McDonald's at 8:00 AM) at least 15 minutes before the scheduled pickup timing.",
+      "Passengers must report at their selected Mumbai, Thane, or Navi Mumbai pickup point (starting from Borivali – Gokul Hotel, Chamunda Circle at 4:45 AM through Kalamboli McDonald's at 8:00 AM) at least 15 minutes before the scheduled pickup timing.",
       "Every passenger must carry a valid government-issued photo ID (Aadhaar, PAN, Passport, or Voter ID) for hotel check-in and travel verification.",
       "Return drop-offs are available at Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.",
     ],
@@ -39,9 +39,9 @@ const SECTIONS = [
   {
     title: "4. Cancellation & Refund Policy",
     points: [
-      "Cancellations requested 72+ hours prior to scheduled departure are eligible for a full refund or batch date transfer subject to seat availability.",
-      "Cancellations requested between 24 and 72 hours before scheduled departure incur a 20% cancellation deduction (80% refunded back to the original payment method within 5–7 business days).",
-      "No-shows at the scheduled boarding point or cancellations within 24 hours of departure are not eligible for a refund.",
+      "Cancellations requested more than 72 hours prior to scheduled departure incur a 20% cancellation charge (80% refunded back to the original payment method within 5–7 business days via Razorpay).",
+      "Cancellations requested within 72 hours of scheduled departure or no-shows at the scheduled boarding point are non-refundable (no refund).",
+      "If Ajinkya Tours cancels a scheduled departure due to force majeure or operational reasons, affected passengers receive a 100% full refund or complimentary transfer to the next batch.",
     ],
   },
   {

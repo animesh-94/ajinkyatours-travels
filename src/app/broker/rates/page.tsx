@@ -51,9 +51,6 @@ export default async function BrokerRatesPage() {
                     <th className="py-1.5 px-2 text-right font-semibold">
                       Per Adult
                     </th>
-                    <th className="py-1.5 px-2 text-right font-semibold">
-                      3rd Person
-                    </th>
                     <th className="py-1.5 pl-2 text-right font-semibold">
                       Child (3–8y)
                     </th>
@@ -67,11 +64,6 @@ export default async function BrokerRatesPage() {
                       </td>
                       <td className="py-2 px-2 text-right font-bold text-foreground">
                         {formatInrFromPaise(tier.perAdultPaise)}
-                      </td>
-                      <td className="py-2 px-2 text-right text-text-secondary">
-                        {typeof tier.thirdPersonPaise === "number"
-                          ? formatInrFromPaise(tier.thirdPersonPaise)
-                          : "—"}
                       </td>
                       <td className="py-2 pl-2 text-right text-text-secondary">
                         {typeof tier.child3To8Paise === "number"

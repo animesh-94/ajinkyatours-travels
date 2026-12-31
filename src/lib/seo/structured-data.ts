@@ -176,7 +176,7 @@ export function buildHomepageJsonLd() {
             name: "When does the Ashtavinayak – Jejuri – Prati Balaji bus depart from Mumbai?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Our 3-Day Ashtavinayak – Jejuri – Prati Balaji 2x2 AC Luxury Bus departs every Friday morning across scheduled Mumbai, Thane, and Navi Mumbai pickup points starting at 4:45 AM from Borivali Gokul Point through 8:00 AM at Kalamboli McDonald's.",
+              text: "Our 3-Day Ashtavinayak – Jejuri – Prati Balaji 2x2 AC Luxury Bus departs every Friday morning across scheduled Mumbai, Thane, and Navi Mumbai pickup points starting at 4:45 AM from Borivali – Gokul Hotel, Chamunda Circle through 8:00 AM at Kalamboli McDonald's.",
             },
           },
           {
@@ -184,7 +184,7 @@ export function buildHomepageJsonLd() {
             name: "What are the pickup and drop points in Mumbai, Thane, and Navi Mumbai?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Ajinkya Tours operates timed boarding points from Borivali Gokul Point & National Park (4:45 AM), Kandivali, Malad, Goregaon, Andheri, Bandra, Dadar Veer Kotwal Udyan (5:45 AM), Sion, Kurla, Chembur, Ghatkopar, Mulund, Thane Teen Haath Naka (6:45 AM), Airoli, Nerul, CBD Belapur, to Kalamboli McDonald's (8:00 AM). Return drops are available at Sion, Bandra, Borivali, or anywhere along the Eastern Expressway and Western Expressway (till Borivali).",
+              text: "Ajinkya Tours operates timed boarding points from Borivali – Gokul Hotel, Chamunda Circle & National Park (4:45 AM), Kandivali, Malad, Goregaon, Andheri, Bandra, Dadar Veer Kotwal Udyan (5:45 AM), Sion, Kurla, Chembur, Ghatkopar, Mulund, Thane Teen Haath Naka (6:45 AM), Airoli, Nerul, CBD Belapur, to Kalamboli McDonald's (8:00 AM). Return drops are available at Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.",
             },
           },
           {
@@ -200,7 +200,7 @@ export function buildHomepageJsonLd() {
             name: "What is the cancellation and refund policy?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Cancellations requested 72+ hours before departure are eligible for a full refund or batch transfer; cancellations between 24 and 72 hours incur a 20% cancellation fee (80% refund); cancellations within 24 hours or no-shows are non-refundable. Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
+              text: "Cancellations requested more than 72 hours before departure incur a 20% cancellation charge (80% refunded within 5–7 business days). Cancellations within 72 hours of departure or no-shows are non-refundable (no refund). Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
             },
           },
         ],

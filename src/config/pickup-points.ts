@@ -15,14 +15,14 @@ export interface MumbaiPickupPoint {
 
 /**
  * Official Ajinkya Tours Mumbai → Thane → Navi Mumbai pickup list
- * (Borivali Gokul Point 4:45 AM through Kalamboli McDonald's 8:00 AM).
+ * (Borivali Gokul Hotel Chamunda Circle 4:45 AM through Kalamboli McDonald's 8:00 AM).
  */
 export const OFFICIAL_MUMBAI_PICKUP_POINTS: readonly MumbaiPickupPoint[] = [
   {
     srNo: 1,
-    id: "borivali-gokul-point",
-    stopNameEn: "Borivali – Gokul Point",
-    stopNameMr: "बोरिवली – गोकुळ पॉईंट",
+    id: "borivali-gokul-hotel-chamunda-circle",
+    stopNameEn: "Borivali – Gokul Hotel, Chamunda Circle",
+    stopNameMr: "बोरिवली – गोकुळ हॉटेल, चामुंडा सर्कल",
     timing: "4:45 AM",
     cityName: "Mumbai",
     corridor: "Western Suburbs",

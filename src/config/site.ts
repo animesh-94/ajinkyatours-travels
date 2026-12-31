@@ -33,10 +33,10 @@ export const SITE_CONFIG = {
     maxSurgeMultiplierBps: 15000,
     lowInventoryThresholdPct: 10,
     lowInventoryDefaultSurgeBps: 1500,
-    cancellationCutoffHours: 24,
+    cancellationCutoffHours: 72,
     cancellationFullRefundHours: 72,
     cancellationPartialDeductionBps: 2000,
-    cancellationRefundPctBps: 10000,
+    cancellationRefundPctBps: 8000,
   },
   kycUpload: {
     maxSizeBytes: 5 * 1024 * 1024,

@@ -17,7 +17,7 @@ function renderPackageMarkdown(pkg: MumbaiYatraPackage): string {
   const tierRows = pkg.tiers
     .map(
       (t) =>
-        `| ${t.name} | ${formatInr(t.perAdultPaise)} | ${typeof t.thirdPersonPaise === "number" ? formatInr(t.thirdPersonPaise) : "—"} | ${typeof t.child3To8Paise === "number" ? formatInr(t.child3To8Paise) : "—"} |`,
+        `| ${t.name} | ${formatInr(t.perAdultPaise)} | ${typeof t.child3To8Paise === "number" ? formatInr(t.child3To8Paise) : "—"} |`,
     )
     .join("\n");
 
@@ -54,8 +54,8 @@ ${pkg.shrinesSubtitle}
 
 ## Published Tariffs (Per Person)
 
-| Package Tier | Per Adult | 3rd Person | Child (3–8 yrs) |
-|---|---:|---:|---:|
+| Package Tier | Per Adult | Child (3–8 yrs) |
+|---|---:|---:|
 ${tierRows}
 
 ## Day-by-Day Itinerary
@@ -120,7 +120,7 @@ ${packagesSummary}
 
 ## Scheduled Pickup & Return Dropping Points (Mumbai → Thane → Navi Mumbai)
 
-First pickup: **01. Borivali – Gokul Point (4:45 AM)** → Borivali – National Park (4:45 AM) → Dadar – Veer Kotwal Udyan (5:45 AM) → Thane – Teen Haath Naka (6:45 AM) → Last pickup: **Kalamboli – McDonald's (8:00 AM)**. Return dropping points: Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.
+First pickup: **01. Borivali – Gokul Hotel, Chamunda Circle (4:45 AM)** → Borivali – National Park (4:45 AM) → Dadar – Veer Kotwal Udyan (5:45 AM) → Thane – Teen Haath Naka (6:45 AM) → Last pickup: **Kalamboli – McDonald's (8:00 AM)**. Return dropping points: Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.
 
 ## Head Office & Helplines
 
@@ -163,7 +163,7 @@ Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName
 
 - **3 Official Circuits:** Ashtavinayak–Jejuri–Balaji (3 Days, Every Friday), Shastrokta Ashtavinayak (3 Days, Every Friday), & Ashtavinayak (2 Days, Every Month)
 - **Coach Standard:** 2x2 Push-Back AC Luxury Bus
-- **Pickup & Drop Corridor:** Timed Mumbai, Thane & Navi Mumbai boarding stops (starting at Borivali Gokul Point 4:45 AM through Kalamboli 8:00 AM) with return drops at Sion, Bandra, Borivali, Eastern Expressway & Western Expressway (till Borivali)
+- **Pickup & Drop Corridor:** Timed Mumbai, Thane & Navi Mumbai boarding stops (starting at Borivali – Gokul Hotel, Chamunda Circle 4:45 AM through Kalamboli 8:00 AM) with return drops at Sion, Bandra, Borivali / Western Expressway (till Borivali) & Eastern Expressway
 - **Fare Policy:** Published brochure tariffs across all 3 routes with instant ₹500 per-seat checkout discount and 7-minute seat hold
 
 ## Contact
@@ -201,7 +201,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 1. **Seat Holds & Reservations:** Seats selected on the 2x2 AC Luxury Bus map are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes during Razorpay checkout with no per-order seat cap.
 2. **Tariff & Checkout Discount:** Published brochure tariffs apply across all 3 official routes with an instant ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} per-seat discount on every online and broker booking.
 3. **Reporting & Photo ID:** Report 15 minutes prior to your selected pickup stop time (Borivali 4:45 AM – Kalamboli 8:00 AM) with a valid government photo ID.
-4. **Cancellations & Refunds:** 72+ hours before departure = full refund; 24 to 72 hours before departure = 20% cancellation fee (80% refund); under 24 hours / no-show = non-refundable.
+4. **Cancellations & Refunds:** Before 72 hours of departure = 20% cancellation charges (80% refund); within 72 hours of departure / no-show = non-refundable (no refund).
 5. **Contact:** ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.supportEmail}.
 `;
   }
@@ -215,11 +215,10 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 
 # Cancellation & Refund Policy — ${SITE_CONFIG.legalEntityName}
 
-1. **72+ Hours Before Departure:** Eligible for full refund (5–7 business days via Razorpay) or batch date transfer subject to seat availability.
-2. **24 to 72 Hours Before Departure:** 20% cancellation deduction applies (80% refunded back to your original payment source within 5–7 business days).
-3. **Less Than 24 Hours / No-Show:** Non-refundable once bus seats and hotel rooms are confirmed for the batch.
-4. **Operator Cancellation:** 100% full refund or free shift to the next departure date.
-5. **Cancellation Desk:** Call ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.emergencyPhone} or email ${SITE_CONFIG.supportEmail}.
+1. **Before 72 Hours of Departure:** 20% cancellation charges apply (80% refunded back to your original Razorpay payment source within 5–7 business days) or batch date transfer subject to seat availability.
+2. **Within 72 Hours of Departure / No-Show:** No refund — non-refundable once bus seats and hotel rooms are confirmed for the batch.
+3. **Operator Cancellation:** 100% full refund or free shift to the next departure date.
+4. **Cancellation Desk:** Call ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.emergencyPhone} or email ${SITE_CONFIG.supportEmail}.
 `;
   }
 
