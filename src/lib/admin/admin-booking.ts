@@ -216,6 +216,12 @@ export async function listAdminBookableTripsAndHolds(db: Database): Promise<{
   const now = new Date();
   await sweepExpiredHolds(db, undefined, now);
 
+  const officialRouteCodes = [
+    "MUM-ASHTA-01",
+    "MUM-SHASTROKTA-01",
+    "MUM-ASHTA-2D",
+  ];
+
   const [tripRows, activeHoldRows] = await Promise.all([
     db
       .select({
@@ -226,7 +232,14 @@ export async function listAdminBookableTripsAndHolds(db: Database): Promise<{
       .from(trips)
       .innerJoin(routes, eq(trips.routeId, routes.id))
       .innerJoin(vehicles, eq(trips.vehicleId, vehicles.id))
-      .where(and(eq(trips.status, "SCHEDULED"), gte(trips.departureTime, now)))
+      .where(
+        and(
+          eq(trips.status, "SCHEDULED"),
+          gte(trips.departureTime, now),
+          inArray(routes.code, officialRouteCodes),
+          eq(vehicles.vehicleType, "LUXURY_BUS"),
+        ),
+      )
       .orderBy(asc(trips.departureTime), asc(routes.code)),
     db
       .select({
@@ -1116,17 +1129,29 @@ export async function getAdminOnDemandCatalog(db: Database): Promise<{
   vehicles: AdminOnDemandVehicleOption[];
   upcomingTrips: AdminBookableTripItem[];
 }> {
+  const officialRouteCodes = [
+    "MUM-ASHTA-01",
+    "MUM-SHASTROKTA-01",
+    "MUM-ASHTA-2D",
+  ];
   const [routeRows, stopRows, vehicleRows, bookable] = await Promise.all([
     db
       .select()
       .from(routes)
-      .where(eq(routes.isActive, true))
+      .where(
+        and(eq(routes.isActive, true), inArray(routes.code, officialRouteCodes)),
+      )
       .orderBy(asc(routes.code)),
     db.select().from(routeStops).orderBy(asc(routeStops.stopOrder)),
     db
       .select()
       .from(vehicles)
-      .where(eq(vehicles.status, "ACTIVE"))
+      .where(
+        and(
+          eq(vehicles.status, "ACTIVE"),
+          eq(vehicles.vehicleType, "LUXURY_BUS"),
+        ),
+      )
       .orderBy(asc(vehicles.name)),
     listAdminBookableTripsAndHolds(db),
   ]);

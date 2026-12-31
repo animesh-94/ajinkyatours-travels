@@ -495,7 +495,7 @@ export function AdminOverviewClient({
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {trip.registrationNumber} · {trip.vehicleName}
+                      {trip.vehicleName}
                     </p>
                     <div className="flex items-center gap-3">
                       <Progress

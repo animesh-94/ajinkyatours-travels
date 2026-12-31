@@ -279,7 +279,7 @@ export function DateScheduleAdminClient({
       const row = [
         formatIstDate(p.departureTimeIso),
         p.routeCode,
-        `${p.vehicleName} (${p.registrationNumber})`,
+        p.vehicleName,
         p.seatNumber,
         p.passengerName,
         String(p.passengerAge || ""),
@@ -543,9 +543,6 @@ export function DateScheduleAdminClient({
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Badge tone="emerald">{trip.routeCode}</Badge>
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {trip.registrationNumber}
-                            </span>
                           </div>
                           <p className="mt-1 truncate text-sm font-bold text-foreground">
                             {trip.routeName}
@@ -708,7 +705,7 @@ export function DateScheduleAdminClient({
                               {p.routeCode}
                             </p>
                             <p className="text-muted-foreground">
-                              {p.registrationNumber}
+                              {p.vehicleName}
                             </p>
                           </td>
                           <td className="px-3 py-2.5">
@@ -761,7 +758,7 @@ export function DateScheduleAdminClient({
         }
         subtitle={
           inspectTrip
-            ? `${inspectTrip.vehicleName} (${inspectTrip.registrationNumber}) — Click any Available or Blocked seat to toggle office hold.`
+            ? `${inspectTrip.vehicleName} — Click any Available or Blocked seat to toggle office hold.`
             : undefined
         }
       >

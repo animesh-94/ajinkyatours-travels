@@ -181,9 +181,7 @@ export function DecommissionWizard({
       header: "Trip / Reason",
       render: (row) => (
         <div className="text-xs">
-          <p className="font-medium text-foreground">
-            {row.registrationNumber} • {row.routeName}
-          </p>
+          <p className="font-medium text-foreground">{row.routeName}</p>
           <p className="text-muted-foreground">
             {row.reason.replace(/_/g, " ")} • Attempts: {row.attemptCount}
           </p>
@@ -317,8 +315,7 @@ export function DecommissionWizard({
                   ) : (
                     activeVehicles.map((v) => (
                       <option key={v.id} value={v.id}>
-                        {v.registrationNumber} — {v.name} (
-                        {v.scheduledTripsCount} scheduled trips)
+                        {v.name} ({v.scheduledTripsCount} scheduled trips)
                       </option>
                     ))
                   )}

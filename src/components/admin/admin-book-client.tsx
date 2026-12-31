@@ -689,7 +689,7 @@ export function AdminBookClient({
                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Bus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
-                            {trip.vehicleName} ({trip.registrationNumber}) ·{" "}
+                            {trip.vehicleName} ·{" "}
                             {formatIstDateTime(trip.departureTimeIso)}
                           </span>
                         </p>
@@ -735,7 +735,7 @@ export function AdminBookClient({
                 {consoleData.routeNameEn}
               </h2>
               <p className="text-xs text-muted-foreground">
-                {consoleData.vehicleName} ({consoleData.registrationNumber}) ·{" "}
+                {consoleData.vehicleName} ·{" "}
                 {formatInrFromPaise(consoleData.baseFarePaise)} / seat
               </p>
             </div>

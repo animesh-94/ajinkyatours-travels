@@ -626,13 +626,10 @@ export function FleetAdminClient({
     },
     {
       key: "vehicle",
-      header: "Vehicle",
+      header: "Coach",
       render: (row) => (
         <div className="text-xs">
           <p className="font-semibold text-foreground">{row.vehicleName}</p>
-          <p className="tabular-nums text-muted-foreground">
-            {row.registrationNumber}
-          </p>
         </div>
       ),
     },
@@ -695,14 +692,11 @@ export function FleetAdminClient({
   const vehicleColumns: DataTableColumn<AdminVehicleRow>[] = [
     {
       key: "reg",
-      header: "Registration & Name",
-      sortValue: (row) => row.registrationNumber,
+      header: "Coach Package",
+      sortValue: (row) => row.name,
       render: (row) => (
         <div>
-          <p className="text-xs font-bold tabular-nums text-foreground">
-            {row.registrationNumber}
-          </p>
-          <p className="text-xs text-text-secondary">{row.name}</p>
+          <p className="text-xs font-bold text-foreground">{row.name}</p>
         </div>
       ),
     },
@@ -1030,7 +1024,7 @@ export function FleetAdminClient({
                 .filter((v) => v.status === "ACTIVE")
                 .map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.registrationNumber} — {v.name} ({v.totalSeats} seats)
+                    {v.name}
                   </option>
                 ))}
             </select>

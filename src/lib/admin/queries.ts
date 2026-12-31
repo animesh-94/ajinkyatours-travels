@@ -568,11 +568,24 @@ export async function getAdminBrokersData() {
 
 export async function getAdminFleetData() {
   const db = getDb();
+  const officialRouteCodes = [
+    "MUM-ASHTA-01",
+    "MUM-SHASTROKTA-01",
+    "MUM-ASHTA-2D",
+  ];
 
   const [routeRows, stopRows, vehicleRows, tripRows] = await Promise.all([
-    db.select().from(routes).orderBy(asc(routes.code)),
+    db
+      .select()
+      .from(routes)
+      .where(inArray(routes.code, officialRouteCodes))
+      .orderBy(asc(routes.code)),
     db.select().from(routeStops).orderBy(asc(routeStops.stopOrder)),
-    db.select().from(vehicles).orderBy(asc(vehicles.name)),
+    db
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.vehicleType, "LUXURY_BUS"))
+      .orderBy(asc(vehicles.name)),
     db
       .select({
         id: trips.id,
@@ -591,6 +604,12 @@ export async function getAdminFleetData() {
       .from(trips)
       .innerJoin(routes, eq(trips.routeId, routes.id))
       .innerJoin(vehicles, eq(trips.vehicleId, vehicles.id))
+      .where(
+        and(
+          inArray(routes.code, officialRouteCodes),
+          eq(vehicles.vehicleType, "LUXURY_BUS"),
+        ),
+      )
       .orderBy(desc(trips.departureTime))
       .limit(100),
   ]);
@@ -689,7 +708,11 @@ export async function getAdminDecommissionAndRefundsData() {
   const db = getDb();
 
   const [vehicleRows, scheduledTripCounts, refundRows] = await Promise.all([
-    db.select().from(vehicles).orderBy(asc(vehicles.name)),
+    db
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.vehicleType, "LUXURY_BUS"))
+      .orderBy(asc(vehicles.name)),
     db
       .select({
         vehicleId: trips.vehicleId,
@@ -1062,7 +1085,7 @@ export async function getAdminNotificationsData() {
     announcementText: settingRows[0]?.valueText ?? "",
     upcomingTrips: upcomingTripRows.map((t) => ({
       id: t.id,
-      label: `${t.routeCode} (${t.registrationNumber}) — ${t.departureTime.toISOString()}`,
+      label: `${t.routeCode} — ${t.departureTime.toISOString()}`,
       routeName: t.routeName,
       departureTimeIso: t.departureTime.toISOString(),
     })),

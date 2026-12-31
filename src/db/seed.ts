@@ -22,32 +22,10 @@ import {
   users,
   vehicles,
 } from "./schema";
-import type { SeatLayoutCell, VehicleSeatLayout } from "./types";
+import type { VehicleSeatLayout } from "./types";
 
 function buildBusSeaterLayout(): VehicleSeatLayout {
   return buildOfficial49SeatBusLayout();
-}
-
-function buildPrivateCarLayout(seatCount: 4 | 6): VehicleSeatLayout {
-  const seats: SeatLayoutCell[] = [];
-  for (let i = 0; i < seatCount; i++) {
-    seats.push({
-      seatNumber: `C${i + 1}`,
-      deck: "LOWER",
-      seatType: "SEATER",
-      rowIndex: Math.floor(i / 2),
-      colIndex: i % 2,
-      isLadiesOnly: false,
-      fareDeltaPaise: 0,
-    });
-  }
-  return {
-    rows: Math.ceil(seatCount / 2),
-    cols: 2,
-    hasUpperDeck: false,
-    aisleAfterCol: null,
-    seats,
-  };
 }
 
 const TEMPLE_STOPS_TEMPLATE = [
@@ -555,17 +533,6 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       ],
       seatLayout: buildBusSeaterLayout(),
     },
-    {
-      registrationNumber: "MH14AT3003",
-      name: "Ballaleshwar Innova Crysta",
-      vehicleType: "PRIVATE_CAR" as const,
-      acType: "AC" as const,
-      bookingMode: "FULL_VEHICLE" as const,
-      includedRooms: 2,
-      packagePersonCount: 6,
-      amenities: ["Dual AC", "2 Hotel Rooms Included", "Experienced Chauffeur"],
-      seatLayout: buildPrivateCarLayout(6),
-    },
   ];
 
   const vehicleMap = new Map<
@@ -582,7 +549,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
       vehicleMap.set(v.registrationNumber, {
         id: existing[0].id,
         seatLayout: existing[0].seatLayout,
-        durationOffsetHours: v.vehicleType === "PRIVATE_CAR" ? 42 : 52,
+        durationOffsetHours: 52,
       });
       continue;
     }
@@ -609,7 +576,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
     vehicleMap.set(v.registrationNumber, {
       id: inserted.id,
       seatLayout: inserted.seatLayout,
-      durationOffsetHours: v.vehicleType === "PRIVATE_CAR" ? 42 : 52,
+      durationOffsetHours: 52,
     });
   }
 

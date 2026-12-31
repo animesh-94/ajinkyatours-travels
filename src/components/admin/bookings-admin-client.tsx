@@ -122,7 +122,7 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
       if (!map.has(b.tripId)) {
         map.set(b.tripId, {
           id: b.tripId,
-          label: `${b.routeCode} (${b.registrationNumber}) · ${formatIstDateTime(b.departureTimeIso)}`,
+          label: `${b.routeCode} · ${formatIstDateTime(b.departureTimeIso)}`,
         });
       }
     }
@@ -255,9 +255,7 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
       sortValue: (row) => row.departureTimeIso,
       render: (row) => (
         <div className="text-xs">
-          <p className="font-medium text-foreground">
-            {row.routeCode} · {row.registrationNumber}
-          </p>
+          <p className="font-medium text-foreground">{row.routeCode}</p>
           <p className="tabular-nums text-muted-foreground">
             {formatIstDateTime(row.departureTimeIso)}
           </p>

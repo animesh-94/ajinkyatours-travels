@@ -247,7 +247,7 @@ export function NotificationsAdminClient({
                   rows={3}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Coach MH12AT1001 will arrive 15 mins early near Pritam Hotel."
+                  placeholder="Your Ashtavinayak coach will arrive 15 mins early near Dadar."
                   className="w-full rounded-sm border border-border bg-surface p-2.5 text-sm text-foreground"
                   required
                 />

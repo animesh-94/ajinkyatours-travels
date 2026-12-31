@@ -410,7 +410,7 @@ export function OnDemandBusClient({
             >
               {vehicles.map((v) => (
                 <option key={v.id} value={v.id}>
-                  {v.name} ({v.registrationNumber})
+                  {v.name}
                 </option>
               ))}
             </select>
