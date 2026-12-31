@@ -201,7 +201,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 1. **Seat Holds & Reservations:** Seats selected on the 2x2 AC Luxury Bus map are held exclusively for ${Math.round(SITE_CONFIG.bookingRules.holdDurationSeconds / 60)} minutes during Razorpay checkout with no per-order seat cap.
 2. **Tariff & Checkout Discount:** Published brochure tariffs apply across all 3 official routes with an instant ₹${SITE_CONFIG.bookingRules.instantCheckoutDiscountPaise / 100} per-seat discount on every online and broker booking.
 3. **Reporting & Photo ID:** Report 15 minutes prior to your selected pickup stop time (Borivali 4:45 AM – Kalamboli 8:00 AM) with a valid government photo ID.
-4. **Cancellations & Refunds:** 72+ hours before departure = full refund; 24 to 48 hours before departure = 20% cancellation fee (80% refund); under 24 hours / no-show = non-refundable.
+4. **Cancellations & Refunds:** 72+ hours before departure = full refund; 24 to 72 hours before departure = 20% cancellation fee (80% refund); under 24 hours / no-show = non-refundable.
 5. **Contact:** ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.supportEmail}.
 `;
   }
@@ -216,7 +216,7 @@ content-signal: "search=yes, ai-input=yes, ai-train=no"
 # Cancellation & Refund Policy — ${SITE_CONFIG.legalEntityName}
 
 1. **72+ Hours Before Departure:** Eligible for full refund (5–7 business days via Razorpay) or batch date transfer subject to seat availability.
-2. **24 to 48 Hours Before Departure:** 20% cancellation deduction applies (80% refunded back to your original payment source within 5–7 business days).
+2. **24 to 72 Hours Before Departure:** 20% cancellation deduction applies (80% refunded back to your original payment source within 5–7 business days).
 3. **Less Than 24 Hours / No-Show:** Non-refundable once bus seats and hotel rooms are confirmed for the batch.
 4. **Operator Cancellation:** 100% full refund or free shift to the next departure date.
 5. **Cancellation Desk:** Call ${SITE_CONFIG.supportPhone} / ${SITE_CONFIG.emergencyPhone} or email ${SITE_CONFIG.supportEmail}.

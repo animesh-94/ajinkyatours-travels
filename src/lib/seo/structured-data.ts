@@ -200,7 +200,7 @@ export function buildHomepageJsonLd() {
             name: "What is the cancellation and refund policy?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Cancellations requested 72+ hours before departure are eligible for a full refund or batch transfer; cancellations between 24 and 48 hours incur a 20% cancellation fee (80% refund); cancellations within 24 hours or no-shows are non-refundable. Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
+              text: "Cancellations requested 72+ hours before departure are eligible for a full refund or batch transfer; cancellations between 24 and 72 hours incur a 20% cancellation fee (80% refund); cancellations within 24 hours or no-shows are non-refundable. Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
             },
           },
         ],

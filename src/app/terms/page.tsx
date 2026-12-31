@@ -40,7 +40,7 @@ const SECTIONS = [
     title: "4. Cancellation & Refund Policy",
     points: [
       "Cancellations requested 72+ hours prior to scheduled departure are eligible for a full refund or batch date transfer subject to seat availability.",
-      "Cancellations requested between 24 and 48 hours before scheduled departure incur a 20% cancellation deduction (80% refunded back to the original payment method within 5–7 business days).",
+      "Cancellations requested between 24 and 72 hours before scheduled departure incur a 20% cancellation deduction (80% refunded back to the original payment method within 5–7 business days).",
       "No-shows at the scheduled boarding point or cancellations within 24 hours of departure are not eligible for a refund.",
     ],
   },

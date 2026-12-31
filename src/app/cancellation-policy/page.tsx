@@ -16,7 +16,7 @@ const POLICY_SECTIONS = [
     title: "1. Standard Cancellation Window",
     points: [
       `Cancellations requested at least ${SITE_CONFIG.bookingRules.cancellationFullRefundHours} hours prior to the scheduled bus departure time are eligible for a full refund or batch date transfer subject to seat availability.`,
-      "Cancellations requested between 24 and 48 hours prior to scheduled departure incur a 20% cancellation deduction (80% refunded to the original payment source).",
+      "Cancellations requested between 24 and 72 hours prior to scheduled departure incur a 20% cancellation deduction (80% refunded to the original payment source).",
       "Refunds for online bookings paid via Razorpay (UPI, Credit/Debit Card, or Net Banking) are initiated back to the original payment method within 5–7 business days.",
       "Once a refund is initiated, you will receive an automated confirmation email with the refund reference details.",
     ],
@@ -108,7 +108,7 @@ export default function CancellationPolicyPage() {
                 </tr>
                 <tr className="bg-zinc-50/70">
                   <td className="px-5 py-3.5 font-bold text-zinc-950">
-                    24 to 48 hours before departure
+                    24 to 72 hours before departure
                   </td>
                   <td className="px-5 py-3.5">
                     20% cancellation fee deducted; 80% refunded back to original

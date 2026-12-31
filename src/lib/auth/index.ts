@@ -1,10 +1,11 @@
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { brokers, users } from "@/db/schema";
+import { logWarn } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { authConfig } from "./config";
 
@@ -17,12 +18,26 @@ class RateLimitedLoginError extends CredentialsSignin {
   code = "rate_limited";
 }
 
-function extractIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+function extractIp(request?: Request): string {
+  try {
+    const hdrs = request?.headers;
+    if (!hdrs) return "unknown";
+    if (typeof hdrs.get === "function") {
+      const forwarded = hdrs.get("x-forwarded-for");
+      if (forwarded) {
+        return forwarded.split(",")[0]?.trim() || "unknown";
+      }
+      return hdrs.get("x-real-ip") ?? "unknown";
+    }
+    const plain = hdrs as unknown as Record<string, string | undefined>;
+    const forwarded = plain["x-forwarded-for"];
+    if (forwarded) {
+      return forwarded.split(",")[0]?.trim() || "unknown";
+    }
+    return plain["x-real-ip"] ?? "unknown";
+  } catch {
+    return "unknown";
   }
-  return request.headers.get("x-real-ip") ?? "unknown";
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -37,23 +52,35 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(rawCredentials);
         if (!parsed.success) return null;
 
-        const email = parsed.data.email.toLowerCase();
+        const email = parsed.data.email.trim().toLowerCase();
         const db = getDb();
         const ip = extractIp(request);
-        const rl = await checkRateLimit(db, {
-          bucket: "login",
-          identifier: `${ip}:${email}`,
-          limit: 10,
-          windowSeconds: 300,
-        });
-        if (!rl.allowed) {
-          throw new RateLimitedLoginError();
+
+        try {
+          const rl = await checkRateLimit(db, {
+            bucket: "login",
+            identifier: `${ip}:${email}`,
+            limit: 10,
+            windowSeconds: 300,
+          });
+          if (!rl.allowed) {
+            throw new RateLimitedLoginError();
+          }
+        } catch (err) {
+          if (err instanceof RateLimitedLoginError) {
+            throw err;
+          }
+          logWarn("login_rate_limit_skipped", {
+            email,
+            errorMessage:
+              err instanceof Error ? err.message : "Rate limit error",
+          });
         }
 
         const userRows = await db
           .select()
           .from(users)
-          .where(eq(users.email, email))
+          .where(eq(sql`lower(${users.email})`, email))
           .limit(1);
         const user = userRows[0];
         if (!user || !user.isActive) return null;

@@ -80,7 +80,7 @@ const COMMON_TERMS = [
   "Official brochure tariffs apply across all routes with an instant ₹500 per-seat discount applied at checkout on every online and broker booking.",
   "Bus seating follows Ajinkya Tours' official 2x2 push-back AC luxury coach layout.",
   "Seat numbers selected on the coach map are held exclusively for 7 minutes during checkout.",
-  "Cancellations requested 72+ hours before departure receive a full refund; cancellations between 24 and 48 hours incur a 20% cancellation fee (80% refunded in 5–7 business days via Razorpay); cancellations within 24 hours or no-shows are non-refundable.",
+  "Cancellations requested 72+ hours before departure receive a full refund; cancellations between 24 and 72 hours incur a 20% cancellation fee (80% refunded in 5–7 business days via Razorpay); cancellations within 24 hours or no-shows are non-refundable.",
   "For group bookings, cancellations, or assistance, call Ajinkya Tours Dadar office on +91 89767 77755 / +91 99306 68755.",
 ];
 
@@ -167,7 +167,7 @@ export const MUMBAI_YATRA_PACKAGES: MumbaiYatraPackage[] = [
         dayLabel: "Day 01",
         title: "Mumbai – Mahad – Pali – Ranjangaon – Pune",
         description:
-          "Depart early Friday morning from Mumbai across our scheduled pickup points (Borivali Gokul Point & National Park 4:45 AM through Dadar, Thane, Navi Mumbai, and Kalamboli McDonald's 8:00 AM) in our 2x2 AC Luxury Bus. Begin the yatra with darshan of Swayambhu Lord Varadavinayak at Mahad, followed by Lord Ballaleshwar at Pali and Shri Mahaganpati at Ranjangaon. Evening arrival and overnight hotel stay in Pune.",
+          "Depart early Friday morning from Mumbai across our scheduled pickup points in our 2x2 AC Luxury Bus. Begin the yatra with darshan of Swayambhu Lord Varadavinayak at Mahad, followed by Lord Ballaleshwar at Pali and Shri Mahaganpati at Ranjangaon. Evening arrival and overnight hotel stay in Pune.",
       },
       {
         dayLabel: "Day 02",
