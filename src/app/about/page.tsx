@@ -43,7 +43,7 @@ const PRINCIPLES = [
   {
     num: "01",
     title: "Published Timetables & Corridor Pickups",
-    body: "Every departure operates across timed Mumbai, Thane, and Navi Mumbai boarding points (starting from Borivali – Gokul Hotel, Chamunda Circle at 4:45 AM through Kalamboli McDonald's at 8:00 AM) with convenient return drop options.",
+    body: "Every departure operates across timed Mumbai, Thane, and Navi Mumbai boarding points (starting from Borivali National Park at 4:45 AM through Kalamboli McDonald's at 8:00 AM) with convenient return drop options.",
   },
   {
     num: "02",

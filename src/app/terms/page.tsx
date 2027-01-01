@@ -31,7 +31,7 @@ const SECTIONS = [
   {
     title: "3. Boarding, Pickups & Identification",
     points: [
-      "Passengers must report at their selected Mumbai, Thane, or Navi Mumbai pickup point (starting from Borivali – Gokul Hotel, Chamunda Circle at 4:45 AM through Kalamboli McDonald's at 8:00 AM) at least 15 minutes before the scheduled pickup timing.",
+      "Passengers must report at their selected Mumbai, Thane, or Navi Mumbai pickup point (starting from Borivali National Park at 4:45 AM through Kalamboli McDonald's at 8:00 AM) at least 15 minutes before the scheduled pickup timing.",
       "Every passenger must carry a valid government-issued photo ID (Aadhaar, PAN, Passport, or Voter ID) for hotel check-in and travel verification.",
       "Return drop-offs are available at Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.",
     ],

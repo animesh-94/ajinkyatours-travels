@@ -176,7 +176,7 @@ export function buildHomepageJsonLd() {
             name: "When does the Ashtavinayak – Jejuri – Prati Balaji bus depart from Mumbai?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Our 3-Day Ashtavinayak – Jejuri – Prati Balaji 2x2 AC Luxury Bus departs every Friday morning across scheduled Mumbai, Thane, and Navi Mumbai pickup points starting at 4:45 AM from Borivali – Gokul Hotel, Chamunda Circle through 8:00 AM at Kalamboli McDonald's.",
+              text: "Our 3-Day Ashtavinayak – Jejuri – Prati Balaji 2x2 AC Luxury Bus departs every Friday morning across scheduled Mumbai, Thane, and Navi Mumbai pickup points starting at 4:45 AM from Borivali National Park through 8:00 AM at Kalamboli McDonald's.",
             },
           },
           {
@@ -184,7 +184,7 @@ export function buildHomepageJsonLd() {
             name: "What are the pickup and drop points in Mumbai, Thane, and Navi Mumbai?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Ajinkya Tours operates timed boarding points from Borivali – Gokul Hotel, Chamunda Circle & National Park (4:45 AM), Kandivali, Malad, Goregaon, Andheri, Bandra, Dadar Veer Kotwal Udyan (5:45 AM), Sion, Kurla, Chembur, Ghatkopar, Mulund, Thane Teen Haath Naka (6:45 AM), Airoli, Nerul, CBD Belapur, to Kalamboli McDonald's (8:00 AM). Return drops are available at Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.",
+              text: "Ajinkya Tours operates timed boarding points from Borivali National Park (4:45 AM), Kandivali, Malad, Goregaon, Andheri, Bandra, Dadar Veer Kotwal Udyan (5:45 AM), Sion, Kurla, Chembur, Ghatkopar, Mulund, Thane Teen Haath Naka (6:45 AM), Airoli, Nerul, CBD Belapur, to Kalamboli McDonald's (8:00 AM). Return drops are available at Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.",
             },
           },
           {

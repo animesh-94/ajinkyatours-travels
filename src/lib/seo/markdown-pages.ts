@@ -120,7 +120,7 @@ ${packagesSummary}
 
 ## Scheduled Pickup & Return Dropping Points (Mumbai → Thane → Navi Mumbai)
 
-First pickup: **01. Borivali – Gokul Hotel, Chamunda Circle (4:45 AM)** → Borivali – National Park (4:45 AM) → Dadar – Veer Kotwal Udyan (5:45 AM) → Thane – Teen Haath Naka (6:45 AM) → Last pickup: **Kalamboli – McDonald's (8:00 AM)**. Return dropping points: Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.
+First pickup: **01. Borivali – National Park (4:45 AM)** → Dadar – Veer Kotwal Udyan (5:45 AM) → Thane – Teen Haath Naka (6:45 AM) → Last pickup: **Kalamboli – McDonald's (8:00 AM)**. Return dropping points: Sion, Bandra, Borivali / Anywhere along Western Expressway (till Borivali), and Anywhere along Eastern Expressway.
 
 ## Head Office & Helplines
 
@@ -163,7 +163,7 @@ Operating from **${SITE_CONFIG.officeAddressEn}**, ${SITE_CONFIG.legalEntityName
 
 - **3 Official Circuits:** Ashtavinayak–Jejuri–Balaji (3 Days, Every Friday), Shastrokta Ashtavinayak (3 Days, Every Friday), & Ashtavinayak (2 Days, Every Month)
 - **Coach Standard:** 2x2 Push-Back AC Luxury Bus
-- **Pickup & Drop Corridor:** Timed Mumbai, Thane & Navi Mumbai boarding stops (starting at Borivali – Gokul Hotel, Chamunda Circle 4:45 AM through Kalamboli 8:00 AM) with return drops at Sion, Bandra, Borivali / Western Expressway (till Borivali) & Eastern Expressway
+- **Pickup & Drop Corridor:** Timed Mumbai, Thane & Navi Mumbai boarding stops (starting at Borivali National Park 4:45 AM through Kalamboli 8:00 AM) with return drops at Sion, Bandra, Borivali / Western Expressway (till Borivali) & Eastern Expressway
 - **Fare Policy:** Published brochure tariffs across all 3 routes with instant ₹500 per-seat checkout discount and 7-minute seat hold
 
 ## Contact
