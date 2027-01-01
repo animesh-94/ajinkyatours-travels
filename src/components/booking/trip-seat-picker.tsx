@@ -436,7 +436,7 @@ export function TripSeatPicker({
                             ) : null}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-zinc-950">
+                            <p className="text-sm leading-snug font-bold text-zinc-950">
                               {parsed.name}
                             </p>
                             {stop.cityName ? (

@@ -25,7 +25,7 @@ const POLICY_SECTIONS = [
     title: "2. Last-Minute Cancellations & No-Shows",
     points: [
       `Cancellations requested within ${SITE_CONFIG.bookingRules.cancellationCutoffHours} hours of scheduled departure are non-refundable (no refund), as 2x2 AC coach seating and Pune / Ozar-Narayangaon hotel rooms are locked in advance for your batch.`,
-      "Passengers who miss their scheduled boarding pickup point (Borivali National Park 4:45 AM through Kalamboli 8:00 AM) or fail to board the coach without prior notice are treated as no-shows and are not eligible for a refund.",
+      "Passengers who miss their scheduled boarding pickup point (Borivali – Gokul Hotel, Chamunda Circle 4:45 AM through Kalamboli 8:00 AM) or fail to board the coach without prior notice are treated as no-shows and are not eligible for a refund.",
       "Partial refunds are not applicable for unused meals, hotel nights, or temple darshans once the tour has commenced.",
     ],
   },
