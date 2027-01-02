@@ -47,11 +47,21 @@ export type OutboxPayload = {
   routeName?: string;
   departureTimeIso?: string;
   boardingPoint?: string;
+  droppingPoint?: string;
+  pickupTime?: string;
   seats?: string[];
   totalAmountPaise?: number;
   refundAmountPaise?: number;
   reason?: string;
   brokerName?: string;
   status?: string;
+  busNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  tourManagerName?: string;
+  tourManagerPhone?: string;
+  timingShiftMinutes?: number;
+  customMessage?: string;
+  renderedMessage?: string;
 };
 

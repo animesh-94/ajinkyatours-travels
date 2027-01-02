@@ -10,6 +10,7 @@ interface DrawerProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  size?: "md" | "xl";
   children: React.ReactNode;
   footer?: React.ReactNode;
 }
@@ -19,6 +20,7 @@ export function Drawer({
   onClose,
   title,
   subtitle,
+  size = "md",
   children,
   footer,
 }: DrawerProps) {
@@ -74,7 +76,7 @@ export function Drawer({
             exit={reducedMotion ? { opacity: 0 } : { y: 16, opacity: 0 }}
             transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeOut" }}
             style={{ boxShadow: "var(--shadow-popover)" }}
-            className="relative z-10 flex max-h-[90vh] w-full flex-col rounded-t-md border-t border-border bg-surface focus-visible:outline-none md:max-h-full md:max-w-lg md:rounded-none md:border-l md:border-t-0"
+            className={`relative z-10 flex max-h-[90vh] w-full flex-col rounded-t-md border-t border-border bg-surface focus-visible:outline-none md:max-h-full md:rounded-none md:border-l md:border-t-0 ${size === "xl" ? "md:max-w-2xl" : "md:max-w-lg"}`}
           >
             <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
               <div>

@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Download,
   IndianRupee,
+  Megaphone,
   Printer,
   Search,
   Users,
@@ -18,6 +19,10 @@ import {
   seedUpcomingFridaysAction,
   toggleTripSeatBlockAction,
 } from "@/actions/admin";
+import {
+  BusDispatchDrawer,
+  type DispatchChannelStatus,
+} from "@/components/admin/bus-dispatch-drawer";
 import {
   DepartureCalendar,
   type CalendarDateSlot,
@@ -30,6 +35,7 @@ import type {
   AdminDateManifestPassenger,
   AdminDateTripItem,
 } from "@/lib/admin/queries";
+import { groupManifestRowsByBooking } from "@/lib/notifications/bus-dispatch";
 import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDate, formatIstDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -38,6 +44,7 @@ interface DateScheduleAdminClientProps {
   todayDateKey: string;
   trips: AdminDateTripItem[];
   passengers: AdminDateManifestPassenger[];
+  channelStatus?: DispatchChannelStatus;
 }
 
 interface SeatInspectorItem {
@@ -58,6 +65,7 @@ export function DateScheduleAdminClient({
   todayDateKey,
   trips,
   passengers,
+  channelStatus,
 }: DateScheduleAdminClientProps) {
   const router = useRouter();
   const [showPastDates, setShowPastDates] = React.useState(false);
@@ -76,6 +84,18 @@ export function DateScheduleAdminClient({
   );
   const [inspectSeats, setInspectSeats] = React.useState<SeatInspectorItem[]>([]);
   const [loadingSeats, setLoadingSeats] = React.useState(false);
+
+  // Personalized Bus Dispatch Broadcast drawer state
+  const [broadcastTrip, setBroadcastTrip] =
+    React.useState<AdminDateTripItem | null>(null);
+
+  const broadcastRecipients = React.useMemo(() => {
+    if (!broadcastTrip) return [];
+    const tripRows = passengers.filter(
+      (p) => p.tripId === broadcastTrip.tripId,
+    );
+    return groupManifestRowsByBooking(tripRows);
+  }, [broadcastTrip, passengers]);
 
   const visibleTrips = React.useMemo(() => {
     return showPastDates
@@ -604,6 +624,15 @@ export function DateScheduleAdminClient({
                         >
                           Inspect / Block Seats
                         </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setBroadcastTrip(trip)}
+                          className="bg-[#9A0606] text-white hover:bg-[#7D0505]"
+                        >
+                          <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Broadcast Bus Details</span>
+                        </Button>
                       </div>
                     </div>
                   );
@@ -746,6 +775,25 @@ export function DateScheduleAdminClient({
           </Card>
         </div>
       </div>
+
+      {/* Personalized Bus Dispatch Broadcaster Drawer */}
+      <BusDispatchDrawer
+        open={Boolean(broadcastTrip)}
+        onClose={() => setBroadcastTrip(null)}
+        trip={
+          broadcastTrip
+            ? {
+                tripId: broadcastTrip.tripId,
+                routeName: broadcastTrip.routeName,
+                routeCode: broadcastTrip.routeCode,
+                vehicleName: broadcastTrip.vehicleName,
+                departureTimeIso: broadcastTrip.departureTimeIso,
+              }
+            : null
+        }
+        recipients={broadcastRecipients}
+        channelStatus={channelStatus}
+      />
 
       {/* Live Seat Inspector & Admin Block/Unblock Drawer */}
       <Drawer

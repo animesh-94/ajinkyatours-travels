@@ -9,6 +9,7 @@ export default async function AdminNotificationsPage() {
   return (
     <NotificationsAdminClient
       initialAnnouncement={data.announcementText}
+      channelStatus={data.channelStatus}
       upcomingTrips={data.upcomingTrips}
       outbox={data.outbox}
     />

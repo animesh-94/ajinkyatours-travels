@@ -2,16 +2,24 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { Megaphone } from "lucide-react";
 import {
   dispatchOutboxNowAction,
+  getTripDispatchRecipientsAction,
   sendTripAlertAction,
   updateAnnouncementAction,
 } from "@/actions/admin";
+import {
+  BusDispatchDrawer,
+  type BusDispatchTripInfo,
+  type DispatchChannelStatus,
+} from "@/components/admin/bus-dispatch-drawer";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import type { DispatchBookingRecipient } from "@/lib/notifications/bus-dispatch";
 import { formatIstDateTime } from "@/lib/time";
 
 export interface AdminOutboxRow {
@@ -29,6 +37,7 @@ export interface AdminOutboxRow {
 
 interface NotificationsAdminClientProps {
   initialAnnouncement: string;
+  channelStatus?: DispatchChannelStatus;
   upcomingTrips: Array<{
     id: string;
     label: string;
@@ -52,6 +61,11 @@ function outboxTone(status: AdminOutboxRow["status"]) {
 
 export function NotificationsAdminClient({
   initialAnnouncement,
+  channelStatus = {
+    emailReady: true,
+    whatsappApiReady: false,
+    smsGatewayReady: false,
+  },
   upcomingTrips,
   outbox,
 }: NotificationsAdminClientProps) {
@@ -68,6 +82,36 @@ export function NotificationsAdminClient({
     text: string;
   } | null>(null);
   const [isPending, startTransition] = React.useTransition();
+
+  const [dispatchTrip, setDispatchTrip] =
+    React.useState<BusDispatchTripInfo | null>(null);
+  const [dispatchRecipients, setDispatchRecipients] = React.useState<
+    DispatchBookingRecipient[]
+  >([]);
+  const [loadingRecipients, setLoadingRecipients] = React.useState(false);
+
+  async function handleOpenDispatchBroadcaster() {
+    const selected = upcomingTrips.find((t) => t.id === tripId);
+    if (!selected) return;
+    setDispatchTrip({
+      tripId: selected.id,
+      routeName: selected.routeName,
+      routeCode: selected.label.split(" — ")[0] ?? "YATRA",
+      departureTimeIso: selected.departureTimeIso,
+    });
+    setLoadingRecipients(true);
+    try {
+      const res = await getTripDispatchRecipientsAction(selected.id);
+      if (res.ok) {
+        setDispatchRecipients(res.recipients);
+      } else {
+        setDispatchRecipients([]);
+        setFeedback({ type: "err", text: res.error });
+      }
+    } finally {
+      setLoadingRecipients(false);
+    }
+  }
 
   function handleSaveAnnouncement(e: React.FormEvent) {
     e.preventDefault();
@@ -189,6 +233,49 @@ export function NotificationsAdminClient({
           {feedback.text}
         </div>
       ) : null}
+
+      {/* Live Channel Readiness & Smart Bus Dispatch Broadcaster Banner */}
+      <Card>
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-bold text-foreground">
+                Personalized Bus &amp; Pickup Broadcaster
+              </p>
+              <Badge tone={channelStatus.emailReady ? "emerald" : "amber"}>
+                Email SMTP: {channelStatus.emailReady ? "Live" : "Check Env"}
+              </Badge>
+              <Badge tone={channelStatus.whatsappApiReady ? "emerald" : "amber"}>
+                WhatsApp:{" "}
+                {channelStatus.whatsappApiReady
+                  ? "Meta API Auto"
+                  : "Free 1-Click Sheet"}
+              </Badge>
+              <Badge tone={channelStatus.smsGatewayReady ? "emerald" : "amber"}>
+                SMS:{" "}
+                {channelStatus.smsGatewayReady
+                  ? "Gateway Auto"
+                  : "Free 1-Click Mobile"}
+              </Badge>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Enter Bus Number, Driver &amp; Tour Manager once — automatically
+              personalizes each passenger&apos;s own pickup point &amp; timing
+              (e.g. Sion 5:55 AM vs Borivali 4:45 AM) across Email, WhatsApp
+              &amp; SMS.
+            </p>
+          </div>
+          <Button
+            type="button"
+            disabled={!tripId}
+            onClick={() => void handleOpenDispatchBroadcaster()}
+            className="shrink-0 bg-[#9A0606] text-white hover:bg-[#7D0505]"
+          >
+            <Megaphone className="h-4 w-4" aria-hidden="true" />
+            <span>Open Bus Dispatch Broadcaster</span>
+          </Button>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -329,6 +416,14 @@ export function NotificationsAdminClient({
         matchesFilter={(row, s) => row.status === s}
         emptyTitle="Outbox queue is empty"
         emptyDescription="Booking confirmations, broker reviews, decommission alerts, and trip broadcasts appear here."
+      />
+      <BusDispatchDrawer
+        open={Boolean(dispatchTrip)}
+        onClose={() => setDispatchTrip(null)}
+        trip={dispatchTrip}
+        recipients={dispatchRecipients}
+        loadingRecipients={loadingRecipients}
+        channelStatus={channelStatus}
       />
     </div>
   );

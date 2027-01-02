@@ -283,6 +283,48 @@ export const sendTripAlertSchema = z.object({
   message: z.string().trim().min(5).max(800),
 });
 
+export const broadcastBusDispatchSchema = z
+  .object({
+    tripId: z.string().uuid(),
+    busNumber: z.string().trim().max(40).optional(),
+    driverName: z.string().trim().max(80).optional(),
+    driverPhone: z.string().trim().max(24).optional(),
+    tourManagerName: z.string().trim().max(80).optional(),
+    tourManagerPhone: z.string().trim().max(24).optional(),
+    timingShiftMinutes: z.number().int().min(-180).max(360).default(0),
+    customMessage: z.string().trim().max(800).optional(),
+    subjectOverride: z.string().trim().max(140).optional(),
+    sendEmail: z.boolean().default(true),
+    sendWhatsappApi: z.boolean().default(false),
+    sendSmsGateway: z.boolean().default(false),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.sendEmail && !data.sendWhatsappApi && !data.sendSmsGateway) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["sendEmail"],
+        message: "Select at least one automated channel to broadcast.",
+      });
+    }
+    const hasAnyDetail = Boolean(
+      data.busNumber?.trim() ||
+        data.driverName?.trim() ||
+        data.driverPhone?.trim() ||
+        data.tourManagerName?.trim() ||
+        data.tourManagerPhone?.trim() ||
+        data.customMessage?.trim() ||
+        data.timingShiftMinutes !== 0,
+    );
+    if (!hasAnyDetail) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["busNumber"],
+        message:
+          "Enter at least a Bus Number, Driver/Manager contact, timing adjustment, or broadcast note.",
+      });
+    }
+  });
+
 export const updateAnnouncementSchema = z.object({
   announcementText: z.string().trim().max(300),
 });

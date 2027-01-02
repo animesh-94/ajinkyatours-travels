@@ -5,8 +5,16 @@ import type { OutboxPayload } from "@/db/types";
 import type { Notifier } from "./notifier";
 import { notifyOperatorAlert } from "./operator-alerts";
 import { ResendEmailNotifier } from "./resend-notifier";
+import {
+  HttpSmsGatewayNotifier,
+  isSmsGatewayConfigured,
+} from "./sms-gateway-notifier";
 import { isSmtpConfigured, SmtpEmailNotifier } from "./smtp-notifier";
 import { StubSmsWhatsappNotifier } from "./stub-notifier";
+import {
+  isWhatsAppCloudConfigured,
+  MetaWhatsAppCloudNotifier,
+} from "./whatsapp-cloud-notifier";
 import { logWarn } from "@/lib/logger";
 
 type DbOrTx = Pick<Database, "insert" | "select" | "update">;
@@ -45,14 +53,25 @@ export async function dispatchOutboxBatch(
     limit?: number;
     emailNotifier?: Notifier;
     smsWhatsappNotifier?: Notifier;
+    whatsappNotifier?: Notifier;
+    smsNotifier?: Notifier;
   },
 ): Promise<OutboxDispatchSummary> {
   const limit = options?.limit ?? 20;
   const emailNotifier =
     options?.emailNotifier ??
     (isSmtpConfigured() ? new SmtpEmailNotifier() : new ResendEmailNotifier());
-  const smsWhatsappNotifier =
-    options?.smsWhatsappNotifier ?? new StubSmsWhatsappNotifier();
+  const fallbackStub = new StubSmsWhatsappNotifier();
+  const whatsappNotifier =
+    options?.whatsappNotifier ??
+    options?.smsWhatsappNotifier ??
+    (isWhatsAppCloudConfigured()
+      ? new MetaWhatsAppCloudNotifier()
+      : fallbackStub);
+  const smsNotifier =
+    options?.smsNotifier ??
+    options?.smsWhatsappNotifier ??
+    (isSmsGatewayConfigured() ? new HttpSmsGatewayNotifier() : fallbackStub);
   const now = new Date();
 
   const pending = await db
@@ -72,7 +91,11 @@ export async function dispatchOutboxBatch(
 
   for (const row of pending) {
     const notifier =
-      row.channel === "EMAIL" ? emailNotifier : smsWhatsappNotifier;
+      row.channel === "EMAIL"
+        ? emailNotifier
+        : row.channel === "WHATSAPP"
+          ? whatsappNotifier
+          : smsNotifier;
     const result = await notifier.send({
       id: row.id,
       eventType: row.eventType,

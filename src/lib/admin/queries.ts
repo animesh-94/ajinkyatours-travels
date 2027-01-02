@@ -1,6 +1,9 @@
 import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { SITE_CONFIG } from "@/config/site";
 import { getDb } from "@/db";
+import { isSmsGatewayConfigured } from "@/lib/notifications/sms-gateway-notifier";
+import { isSmtpConfigured } from "@/lib/notifications/smtp-notifier";
+import { isWhatsAppCloudConfigured } from "@/lib/notifications/whatsapp-cloud-notifier";
 import { toIstDateKey } from "@/lib/time";
 import {
   auditLogs,
@@ -1083,6 +1086,11 @@ export async function getAdminNotificationsData() {
 
   return {
     announcementText: settingRows[0]?.valueText ?? "",
+    channelStatus: {
+      emailReady: isSmtpConfigured() || Boolean(process.env.RESEND_API_KEY),
+      whatsappApiReady: isWhatsAppCloudConfigured(),
+      smsGatewayReady: isSmsGatewayConfigured(),
+    },
     upcomingTrips: upcomingTripRows.map((t) => ({
       id: t.id,
       label: `${t.routeCode} — ${t.departureTime.toISOString()}`,
@@ -1161,10 +1169,20 @@ export async function getAdminDateScheduleData(): Promise<{
   todayDateKey: string;
   trips: AdminDateTripItem[];
   passengers: AdminDateManifestPassenger[];
+  channelStatus: {
+    emailReady: boolean;
+    whatsappApiReady: boolean;
+    smsGatewayReady: boolean;
+  };
 }> {
   const db = getDb();
   const now = new Date();
   const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+  const channelStatus = {
+    emailReady: isSmtpConfigured() || Boolean(process.env.RESEND_API_KEY),
+    whatsappApiReady: isWhatsAppCloudConfigured(),
+    smsGatewayReady: isSmsGatewayConfigured(),
+  };
 
   const tripRows = await db
     .select({
@@ -1183,6 +1201,7 @@ export async function getAdminDateScheduleData(): Promise<{
       todayDateKey: toIstDateKey(now),
       trips: [],
       passengers: [],
+      channelStatus,
     };
   }
 
@@ -1434,6 +1453,7 @@ export async function getAdminDateScheduleData(): Promise<{
     todayDateKey: toIstDateKey(now),
     trips: tripItems,
     passengers: manifestPassengers,
+    channelStatus,
   };
 }
 

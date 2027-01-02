@@ -44,9 +44,16 @@ import {
   reviewWalletTopupRequest,
 } from "@/lib/broker/wallet";
 import {
+  buildPersonalizedDispatchMessage,
+  type DispatchBookingRecipient,
+} from "@/lib/notifications/bus-dispatch";
+import {
   dispatchOutboxBatch,
   enqueueNotification,
 } from "@/lib/notifications/outbox";
+import { isSmsGatewayConfigured } from "@/lib/notifications/sms-gateway-notifier";
+import { isSmtpConfigured } from "@/lib/notifications/smtp-notifier";
+import { isWhatsAppCloudConfigured } from "@/lib/notifications/whatsapp-cloud-notifier";
 import {
   createRazorpayLinkedAccount,
   getPaymentGateway,
@@ -54,6 +61,7 @@ import {
 import {
   adjustBrokerWalletSchema,
   adminCancelBookingSchema,
+  broadcastBusDispatchSchema,
   brokerCommissionOverrideSchema,
   brokerPayoutSchema,
   brokerStatusUpdateSchema,
@@ -1918,6 +1926,428 @@ export async function sendTripAlertAction(
     return {
       ok: false,
       error: error instanceof Error ? error.message : "Failed to queue passenger alert.",
+    };
+  }
+}
+
+export async function getTripDispatchRecipientsAction(
+  tripId: string,
+): Promise<
+  ActionResult<{
+    recipients: DispatchBookingRecipient[];
+    channels: {
+      emailReady: boolean;
+      whatsappApiReady: boolean;
+      smsGatewayReady: boolean;
+    };
+  }>
+> {
+  try {
+    await requireAdminAction();
+    if (!/^[0-9a-f-]{36}$/i.test(tripId)) {
+      return { ok: false, error: "Invalid trip identifier." };
+    }
+
+    const db = getDb();
+    const [tripMeta] = await db
+      .select({
+        id: trips.id,
+        departureTime: trips.departureTime,
+        routeCode: routes.code,
+        routeName: routes.nameEn,
+      })
+      .from(trips)
+      .innerJoin(routes, eq(trips.routeId, routes.id))
+      .where(eq(trips.id, tripId))
+      .limit(1);
+
+    if (!tripMeta) {
+      return { ok: false, error: "Scheduled departure not found." };
+    }
+
+    const confirmedBookings = await db
+      .select({
+        id: bookings.id,
+        tripId: bookings.tripId,
+        customerName: bookings.customerName,
+        customerPhone: bookings.customerPhone,
+        customerEmail: bookings.customerEmail,
+        boardingStopId: bookings.boardingStopId,
+        droppingStopId: bookings.droppingStopId,
+      })
+      .from(bookings)
+      .where(
+        and(eq(bookings.tripId, tripId), eq(bookings.status, "CONFIRMED")),
+      );
+
+    if (confirmedBookings.length === 0) {
+      return {
+        ok: true,
+        recipients: [],
+        channels: {
+          emailReady: isSmtpConfigured() || Boolean(process.env.RESEND_API_KEY),
+          whatsappApiReady: isWhatsAppCloudConfigured(),
+          smsGatewayReady: isSmsGatewayConfigured(),
+        },
+      };
+    }
+
+    const bookingIds = confirmedBookings.map((b) => b.id);
+    const stopIds = Array.from(
+      new Set(
+        confirmedBookings.flatMap((b) => [b.boardingStopId, b.droppingStopId]),
+      ),
+    );
+
+    const [seatRows, stopRows] = await Promise.all([
+      db
+        .select({
+          bookingId: bookingSeats.bookingId,
+          seatNumber: bookingSeats.seatNumber,
+        })
+        .from(bookingSeats)
+        .where(inArray(bookingSeats.bookingId, bookingIds))
+        .orderBy(asc(bookingSeats.seatNumber)),
+      db
+        .select({
+          id: routeStops.id,
+          stopNameEn: routeStops.stopNameEn,
+          stopOrder: routeStops.stopOrder,
+        })
+        .from(routeStops)
+        .where(inArray(routeStops.id, stopIds)),
+    ]);
+
+    const seatsByBooking = new Map<string, string[]>();
+    for (const s of seatRows) {
+      const list = seatsByBooking.get(s.bookingId) ?? [];
+      list.push(s.seatNumber);
+      seatsByBooking.set(s.bookingId, list);
+    }
+
+    const stopMap = new Map(stopRows.map((s) => [s.id, s]));
+
+    const recipients: DispatchBookingRecipient[] = confirmedBookings
+      .map((b) => {
+        const seats = seatsByBooking.get(b.id) ?? [];
+        const boardingStop = stopMap.get(b.boardingStopId);
+        const droppingStop = stopMap.get(b.droppingStopId);
+        return {
+          bookingId: b.id,
+          tripId: b.tripId,
+          customerName: b.customerName,
+          customerPhone: b.customerPhone,
+          customerEmail: b.customerEmail,
+          boardingStopName: boardingStop?.stopNameEn ?? "Scheduled Pickup Point",
+          droppingStopName: droppingStop?.stopNameEn ?? "Mumbai Return Drop",
+          seats,
+          passengerCount: Math.max(1, seats.length),
+          routeName: tripMeta.routeName,
+          routeCode: tripMeta.routeCode,
+          departureTimeIso: tripMeta.departureTime.toISOString(),
+          _stopOrder: boardingStop?.stopOrder ?? 999,
+        };
+      })
+      .sort((a, b) =>
+        a._stopOrder !== b._stopOrder
+          ? a._stopOrder - b._stopOrder
+          : a.customerName.localeCompare(b.customerName),
+      )
+      .map(({ _stopOrder: _ignored, ...rest }) => rest);
+
+    return {
+      ok: true,
+      recipients,
+      channels: {
+        emailReady: isSmtpConfigured() || Boolean(process.env.RESEND_API_KEY),
+        whatsappApiReady: isWhatsAppCloudConfigured(),
+        smsGatewayReady: isSmsGatewayConfigured(),
+      },
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to load trip dispatch recipients.",
+    };
+  }
+}
+
+export async function broadcastBusDispatchAction(
+  input: unknown,
+): Promise<
+  ActionResult<{
+    recipientCount: number;
+    queuedEmails: number;
+    queuedWhatsapp: number;
+    queuedSms: number;
+    sentNow: number;
+    failedNow: number;
+  }>
+> {
+  try {
+    const admin = await requireAdminAction();
+    const parsed = broadcastBusDispatchSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error:
+          parsed.error.issues[0]?.message ?? "Invalid bus dispatch details.",
+      };
+    }
+
+    const data = parsed.data;
+    const whatsappReady = isWhatsAppCloudConfigured();
+    const smsReady = isSmsGatewayConfigured();
+
+    if (data.sendWhatsappApi && !whatsappReady) {
+      return {
+        ok: false,
+        error:
+          "Meta WhatsApp Cloud API keys are not configured yet. Use the ₹0 1-Click WhatsApp Dispatch Sheet below or add WHATSAPP_CLOUD_TOKEN & WHATSAPP_PHONE_NUMBER_ID in Hostinger Env Vars.",
+      };
+    }
+
+    if (data.sendSmsGateway && !smsReady) {
+      return {
+        ok: false,
+        error:
+          "SMS Gateway URL is not configured yet. Use the ₹0 1-Click Mobile SMS buttons below or configure SMS_GATEWAY_URL.",
+      };
+    }
+
+    const db = getDb();
+    const [tripMeta] = await db
+      .select({
+        id: trips.id,
+        departureTime: trips.departureTime,
+        routeCode: routes.code,
+        routeName: routes.nameEn,
+      })
+      .from(trips)
+      .innerJoin(routes, eq(trips.routeId, routes.id))
+      .where(eq(trips.id, data.tripId))
+      .limit(1);
+
+    if (!tripMeta) {
+      return { ok: false, error: "Scheduled departure not found." };
+    }
+
+    const confirmedBookings = await db
+      .select({
+        id: bookings.id,
+        pnr: bookings.pnr,
+        customerName: bookings.customerName,
+        customerEmail: bookings.customerEmail,
+        customerPhone: bookings.customerPhone,
+        boardingStopId: bookings.boardingStopId,
+        droppingStopId: bookings.droppingStopId,
+      })
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.tripId, data.tripId),
+          eq(bookings.status, "CONFIRMED"),
+        ),
+      );
+
+    if (confirmedBookings.length === 0) {
+      return {
+        ok: false,
+        error: "No confirmed bookings found on this bus departure yet.",
+      };
+    }
+
+    const bookingIds = confirmedBookings.map((b) => b.id);
+    const stopIds = Array.from(
+      new Set(
+        confirmedBookings.flatMap((b) => [b.boardingStopId, b.droppingStopId]),
+      ),
+    );
+
+    const [seatRows, stopRows] = await Promise.all([
+      db
+        .select({
+          bookingId: bookingSeats.bookingId,
+          seatNumber: bookingSeats.seatNumber,
+        })
+        .from(bookingSeats)
+        .where(inArray(bookingSeats.bookingId, bookingIds))
+        .orderBy(asc(bookingSeats.seatNumber)),
+      db
+        .select({
+          id: routeStops.id,
+          stopNameEn: routeStops.stopNameEn,
+        })
+        .from(routeStops)
+        .where(inArray(routeStops.id, stopIds)),
+    ]);
+
+    const seatsByBooking = new Map<string, string[]>();
+    for (const s of seatRows) {
+      const list = seatsByBooking.get(s.bookingId) ?? [];
+      list.push(s.seatNumber);
+      seatsByBooking.set(s.bookingId, list);
+    }
+    const stopNameById = new Map(stopRows.map((s) => [s.id, s.stopNameEn]));
+
+    const counts = await db.transaction(async (tx) => {
+      let queuedEmails = 0;
+      let queuedWhatsapp = 0;
+      let queuedSms = 0;
+
+      for (const b of confirmedBookings) {
+        const seats = seatsByBooking.get(b.id) ?? [];
+        const boardingRaw =
+          stopNameById.get(b.boardingStopId) ?? "Scheduled Pickup Point";
+        const droppingRaw =
+          stopNameById.get(b.droppingStopId) ?? "Mumbai Return Drop";
+
+        const personalized = buildPersonalizedDispatchMessage(
+          {
+            bookingId: b.id,
+            tripId: data.tripId,
+            customerName: b.customerName,
+            customerPhone: b.customerPhone,
+            customerEmail: b.customerEmail,
+            boardingStopName: boardingRaw,
+            droppingStopName: droppingRaw,
+            seats,
+            passengerCount: Math.max(1, seats.length),
+            routeName: tripMeta.routeName,
+            routeCode: tripMeta.routeCode,
+            departureTimeIso: tripMeta.departureTime.toISOString(),
+          },
+          {
+            busNumber: data.busNumber,
+            driverName: data.driverName,
+            driverPhone: data.driverPhone,
+            tourManagerName: data.tourManagerName,
+            tourManagerPhone: data.tourManagerPhone,
+            timingShiftMinutes: data.timingShiftMinutes,
+            customMessage: data.customMessage,
+            subjectOverride: data.subjectOverride,
+          },
+        );
+
+        const basePayload = {
+          pnr: b.pnr,
+          customerName: b.customerName,
+          routeName: tripMeta.routeName,
+          departureTimeIso: tripMeta.departureTime.toISOString(),
+          boardingPoint: personalized.stopName,
+          droppingPoint: droppingRaw,
+          pickupTime: personalized.adjustedTimingLabel ?? undefined,
+          seats,
+          busNumber: data.busNumber?.trim() || undefined,
+          driverName: data.driverName?.trim() || undefined,
+          driverPhone: data.driverPhone?.trim() || undefined,
+          tourManagerName: data.tourManagerName?.trim() || undefined,
+          tourManagerPhone: data.tourManagerPhone?.trim() || undefined,
+          timingShiftMinutes: data.timingShiftMinutes,
+          customMessage: data.customMessage?.trim() || undefined,
+        };
+
+        if (data.sendEmail && b.customerEmail?.trim()) {
+          await enqueueNotification(tx, {
+            eventType: "TRIP_BUS_DISPATCH",
+            channel: "EMAIL",
+            recipient: b.customerEmail.trim(),
+            subject: personalized.subject,
+            payload: {
+              ...basePayload,
+              renderedMessage: personalized.smsText,
+            },
+          });
+          queuedEmails += 1;
+        }
+
+        if (data.sendWhatsappApi && whatsappReady && b.customerPhone?.trim()) {
+          await enqueueNotification(tx, {
+            eventType: "TRIP_BUS_DISPATCH",
+            channel: "WHATSAPP",
+            recipient: b.customerPhone.trim(),
+            payload: {
+              ...basePayload,
+              renderedMessage: personalized.whatsappText,
+            },
+          });
+          queuedWhatsapp += 1;
+        }
+
+        if (data.sendSmsGateway && smsReady && b.customerPhone?.trim()) {
+          await enqueueNotification(tx, {
+            eventType: "TRIP_BUS_DISPATCH",
+            channel: "SMS",
+            recipient: b.customerPhone.trim(),
+            payload: {
+              ...basePayload,
+              renderedMessage: personalized.smsText,
+            },
+          });
+          queuedSms += 1;
+        }
+      }
+
+      await tx.insert(auditLogs).values({
+        actorUserId: admin.userId,
+        actorRole: "ADMIN",
+        entityType: "TRIP",
+        entityId: data.tripId,
+        action: "TRIP_BUS_DISPATCH_BROADCAST",
+        beforeState: null,
+        afterState: {
+          recipientCount: confirmedBookings.length,
+          queuedEmails,
+          queuedWhatsapp,
+          queuedSms,
+          busNumber: data.busNumber?.trim() || null,
+          driverName: data.driverName?.trim() || null,
+          tourManagerName: data.tourManagerName?.trim() || null,
+          timingShiftMinutes: data.timingShiftMinutes,
+        },
+        reason:
+          data.customMessage?.trim() ||
+          `Bus dispatch broadcast (${data.busNumber?.trim() || "pickup details"})`,
+      });
+
+      return { queuedEmails, queuedWhatsapp, queuedSms };
+    });
+
+    let sentNow = 0;
+    let failedNow = 0;
+    try {
+      const totalQueued =
+        counts.queuedEmails + counts.queuedWhatsapp + counts.queuedSms;
+      const summary = await dispatchOutboxBatch(db, {
+        limit: Math.max(30, Math.min(120, totalQueued + 10)),
+      });
+      sentNow = summary.sent;
+      failedNow = summary.failed;
+    } catch {
+      // Remaining rows will be retried by /api/cron/dispatch-outbox
+    }
+
+    revalidatePath("/admin/notifications");
+    revalidatePath("/admin/schedule");
+    return {
+      ok: true,
+      recipientCount: confirmedBookings.length,
+      queuedEmails: counts.queuedEmails,
+      queuedWhatsapp: counts.queuedWhatsapp,
+      queuedSms: counts.queuedSms,
+      sentNow,
+      failedNow,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to broadcast bus dispatch details.",
     };
   }
 }

@@ -11,6 +11,7 @@ export default async function AdminSchedulePage() {
       todayDateKey={data.todayDateKey}
       trips={data.trips}
       passengers={data.passengers}
+      channelStatus={data.channelStatus}
     />
   );
 }
