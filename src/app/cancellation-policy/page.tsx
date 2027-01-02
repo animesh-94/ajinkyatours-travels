@@ -127,6 +127,18 @@ export default function CancellationPolicyPage() {
               </tbody>
             </table>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50 px-5 py-3.5">
+            <p className="text-xs font-medium text-zinc-700 sm:text-sm">
+              Need to cancel a booking more than 72 hours before departure?
+              Verify with Email OTP for an automatic 80% Razorpay refund.
+            </p>
+            <Link
+              href="/manage-booking"
+              className="inline-flex items-center rounded-lg bg-[#9A0606] px-4 py-2 text-xs font-bold text-white no-underline transition-colors hover:bg-[#7D0505]"
+            >
+              Cancel Booking Online
+            </Link>
+          </div>
         </section>
 
         <div className="space-y-5">

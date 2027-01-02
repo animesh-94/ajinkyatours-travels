@@ -66,6 +66,10 @@ export function SiteFooter() {
           href: `tel:${SITE_CONFIG.emergencyPhone.replace(/\s+/g, "")}`,
         },
         {
+          label: isMr ? "बुकिंग तपासा / रद्द करा" : "Manage / Cancel Booking",
+          href: "/manage-booking",
+        },
+        {
           label: isMr ? "आमच्याबद्दल" : "About Us",
           href: "/about",
         },

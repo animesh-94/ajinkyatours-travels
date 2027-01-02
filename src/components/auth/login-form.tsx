@@ -171,10 +171,10 @@ export function LoginForm({
             </a>{" "}
             or{" "}
             <a
-              href="mailto:bookings@ajinkyatours.com"
+              href="mailto:bookings@bookashtavinayakyatra.com"
               className="font-medium text-zinc-900 underline underline-offset-4"
             >
-              bookings@ajinkyatours.com
+              bookings@bookashtavinayakyatra.com
             </a>
             .
           </div>

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { calculateCancellationQuote } from "@/lib/booking/cancellation-policy";
 import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDate, formatIstDateTime, toIstDateKey } from "@/lib/time";
 
@@ -83,11 +84,32 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
     [bookings, selectedId],
   );
 
+  const selectedQuote = React.useMemo(() => {
+    if (!selected) return null;
+    return calculateCancellationQuote({
+      departureTime: selected.departureTimeIso,
+      totalPaidPaise: selected.totalAmountPaise,
+    });
+  }, [selected]);
+
   React.useEffect(() => {
-    setCancelFeeRupees("0");
-    setCancelReason("");
+    if (selected) {
+      const q = calculateCancellationQuote({
+        departureTime: selected.departureTimeIso,
+        totalPaidPaise: selected.totalAmountPaise,
+      });
+      setCancelFeeRupees((q.feePaise / 100).toFixed(0));
+      setCancelReason(
+        q.isWithinCutoff
+          ? "Customer cancellation within 72h — non-refundable as per policy"
+          : "Customer cancellation (>72h before departure) — 20% fee, 80% Razorpay refund",
+      );
+    } else {
+      setCancelFeeRupees("0");
+      setCancelReason("");
+    }
     setFeedback(null);
-  }, [selectedId]);
+  }, [selected]);
 
   const dateOptions = React.useMemo(() => {
     const map = new Map<string, { dateKey: string; label: string; count: number }>();
@@ -545,15 +567,92 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
               </div>
             </section>
 
-            {selected.status === "CONFIRMED" ? (
+            {selected.status === "CONFIRMED" && selectedQuote ? (
               <section className="space-y-3 border-t border-border pt-4">
-                <h3 className="font-semibold uppercase tracking-wide text-muted-foreground">
-                  Admin Cancel & Issue Refund
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold uppercase tracking-wide text-muted-foreground">
+                    Admin Cancel &amp; Auto Razorpay Refund
+                  </h3>
+                  <Badge
+                    tone={selectedQuote.isWithinCutoff ? "rose" : "emerald"}
+                  >
+                    {selectedQuote.hoursUntilDeparture >= 0
+                      ? `${Math.floor(selectedQuote.hoursUntilDeparture)}h to departure`
+                      : "Departure passed"}
+                  </Badge>
+                </div>
+
+                {/* Live Policy Breakdown */}
+                <div className="rounded-sm border border-border bg-surface-raised p-3 space-y-2">
+                  <p className="font-semibold text-foreground">
+                    {selectedQuote.policyLabel}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCancelFeeRupees(
+                          (selectedQuote.feePaise / 100).toFixed(0),
+                        );
+                        setCancelReason(
+                          selectedQuote.isWithinCutoff
+                            ? "Customer cancellation within 72h — non-refundable as per policy"
+                            : "Customer cancellation (>72h before departure) — 20% fee, 80% Razorpay refund",
+                        );
+                      }}
+                      className="cursor-pointer rounded border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-foreground hover:border-[#9A0606]"
+                    >
+                      Standard 72h Policy (
+                      {selectedQuote.isWithinCutoff
+                        ? "₹0 refund"
+                        : `80% = ${formatInrFromPaise(selectedQuote.refundPaise)}`}
+                      )
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCancelFeeRupees("0");
+                        setCancelReason(
+                          "Operator cancellation / approved 100% full refund",
+                        );
+                      }}
+                      className="cursor-pointer rounded border border-emerald-600/40 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                    >
+                      100% Full Refund (₹0 fee)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCancelFeeRupees(
+                          (selected.totalAmountPaise / 100).toFixed(0),
+                        );
+                        setCancelReason(
+                          "No-show / last-minute cancellation — non-refundable",
+                        );
+                      }}
+                      className="cursor-pointer rounded border border-rose-600/40 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
+                    >
+                      No Refund (100% fee)
+                    </button>
+                  </div>
+                </div>
+
                 <form onSubmit={handleAdminCancel} className="space-y-3">
                   <div>
                     <label className="mb-1 block font-medium text-foreground">
-                      Cancellation Fee (Rs., 0 for full 100% refund)
+                      Cancellation Fee (Rs.) — Auto Refund:{" "}
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                        {formatInrFromPaise(
+                          Math.max(
+                            0,
+                            selected.totalAmountPaise -
+                              Math.round(
+                                (Number.parseFloat(cancelFeeRupees || "0") ||
+                                  0) * 100,
+                              ),
+                          ),
+                        )}
+                      </span>
                     </label>
                     <Input
                       type="number"
@@ -565,12 +664,12 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
                   </div>
                   <div>
                     <label className="mb-1 block font-medium text-foreground">
-                      Cancellation Reason (audited & emailed to passenger)
+                      Cancellation Reason (audited &amp; emailed to passenger)
                     </label>
                     <Input
                       value={cancelReason}
                       onChange={(e) => setCancelReason(e.target.value)}
-                      placeholder="e.g. Customer helpline request — approved full refund"
+                      placeholder="e.g. Customer helpline request — 20% fee, 80% Razorpay refund"
                       required
                     />
                   </div>
@@ -580,7 +679,9 @@ export function BookingsAdminClient({ bookings }: BookingsAdminClientProps) {
                     disabled={isPending}
                     className="w-full"
                   >
-                    {isPending ? "Cancelling..." : "Cancel Booking & Process Refund"}
+                    {isPending
+                      ? "Cancelling & Triggering Razorpay Refund..."
+                      : "Cancel Booking & Process Razorpay Refund"}
                   </Button>
                 </form>
               </section>

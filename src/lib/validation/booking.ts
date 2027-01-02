@@ -96,6 +96,17 @@ export const cancelGuestBookingInputSchema = trackBookingInputSchema.extend({
   reason: z.string().trim().max(240).optional(),
 });
 
+export const requestCancelOtpInputSchema = trackBookingInputSchema;
+
+export const verifyCancelOtpInputSchema = trackBookingInputSchema.extend({
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter the 6-digit OTP sent to your email"),
+  challengeToken: z.string().min(20, "OTP session expired. Request a new OTP."),
+  reason: z.string().trim().max(240).optional(),
+});
+
 export type TripSearchInput = z.infer<typeof tripSearchSchema>;
 export type HoldSeatsInput = z.infer<typeof holdSeatsInputSchema>;
 export type CheckoutFormInput = z.infer<typeof checkoutFormSchema>;
@@ -104,4 +115,6 @@ export type TrackBookingInput = z.infer<typeof trackBookingInputSchema>;
 export type CancelGuestBookingInput = z.infer<
   typeof cancelGuestBookingInputSchema
 >;
+export type RequestCancelOtpInput = z.infer<typeof requestCancelOtpInputSchema>;
+export type VerifyCancelOtpInput = z.infer<typeof verifyCancelOtpInputSchema>;
 

@@ -200,7 +200,7 @@ export function buildHomepageJsonLd() {
             name: "What is the cancellation and refund policy?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Cancellations requested more than 72 hours before departure incur a 20% cancellation charge (80% refunded within 5–7 business days). Cancellations within 72 hours of departure or no-shows are non-refundable (no refund). Contact our Dadar booking desk on +91 89767 77755 or bookings@ajinkyatours.com for assistance.",
+              text: `Cancellations requested more than 72 hours before departure incur a 20% cancellation charge (80% refunded within 5–7 business days). Cancellations within 72 hours of departure or no-shows are non-refundable (no refund). Contact our Dadar booking desk on ${SITE_CONFIG.supportPhone} or ${SITE_CONFIG.supportEmail} for assistance.`,
             },
           },
         ],

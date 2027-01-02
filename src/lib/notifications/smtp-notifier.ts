@@ -240,6 +240,7 @@ export async function sendRawSmtpEmail(input: {
   subject: string;
   text: string;
   html: string;
+  replyTo?: string;
 }): Promise<NotificationSendResult> {
   const cfg = getSmtpConfig();
   if (!cfg) {
@@ -253,6 +254,7 @@ export async function sendRawSmtpEmail(input: {
     const transporter = getTransporter(cfg);
     const info = await transporter.sendMail({
       from: cfg.from,
+      replyTo: input.replyTo ?? cfg.user,
       to: input.to,
       subject: input.subject,
       text: input.text,

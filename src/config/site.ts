@@ -10,7 +10,7 @@ export const SITE_CONFIG = {
   gstNumber: "",
   supportPhone: "+91 89767 77755",
   emergencyPhone: "+91 99306 68755",
-  supportEmail: "bookings@ajinkyatours.com",
+  supportEmail: "bookings@bookashtavinayakyatra.com",
   officeAddressEn:
     "Shop No. 1, Giridhari Sadan, D.L. Vaidya Road, Dadar, Mumbai - 400028",
   officeAddressMr:
